@@ -69,6 +69,30 @@ footer .stamp{white-space:nowrap;font-variant-numeric:tabular-nums}
   .sector .brand{font-size:13.5px}
   footer{flex-direction:column;gap:10px;padding:28px 0 46px}
 }
+
+/* rows with actions */
+.item{display:grid;grid-template-columns:26px minmax(0,1fr) 210px;gap:26px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line)}
+.item .n{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.08em;margin-top:7px}
+.item .sector{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 9px;font-weight:600;font-size:clamp(19px,2vw,23px);line-height:1.4}
+.item .sector .brand{font-family:var(--display);font-weight:700;font-size:15.5px;color:var(--muted)}
+.item .sector .dot{color:var(--muted);font-weight:400;font-size:13px}
+.item .desc{margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.65}
+.item .problem{margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--soft);max-width:46ch;border-inline-start:2px solid var(--accent);padding-inline-start:10px}
+.acts{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:13px}
+.act{display:inline-flex;align-items:center;gap:6px;font-size:13px;border-bottom:1px solid var(--ink);padding-bottom:2px;text-decoration:none;transition:color .25s,border-color .25s}
+.act:hover{color:var(--accent);border-color:var(--accent)}
+.proj summary{list-style:none;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:1px dotted var(--muted);padding-bottom:2px;display:inline-block}
+.proj summary::-webkit-details-marker{display:none}
+.proj summary:hover{color:var(--accent);border-color:var(--accent)}
+.proj .panel{margin-top:10px;max-width:46ch;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.item .thumb{width:210px;aspect-ratio:3/2;overflow:hidden;border:1px solid var(--line);background:#fff;display:block}
+.item .thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+@media (max-width:640px){
+  .item{grid-template-columns:22px minmax(0,1fr) 96px;gap:12px;padding:18px 0}
+  .item .thumb{width:96px}
+  .item .problem{font-size:13px}
+  .acts{gap:14px;margin-top:11px}
+}
 </style>
 </head>
 <body>
@@ -91,70 +115,124 @@ footer .stamp{white-space:nowrap;font-variant-numeric:tabular-nums}
   </div>
 
   <ol class="list">
-
-    <li><a class="row" href="https://aboshamam.github.io/clinic/">
+    <li class="item">
       <span class="n">01</span>
-      <span class="body">
+      <div class="body">
         <span class="sector"><span data-en="Dental clinic">عيادة أسنان</span><span class="dot">·</span><span class="brand" data-en="Bayad">بَياض</span></span>
         <p class="desc" data-en="Prices in a plain table, and booking in two steps.">أسعار في جدول واضح، وحجز في خطوتين.</p>
-      </span>
-      <span class="thumb"><img src="assets/t/clinic.webp" alt="عيادة أسنان — الصفحة الرئيسية" width="640" height="427" loading="lazy" data-en-alt="Dental clinic — home page"></span>
-    </a></li>
+        <p class="problem" data-en="The problem: patients phone to ask about prices and times, so the clinic loses time and bookings.">المشكلة: المريض يسأل عن السعر والمواعيد هاتفيًا، فيضيع وقت العيادة وتضيع الحجوزات.</p>
+        <div class="acts">
+          <a class="act" href="https://aboshamam.github.io/clinic/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
+          <details class="proj">
+            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
+            <div class="panel"><p data-en="One page with the six services and their prices, how to book, and the team, so a patient arrives already knowing the price.">صفحة واحدة تعرض الخدمات الستة بأسعارها، وطريقة الحجز، وفريق الأطباء، فيصل المريض وهو يعرف السعر قبل أن يتصل.</p></div>
+          </details>
+        </div>
+      </div>
+      <a class="thumb" href="https://aboshamam.github.io/clinic/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/clinic.webp" alt="" width="640" height="427" loading="lazy"></a>
+    </li>
 
-    <li><a class="row" href="https://aboshamam.github.io/law-office/">
+    <li class="item">
       <span class="n">02</span>
-      <span class="body">
+      <div class="body">
         <span class="sector"><span data-en="Law office">مكتب محاماة</span><span class="dot">·</span><span class="brand" data-en="El-Sherif">الشريف</span></span>
         <p class="desc" data-en="Six practice areas, and a company file read clause by clause.">ست تخصصات، وملف الشركة يُقرأ بندًا بندًا.</p>
-      </span>
-      <span class="thumb"><img src="assets/t/law-office.webp" alt="مكتب محاماة — الصفحة الرئيسية" width="640" height="427" loading="lazy" data-en-alt="Law office — home page"></span>
-    </a></li>
+        <p class="problem" data-en="The problem: a client wants the practice area and the fee before calling, and finds no single page that answers.">المشكلة: العميل يريد أن يعرف التخصص والسعر قبل أن يتصل، ولا يجد صفحة واحدة تجيب.</p>
+        <div class="acts">
+          <a class="act" href="https://aboshamam.github.io/law-office/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
+          <details class="proj">
+            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
+            <div class="panel"><p data-en="The page sets out the six practice areas, the steps of a file, and the first consultation fee, so the client arrives reassured.">الصفحة تضع التخصصات الستة، وخطوات الملف، وسعر الاستشارة الأولى، حتى يصل العميل مطمئنًا.</p></div>
+          </details>
+        </div>
+      </div>
+      <a class="thumb" href="https://aboshamam.github.io/law-office/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/law-office.webp" alt="" width="640" height="427" loading="lazy"></a>
+    </li>
 
-    <li><a class="row" href="https://aboshamam.github.io/cafe/">
+    <li class="item">
       <span class="n">03</span>
-      <span class="body">
+      <div class="body">
         <span class="sector"><span data-en="Coffee roastery">محمصة وقهوة</span><span class="dot">·</span><span class="brand" data-en="Bunn">بُنّ</span></span>
         <p class="desc" data-en="A priced menu, and beans roasted every week.">قائمة بأسعار، وحبوب تُحمَّص أسبوعيًا.</p>
-      </span>
-      <span class="thumb"><img src="assets/t/cafe.webp" alt="محمصة قهوة — الصفحة الرئيسية" width="640" height="427" loading="lazy" data-en-alt="Coffee roastery — home page"></span>
-    </a></li>
+        <p class="problem" data-en="The problem: people want the prices and the hours before leaving home, and the menu lives only on social media.">المشكلة: الزائر يريد الأسعار والمواعيد قبل أن يخرج من بيته، والقائمة منشورة على السوشيال ميديا فقط.</p>
+        <div class="acts">
+          <a class="act" href="https://aboshamam.github.io/cafe/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
+          <details class="proj">
+            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
+            <div class="panel"><p data-en="The page carries the priced menu, the weekly roast day, and a table booked with one message.">الصفحة تحمل القائمة بأسعارها، وموعد التحميص الأسبوعي، وطاولة تُحجز برسالة واحدة.</p></div>
+          </details>
+        </div>
+      </div>
+      <a class="thumb" href="https://aboshamam.github.io/cafe/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/cafe.webp" alt="" width="640" height="427" loading="lazy"></a>
+    </li>
 
-    <li><a class="row" href="https://aboshamam.github.io/gym/">
+    <li class="item">
       <span class="n">04</span>
-      <span class="body">
+      <div class="body">
         <span class="sector"><span data-en="Gym">جيم</span><span class="dot">·</span><span class="brand" data-en="Hadeed">حَديد</span></span>
         <p class="desc" data-en="The week's class timetable, and membership prices.">جدول حصص الأسبوع، وأسعار الاشتراك.</p>
-      </span>
-      <span class="thumb"><img src="assets/t/gym.webp" alt="جيم — الصفحة الرئيسية" width="640" height="427" loading="lazy" data-en-alt="Gym — home page"></span>
-    </a></li>
+        <p class="problem" data-en="The problem: the gym posts everything in scattered updates, so nobody finds the class times and the monthly price in one place.">المشكلة: الجيم ينشر كل شيء في منشورات متفرقة، فلا يجد الزائر مواعيد الحصص ولا سعر الشهر في مكان واحد.</p>
+        <div class="acts">
+          <a class="act" href="https://aboshamam.github.io/gym/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
+          <details class="proj">
+            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
+            <div class="panel"><p data-en="The page gathers the week's timetable, the three plans and their prices, the coaches, and the free first session.">الصفحة تجمع جدول الأسبوع، والخطط الثلاث بأسعارها، وأسماء المدربين، والتمرين الأول المجاني.</p></div>
+          </details>
+        </div>
+      </div>
+      <a class="thumb" href="https://aboshamam.github.io/gym/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/gym.webp" alt="" width="640" height="427" loading="lazy"></a>
+    </li>
 
-    <li><a class="row" href="https://aboshamam.github.io/gifts-silver/">
+    <li class="item">
       <span class="n">05</span>
-      <span class="body">
+      <div class="body">
         <span class="sector"><span data-en="Silver and gifts">فضة وهدايا</span><span class="dot">·</span><span class="brand" data-en="Noor">نُور</span></span>
         <p class="desc" data-en="Products in a grid, with the name engraved on the piece.">المنتجات في شبكة، وحفر الاسم على القطعة.</p>
-      </span>
-      <span class="thumb"><img src="assets/t/gifts-silver.webp" alt="فضة وهدايا — الصفحة الرئيسية" width="640" height="427" loading="lazy" data-en-alt="Silver and gifts — home page"></span>
-    </a></li>
+        <p class="problem" data-en="The problem: sales happen in private messages, so the same questions about price, engraving time and delivery come back every day.">المشكلة: البيع يجري في رسائل خاصة، فيتكرر السؤال نفسه عن السعر ومدة النقش والتوصيل.</p>
+        <div class="acts">
+          <a class="act" href="https://aboshamam.github.io/gifts-silver/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
+          <details class="proj">
+            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
+            <div class="panel"><p data-en="The page shows six pieces with prices and explains engraving, wrapping, delivery and exchange in one place.">الصفحة تعرض ست قطع بأسعارها، وتشرح النقش والتغليف والتوصيل والاستبدال في مكان واحد.</p></div>
+          </details>
+        </div>
+      </div>
+      <a class="thumb" href="https://aboshamam.github.io/gifts-silver/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/gifts-silver.webp" alt="" width="640" height="427" loading="lazy"></a>
+    </li>
 
-    <li><a class="row" href="https://aboshamam.github.io/finishing/">
+    <li class="item">
       <span class="n">06</span>
-      <span class="body">
+      <div class="body">
         <span class="sector"><span data-en="Fit-out and decor">تشطيبات وديكور</span><span class="dot">·</span><span class="brand" data-en="Ataba">عَتَبة</span></span>
         <p class="desc" data-en="Four finished flats, each with its own duration.">أربع شقق منفذة، وكل واحدة بمدتها.</p>
-      </span>
-      <span class="thumb"><img src="assets/t/finishing.webp" alt="تشطيبات وديكور — الصفحة الرئيسية" width="640" height="427" loading="lazy" data-en-alt="Fit-out and decor — home page"></span>
-    </a></li>
+        <p class="problem" data-en="The problem: a fit-out firm is judged on talk, and the client cannot see finished work with its durations beforehand.">المشكلة: شركة التشطيبات تُقيَّم على الكلام، ولا يرى العميل قبلها مشاريع منفذة بمددها.</p>
+        <div class="acts">
+          <a class="act" href="https://aboshamam.github.io/finishing/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
+          <details class="proj">
+            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
+            <div class="panel"><p data-en="The page shows four finished flats with their durations, six materials with their sources, and four clear steps.">الصفحة تعرض أربع شقق منفذة بمدة كل واحدة، وست مواد بمصادرها، وأربع خطوات واضحة.</p></div>
+          </details>
+        </div>
+      </div>
+      <a class="thumb" href="https://aboshamam.github.io/finishing/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/finishing.webp" alt="" width="640" height="427" loading="lazy"></a>
+    </li>
 
-    <li><a class="row" href="https://aboshamam.github.io/real-estate/">
+    <li class="item">
       <span class="n">07</span>
-      <span class="body">
+      <div class="body">
         <span class="sector"><span data-en="Property office">مكتب عقارات</span><span class="dot">·</span><span class="brand" data-en="Meftah">مِفتاح</span></span>
-        <p class="desc" data-en="Six units in a table, with the price on the page.">ست وحدات، والسعر على الصفحة.</p>
-      </span>
-      <span class="thumb"><img src="assets/t/real-estate.webp" alt="مكتب عقارات — الصفحة الرئيسية" width="640" height="427" loading="lazy" data-en-alt="Property office — home page"></span>
-    </a></li>
-
+        <p class="desc" data-en="Six units, with the price on the page.">ست وحدات، والسعر على الصفحة.</p>
+        <p class="problem" data-en="The problem: units are posted in WhatsApp groups with no price or area, and both sides lose time.">المشكلة: الوحدات تُنشر في مجموعات واتساب بلا سعر ولا مساحة، فيضيع وقت الطرفين.</p>
+        <div class="acts">
+          <a class="act" href="https://aboshamam.github.io/real-estate/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
+          <details class="proj">
+            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
+            <div class="panel"><p data-en="The page shows six units with photographs and prices, a filter by area and budget, and a WhatsApp button on each unit.">الصفحة تعرض ست وحدات بصورها وأسعارها، مع فلتر للمنطقة والميزانية، وزر واتساب لكل وحدة.</p></div>
+          </details>
+        </div>
+      </div>
+      <a class="thumb" href="https://aboshamam.github.io/real-estate/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/real-estate.webp" alt="" width="640" height="427" loading="lazy"></a>
+    </li>
   </ol>
 
   <footer>
