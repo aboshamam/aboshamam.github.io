@@ -79,6 +79,7 @@ footer .stamp{white-space:nowrap;font-variant-numeric:tabular-nums}
     <span class="side">
       <span class="badge" data-en="Design sample">نموذج تصميم</span>
       <button class="lang" id="lang" data-lang="en" type="button" aria-label="Switch language">EN</button>
+      <a class="wa-top" data-wa href="https://wa.me/201003320215" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;border:1px solid currentColor;padding:7px 12px;font-size:12.5px;line-height:1;text-decoration:none;white-space:nowrap"><span data-en="WhatsApp">واتساب</span><span aria-hidden="true">&#8599;</span></a>
     </span>
   </div>
 
@@ -180,6 +181,26 @@ footer .stamp{white-space:nowrap;font-variant-numeric:tabular-nums}
     btn.setAttribute('aria-label', en ? 'التبديل إلى العربية' : 'Switch to English');
   }
   btn.addEventListener('click', function(){ en=!en; apply(); });
+})();
+</script>
+
+<script>
+/* واتساب — رقم واحد للصفحة. غيّره هنا وبس. */
+var WA_NUMBER = "201003320215";
+(function () {
+  var num = String(WA_NUMBER).replace(/\D/g, "");
+  var msg = {
+    ar: "السلام عليكم، شاهدت الصفحات التجريبية وأريد الاستفسار عن تصميم موقع لشركتي.",
+    en: "Hello, I have seen the sample pages and would like to ask about a website for my business."
+  };
+  [].slice.call(document.querySelectorAll("[data-wa]")).forEach(function (a) {
+    a.addEventListener("click", function (ev) {
+      if (!num) return;
+      ev.preventDefault();
+      var en = document.documentElement.lang === "en";
+      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(en ? msg.en : msg.ar), "_blank", "noopener");
+    });
+  });
 })();
 </script>
 </body>
