@@ -3,174 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أرشيف مستندات السلامة | محمد أبوشامة — HSE documentation archive</title>
-<meta name="description" content="أرشيف مستندات السلامة لمشروعك: 14 مجلد مرقّم، 186 مستند في سجل بحالة كل واحد، 21 تقييم مخاطر، 129 مستند جاهز للتسليم، وتغطية كاملة للبنود المنطبقة من قائمة مرجعية من 151 بندًا. HSE documentation archive, 14 numbered folders, 186 documents in the register, 129 ready to deliver, and full coverage of the applicable items on a 151-item reference list.">
-<meta name="robots" content="noindex, nofollow">
+<title>ملف السلامة الكامل لمشروعك | محمد أبوشامة — HSE documentation</title>
+<meta name="description" content="ملف السلامة الكامل لمشروعك: 186 مستند جاهز على كود مشروعك، 14 مجلد، 186 ملف PDF في 420 صفحة، وتغطية 145 من 145 بندًا منطبقًا. HSE documentation archive, ready for your project code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0a1826; --bg2:#0d2234; --surface:#102a40; --border:#204a6c;
-    --ink:#eef4fa; --muted:#96b0c6; --amber:#ffb222; --teal:#34d6a8; --dark:#0c1a28;
+  :root {
+    --paper:#f6f3ec; --ink:#1a1e1c; --green:#103a2d; --accent:#b04a26;
+    --muted:#767870; --rule:#d4cdc0; --white:#fff;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
-    color:var(--ink);
-    font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
-    line-height:1.75; -webkit-font-smoothing:antialiased;
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+    font-weight:400; line-height:1.75; -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
-  .en{display:block;direction:ltr;text-align:right;color:var(--muted);font-size:13px;line-height:1.5;margin-top:5px}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0;border-bottom:1px solid rgba(32,74,108,.6)}
-  .brand strong{display:block;font-size:18px;font-weight:700;line-height:1.35}
-  .brand .ar{display:block;font-size:14px;color:var(--ink);font-weight:500;margin-top:2px}
-  .brand .role{display:block;font-size:12px;color:var(--muted);margin-top:4px}
-  .call{background:var(--amber);color:var(--dark);border-radius:12px;padding:10px 14px;text-align:center;line-height:1.2}
-  .call .num{font-size:19px;font-weight:700;direction:ltr;display:block;letter-spacing:.4px}
-  .call .lbl{font-size:11px;font-weight:600;margin-top:3px;display:block}
-  .hero{padding:30px 0 8px}
-  .pill{display:inline-block;border:1.5px solid var(--amber);color:var(--amber);border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:600;line-height:1.4}
-  .pill .en2{display:block;color:#c9d8e6;font-size:10.5px;font-weight:400;direction:ltr;text-align:center}
-  h1{font-size:31px;line-height:1.35;margin:14px 0 0;font-weight:700}
-  h1 em{font-style:normal;color:var(--amber);display:block}
-  h1 .en1{display:block;font-size:14px;font-weight:400;color:var(--muted);direction:ltr;text-align:right;margin-top:8px;line-height:1.5}
-  .lead{margin:16px 0 0;font-size:15px;color:#dbe6f0}
-  .lead .en{font-size:12.5px}
-  .strip{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:22px 0 0}
-  .stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 8px;text-align:center}
-  .stat b{display:block;color:var(--amber);font-size:26px;font-weight:700;line-height:1.1}
-  .stat span{display:block;font-size:12.5px;margin-top:4px}
-  .stat .en{margin-top:2px;font-size:10.5px;text-align:center}
-  .cov{margin:18px 0 0;background:rgba(52,214,168,.07);border:2px solid var(--teal);border-radius:16px;padding:14px 16px 15px}
-  .cov-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-  .cov-main b{color:var(--teal);font-size:32px;font-weight:700;line-height:1.1}
-  .cov-main span{font-size:16px;font-weight:600}
-  .cov-basis{font-size:14px;margin-top:4px}
-  .cov-basis .en{font-size:12px;margin-top:2px}
-  .excl{margin:12px 0 0;font-size:12.5px;line-height:1.9;color:#b6c8d8}
-  .excl b{color:var(--ink);font-weight:600}
-  .excl .en{font-size:11.5px;line-height:1.7;margin-top:5px}
-  .excl .nb{white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
-
-  h2{font-size:21px;margin:34px 0 0;font-weight:700}
-  h2 .en1{display:block;font-size:12.5px;font-weight:400;color:var(--muted);direction:ltr;text-align:right;margin-top:4px}
-  .grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:16px}
-  figure{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
-  figure img{display:block;width:100%;height:auto}
-  figcaption{padding:10px 13px 12px;font-size:13.5px;font-weight:600}
-  figcaption .en{font-weight:400;font-size:11.5px;margin-top:2px}
-  .note{margin:22px 0 0;font-size:13px;color:var(--muted)}
-  .note .en{font-size:11.5px}
-  footer{margin-top:30px;border-top:1px solid rgba(32,74,108,.6);padding:18px 0 34px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-  footer .who strong{display:block;font-size:17px}
-  footer .who .ar{display:block;font-size:13.5px;font-weight:500}
-  footer .who .role{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
-  @media (max-width:719px){
-    .grid figure.wide{display:none}
-  }
-  @media (max-width:560px){
-    .topbar{flex-direction:column;align-items:stretch;gap:12px;padding-bottom:16px}
-    .brand strong{font-size:17px}
-    .call{width:100%}
-  }
-  @media (min-width:720px){
-    h1{font-size:38px}
-    .strip{grid-template-columns:repeat(3,1fr)}
-    .grid{grid-template-columns:1fr 1fr}
-    .grid figure.wide{grid-column:1 / -1}
+  .wrap { max-width:1080px; margin:0 auto; padding:0 22px; }
+  .en { font-size:.78em; color:var(--muted); display:block; direction:ltr; text-align:right; font-weight:400; }
+  header.top { border-bottom:1px solid var(--rule); }
+  .top-in { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 0; flex-wrap:wrap; }
+  .who b { color:var(--green); font-size:19px; }
+  .who span { display:block; font-size:13px; color:var(--muted); }
+  .tel { background:var(--green); color:var(--white); border-radius:999px; padding:10px 18px; font-weight:600; font-size:17px; white-space:nowrap; }
+  .tel small { display:block; font-weight:400; font-size:11px; opacity:.8; }
+  section { padding:44px 0; }
+  .kicker { color:var(--green); font-weight:600; font-size:16px; letter-spacing:.2px; }
+  .kicker .ke { display:block; direction:ltr; text-align:right; font-size:12.5px; color:var(--muted); font-weight:400; }
+  h1 { color:var(--green); font-size:clamp(30px,6.2vw,54px); line-height:1.22; margin:10px 0 6px; font-weight:700; }
+  .sub { color:var(--accent); font-size:clamp(19px,3.6vw,27px); font-weight:600; margin:0 0 4px; }
+  .sub-en { color:var(--muted); font-size:14px; direction:ltr; text-align:right; margin:0 0 18px; }
+  p.lead { font-size:clamp(16px,2.6vw,19px); margin:0 0 12px; }
+  .stats { display:flex; flex-wrap:wrap; gap:10px 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:16px 0; margin:26px 0 0; }
+  .st { flex:1 1 118px; padding:0 14px; border-left:1px solid var(--rule); }
+  .st:first-child { border-left:0; }
+  .st b { display:block; color:var(--green); font-size:26px; line-height:1.2; }
+  .st .ar { font-size:13.5px; }
+  .st .en { font-size:11px; text-align:right; }
+  .cov { margin:22px 0 0; padding:16px 20px; border-right:4px solid var(--accent); background:#efe9dd; }
+  .cov b { color:var(--accent); font-size:19px; }
+  .cov span { display:block; font-size:13.5px; color:var(--muted); }
+  .cov .e { direction:ltr; text-align:right; font-size:12px; }
+  h2 { color:var(--green); font-size:clamp(22px,4vw,30px); margin:0 0 6px; font-weight:700; }
+  .sect-sub { color:var(--muted); font-size:13px; margin:0 0 22px; direction:ltr; text-align:right; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+  figure { margin:0; }
+  figure img { width:100%; height:auto; display:block; border:1px solid var(--rule); background:var(--white); }
+  figcaption { padding:10px 2px 0; font-size:14px; font-weight:600; color:var(--green); }
+  figcaption .en { font-size:11px; }
+  ul.excl { list-style:none; margin:0; padding:0; }
+  ul.excl li { padding:12px 0; border-bottom:1px solid var(--rule); font-size:15px; }
+  ul.excl b { color:var(--green); }
+  ul.excl .code { color:var(--accent); font-size:12.5px; margin-inline-start:8px; }
+  ul.excl .why { display:block; color:var(--muted); font-size:13.5px; }
+  footer { background:var(--green); color:var(--white); margin-top:36px; }
+  .foot-in { display:flex; justify-content:space-between; gap:16px; padding:28px 0; flex-wrap:wrap; align-items:flex-end; }
+  footer b { font-size:20px; }
+  footer .t { font-size:14px; opacity:.85; }
+  footer .ph { font-size:26px; font-weight:700; direction:ltr; }
+  @media (max-width:640px) {
+    .grid { grid-template-columns:1fr; }
+    .st { flex:1 1 44%; border-left:0; padding:0 0 0 6px; }
+    section { padding:32px 0; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="topbar">
-    <div class="brand">
-      <strong>Mohamed Abo Shama</strong>
-      <span class="ar">محمد أبوشامة</span>
-      <span class="role">HSE Manager / مدير سلامة وصحة مهنية</span>
-    </div>
-    <div class="call">
-      <span class="num">01003320215</span>
-      <span class="lbl">اتصال وواتساب · Call / WhatsApp</span>
-    </div>
-  </div>
+<header class="top"><div class="wrap top-in">
+  <div class="who"><b>محمد أبوشامة</b><span>مدير سلامة وصحة مهنية · HSE Manager</span></div>
+  <div class="tel"><small>Call / WhatsApp · اتصال وواتساب</small>01003320215</div>
+</div></header>
 
-  <section class="hero">
-    <span class="pill">خدمة مستندات السلامة<span class="en2">HSE documentation service</span></span>
-    <h1>أرشيف مستندات السلامة<em>جاهز على كود مشروعك</em><span class="en1">HSE documentation archive, ready for your project code</span></h1>
-    <p class="lead">14 مجلد مرقّم، و186 مستند في السجل بحالة كل واحد، و21 تقييم مخاطر، وكل ملف مسمّى بالعربي وجنبه الإنجليزي.
-      <span class="en">14 numbered folders, 186 documents in the register with a status on each, 21 risk assessments, and every file named in Arabic and English.</span></p>
+<main>
+<section><div class="wrap">
+  <div class="kicker">خدمة مستندات السلامة<span class="ke">HSE documentation service</span></div>
+  <h1>ملف السلامة الكامل لمشروعك</h1>
+  <p class="sub">186 مستند جاهز على كود مشروعك</p>
+  <p class="sub-en">186 documents, ready on your project code</p>
+  <p class="lead">انت بتستلم المستندات نفسها، بأسمائها وأرقامها وحالتها، وتتظبط على كود مشروعك. مش اشتراك في منصة تديرها بنفسك، ولا بتدور على النسخة الأخيرة في إيميلات وواتساب.</p>
+  <div class="stats"><div class="st"><b>186</b><span class="ar">مستند في السجل</span><span class="en">documents in the register</span></div>
+<div class="st"><b>129</b><span class="ar">جاهز للتسليم</span><span class="en">ready to deliver</span></div>
+<div class="st"><b>57</b><span class="ar">نموذج للتعبئة</span><span class="en">fill-in forms</span></div>
+<div class="st"><b>186</b><span class="ar">ملف PDF</span><span class="en">PDF files</span></div>
+<div class="st"><b>420</b><span class="ar">صفحة</span><span class="en">pages</span></div>
+<div class="st"><b>14</b><span class="ar">مجلد مرقّم</span><span class="en">numbered folders</span></div>
+<div class="st"><b>21</b><span class="ar">تقييم مخاطر</span><span class="en">risk assessments</span></div></div>
+  <div class="cov"><b>تغطية كاملة — 145 من 145 بندًا منطبقًا</b>
+    <span>قائمة مرجعية من 151 بندًا · 6 بنود غير منطبقة مكتوبة بالاسم وسبب الاستبعاد · 420 صفحة</span>
+    <span class="e">145 / 145 applicable items · 151-item reference list · 6 not applicable · 420 pages</span></div>
+</div></section>
 
-    <div class="strip">
-      <div class="stat"><b>14</b><span>مجلد مرقّم</span><span class="en">Numbered folders</span></div>
-      <div class="stat"><b>186</b><span>مستند في السجل</span><span class="en">Documents in the register</span></div>
-      <div class="stat"><b>129</b><span>مستند جاهز للتسليم</span><span class="en">Ready to deliver</span></div>
-      <div class="stat"><b>57</b><span>نموذج للتعبئة</span><span class="en">Fill-in forms</span></div>
-      <div class="stat"><b>21</b><span>تقييم مخاطر</span><span class="en">Risk assessments</span></div>
-      <div class="stat"><b>186</b><span>ملف PDF</span><span class="en">PDF files</span></div>
-    </div>
+<section><div class="wrap">
+  <h2>من جوه الحزمة</h2>
+  <p class="sect-sub">Pages from the package itself, not a mock-up</p>
+  <div class="grid"><figure><img src="img/01-main-1080x1350.png" alt="الغلاف" loading="lazy"><figcaption>الغلاف<span class="en">Cover</span></figcaption></figure>
+<figure><img src="img/02-folders-1080x1350.png" alt="خريطة المجلدات" loading="lazy"><figcaption>خريطة المجلدات<span class="en">Folder map</span></figcaption></figure>
+<figure><img src="img/03-ramslist-1080x1350.png" alt="مكتبة تقييمات المخاطر" loading="lazy"><figcaption>مكتبة تقييمات المخاطر<span class="en">Risk assessment library</span></figcaption></figure>
+<figure><img src="img/04-sitedata-1080x1350.png" alt="بيانات الرفعة" loading="lazy"><figcaption>بيانات الرفعة<span class="en">Lift data</span></figcaption></figure>
+<figure><img src="img/05-legal-1080x1350.png" alt="سجل التشريعات" loading="lazy"><figcaption>سجل التشريعات<span class="en">Legal register</span></figcaption></figure>
+<figure><img src="img/06-erp-1080x1350.png" alt="خطة الطوارئ" loading="lazy"><figcaption>خطة الطوارئ<span class="en">Emergency response</span></figcaption></figure></div>
+</div></section>
 
-    <div class="cov">
-      <div class="cov-main"><b>تغطية كاملة</b><span>145 من 145 بندًا منطبقًا</span></div>
-      <div class="cov-basis">قائمة مرجعية من 151 بندًا · 6 بنود غير منطبقة · 420 صفحة
-        <span class="en">against a 151-item reference list · 6 items not applicable · 420 pages</span></div>
-    </div>
+<section><div class="wrap">
+  <h2>المستبعد من القائمة المرجعية</h2>
+  <p class="sect-sub">6 items not applicable, each one named with its reason</p>
+  <ul class="excl"><li><b>تصميم وتطوير المنتج</b> <span class="code">ISO 9001 — 8.3</span><span class="why">يتم عند مهندس العميل وخارج نطاق التغطية.</span></li>
+<li><b>ممتلكات العميل</b> <span class="code">ISO 9001 — 8.5.3</span><span class="why">الموقع ملك العميل، والدخول منظم بإجراء.</span></li>
+<li><b>تقييم دورة حياة المنتج بعد التسليم</b> <span class="code">ISO 14001 — 6.1.2</span><span class="why">بعد التسليم، وليس ضمن سجلات المشروع.</span></li>
+<li><b>شهادة NEBOSH IG2</b> <span class="code">شهادة شخصية</span><span class="why">شهادة شخصية وليست سجلاً للمشروع.</span></li>
+<li><b>تصاريح العمالة الأجنبية</b> <span class="code">تصدرها الشركة</span><span class="why">تصدرها الشركة، والحزمة تحفظ نسخة.</span></li>
+<li><b>دراسة تقييم الأثر البيئي</b> <span class="code">استشاري معتمد</span><span class="why">يعدها استشاري معتمد، والملف يحفظ الموافقة.</span></li></ul>
+</div></section>
+</main>
 
-    <p class="excl">المستبعد من القائمة المرجعية: 6 بنود — تصميم وتطوير المنتج <span class='nb'>(ISO 9001 — 8.3)</span>، التصميم من مهندس العميل ومستبعد في نطاق النظام · ممتلكات العميل <span class='nb'>(ISO 9001 — 8.5.3)</span>، الموقع ملك العميل والدخول منظم بإجراء · تقييم دورة حياة المنتج بعد التسليم <span class='nb'>(ISO 14001 — 6.1.2)</span> · شهادة NEBOSH IG2، شهادة شخصية وليست سجلاً للمشروع · تصاريح العمالة الأجنبية، تصدرها الشركة · دراسة تقييم الأثر البيئي، يعدها استشاري معتمد والملف يحفظ الموافقة<span class="en">Excluded from the reference list: 6 items — product design and development <span class='nb'>(ISO 9001 — 8.3)</span>, designed by the client's engineer and outside the system scope · customer property <span class='nb'>(ISO 9001 — 8.5.3)</span>, the site belongs to the client and access is controlled by procedure · post-delivery product life-cycle assessment <span class='nb'>(ISO 14001 — 6.1.2)</span> · NEBOSH IG2 certificate, a personal certificate, not a project record · foreign labour permits, issued by the company · environmental impact assessment study, prepared by an accredited consultant, and the file keeps the approval</span></p>
+<footer><div class="wrap foot-in">
+  <div><b>محمد أبوشامة</b><div class="t">مدير سلامة وصحة مهنية · HSE Manager</div></div>
+  <div><div class="t">Call / WhatsApp · اتصال وواتساب</div><div class="ph">01003320215</div></div>
+</div></footer>
 
-      </section>
-
-  <h2>من جوه الحزمة<span class="en1">From inside the package</span></h2>
-
-  <div class="grid">
-    <figure class="wide"><img src="img/07-wide-1920x1080.png" alt="أرشيف مستندات السلامة — 14 مجلد مرقّم و186 مستند في السجل">
-      <figcaption>الأرشيف في صورة واحدة: صفحات حقيقية من الحزمة، والأرقام من فهرس الأرشيف.<span class="en">The archive in one image: real pages from the package, and the figures from the archive's own index.</span></figcaption>
-    </figure>
-
-    <figure class=""><img src="img/01-main-1080x1350.png" alt="جدول المخاطر من الحزمة">
-      <figcaption>جدول المخاطر من الحزمة: الخطر، والمعرضون له. 14 مجلد مرقّم · 186 مستند في السجل · 129 جاهز للتسليم · 57 نموذج للتعبئة · 186 ملف PDF.<span class="en">The hazard table from the package: the hazard and who is exposed. 14 numbered folders · 186 documents in the register · 129 ready to deliver · 57 fill-in forms · 186 PDF files.</span></figcaption>
-    </figure>
-
-    <figure class=""><img src="img/02-folders-1080x1350.png" alt="خريطة المجلدات — 14 مجلد بالعربي والإنجليزي">
-      <figcaption>خريطة المجلدات: 14 مجلد، الاسم بالعربي والإنجليزي.<span class="en">Folder map: 14 folders, each named in Arabic and English.</span></figcaption>
-    </figure>
-
-    <figure class=""><img src="img/03-ramslist-1080x1350.png" alt="مكتبة تقييمات المخاطر — تقييم لكل نشاط">
-      <figcaption>مكتبة تقييمات المخاطر: تقييم لكل نشاط، والملف مسمّى بالعربي والإنجليزي، وحالته في السجل.<span class="en">Risk assessment library: one assessment per activity, each file named in both languages, with its status in the register.</span></figcaption>
-    </figure>
-
-    <figure class=""><img src="img/04-sitedata-1080x1350.png" alt="بيانات الرفعة — القيم فاضية عن قصد">
-      <figcaption>بيانات الرفعة: القيم فاضية عن قصد، وبتتملا لكل رفعة قبل بدء العمل.<span class="en">Lift data: the values are left blank on purpose and filled in for every lift before work starts.</span></figcaption>
-    </figure>
-
-    <figure class=""><img src="img/05-legal-1080x1350.png" alt="سجل التشريعات — كل مطلب ومرجعه">
-      <figcaption>سجل التشريعات: كل متطلب ومرجعه التشريعي وكيف يُستوفى في الموقع.<span class="en">Legal register: every requirement with its legal reference and how it is met on site.</span></figcaption>
-    </figure>
-
-    <figure class=""><img src="img/06-erp-1080x1350.png" alt="خطة الطوارئ — أول إجراء ومين بيقوده">
-      <figcaption>خطة الطوارئ: أول إجراء في الدقيقة الأولى، ومين بيقوده، لكل سيناريو.<span class="en">Emergency response plan: the first-minute action and who leads it, for every scenario.</span></figcaption>
-    </figure>
-  </div>
-
-  <p class="note">كل صورة على الصفحة دي مصوّرة من الحزمة نفسها، وكل ملف فيه اسمه ورقمه وحالته.
-    <span class="en">Every image on this page is taken from the package itself, and every file carries its name, its number and its status.</span></p>
-
-  <footer>
-    <div class="who">
-      <strong>Mohamed Abo Shama</strong>
-      <span class="ar">محمد أبوشامة</span>
-      <span class="role">HSE Manager / مدير سلامة وصحة مهنية</span>
-    </div>
-    <div class="call">
-      <span class="num">01003320215</span>
-      <span class="lbl">اتصال وواتساب · Call / WhatsApp</span>
-    </div>
-  </footer>
-
-</div>
-</body>
-</html>
+</body></html>
