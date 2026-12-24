@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSE documentation — 237 editable documents on your project code | Mohamed Aboshama</title>
+<meta name="description" content="237 editable HSE documents in 16 folders, 411 pages, written to ISO 45001 and ISO 14001 practice. Word and Excel, on your project code, with a country annex for the national law.">
+<meta name="author" content="Mohamed Aboshama">
+<meta property="og:title" content="The complete HSE file for your project — 237 editable documents">
+<meta property="og:description" content="Word and Excel, on your project code. Policies, plans, procedures, RAMS, permits, registers, toolbox talks, audits, and a country annex for the national law.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --paper:#f6f3ec; --ink:#1a1e1c; --green:#103a2d; --accent:#b04a26;
+    --muted:#6f726b; --rule:#d4cdc0; --white:#fff; --tint:#efe9dd;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px; margin:0 auto; padding:0 22px}
+  .mono{font-family:var(--mono); font-size:.88em; letter-spacing:-.2px}
+  a{color:var(--accent)}
+
+  header.top{border-bottom:1px solid var(--rule); background:var(--paper)}
+  .top-in{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 0; flex-wrap:wrap}
+  .who b{color:var(--green); font-size:19px; display:block; line-height:1.2}
+  .who span{font-size:13px; color:var(--muted)}
+  .tel{background:var(--green); color:var(--white); border-radius:999px; padding:9px 18px; font-weight:600; font-size:16px; white-space:nowrap; text-decoration:none; direction:ltr}
+  .tel small{display:block; font-weight:400; font-size:11px; opacity:.82; letter-spacing:.3px}
+
+  section{padding:52px 0}
+  section + section{border-top:1px solid var(--rule)}
+  .kicker{color:var(--accent); font-weight:700; font-size:12px; letter-spacing:.16em; text-transform:uppercase; margin:0 0 10px}
+  h1{color:var(--green); font-size:clamp(30px,5.6vw,52px); line-height:1.1; margin:0 0 10px; font-weight:800; letter-spacing:-.5px}
+  h2{color:var(--green); font-size:clamp(23px,3.6vw,33px); line-height:1.2; margin:0 0 14px; font-weight:800; letter-spacing:-.3px}
+  h3{color:var(--green); font-size:18px; margin:26px 0 8px; font-weight:700}
+  .sub{color:var(--accent); font-size:clamp(18px,3vw,25px); font-weight:600; margin:0 0 18px; line-height:1.35}
+  p.lead{font-size:clamp(16px,2.2vw,18.5px); margin:0 0 14px; max-width:68ch}
+  .hero{display:grid; grid-template-columns:1.12fr .88fr; gap:38px; align-items:start}
+  .hero-txt p.lead{max-width:52ch}
+  .hero-fig{margin:0}
+  .hero-fig img{width:100%; height:auto; display:block; border:1px solid var(--rule); background:#fff; box-shadow:0 6px 22px rgba(16,58,45,.10)}
+  .hero-fig figcaption{padding-top:9px; font-size:12.5px; color:var(--muted); line-height:1.45}
+  .hero-fig .code{font-family:var(--mono); font-size:11px; color:var(--accent); display:block}
+  p{max-width:70ch}
+
+  .cta{margin:26px 0 0}
+  .wa-btn{display:inline-flex; align-items:center; gap:12px; background:var(--green); color:#fff; text-decoration:none;
+    border-radius:999px; padding:14px 24px; font-weight:700; font-size:17px; box-shadow:0 2px 0 rgba(16,58,45,.15)}
+  .wa-btn:hover{background:#0c2e24}
+  .wa-num{font-family:var(--mono); font-weight:600; font-size:15px; opacity:.9; letter-spacing:.5px}
+
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); margin:34px 0 0; padding:0}
+  .st{padding:16px 16px 16px 0; border-left:1px solid var(--rule); padding-left:16px}
+  .st:nth-child(4n+1){border-left:0; padding-left:0}
+  .st b{display:block; color:var(--green); font-size:27px; line-height:1.15; font-weight:800; letter-spacing:-.5px}
+  .st span{display:block; font-size:12.5px; color:var(--muted); line-height:1.35; margin-top:2px}
+
+  .cov{margin:26px 0 0; padding:16px 20px; border-left:4px solid var(--accent); background:var(--tint); max-width:none}
+  .cov b{color:var(--accent); font-size:17px; display:block; margin-bottom:2px}
+  .cov span{font-size:14px; color:#3a403b}
+
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:24px 0 0}
+  .card{background:var(--white); border:1px solid var(--rule); padding:18px 18px 16px}
+  .card h4{margin:0 0 6px; color:var(--green); font-size:15.5px; font-weight:700}
+  .card p{margin:0; font-size:14.5px; color:#3f443f; max-width:none}
+  .card .ex{margin-top:10px; font-family:var(--mono); font-size:11.5px; color:var(--muted); word-break:break-all; line-height:1.5}
+
+  table{width:100%; border-collapse:collapse; margin:22px 0 0; font-size:14.5px}
+  th{background:var(--green); color:#fff; text-align:left; font-weight:600; padding:9px 10px; font-size:12.5px; letter-spacing:.04em; text-transform:uppercase}
+  td{padding:8px 10px; border-bottom:1px solid var(--rule); vertical-align:top}
+  tr:nth-child(even) td{background:rgba(255,255,255,.55)}
+  td.n{font-family:var(--mono); font-size:13px; white-space:nowrap; color:var(--green)}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+  tr.total td{font-weight:700; background:var(--tint); border-top:2px solid var(--green); border-bottom:none}
+  .status-t td:first-child{width:31%; font-weight:600; color:var(--green)}
+  .note{font-size:13.5px; color:var(--muted); margin-top:12px}
+
+  .gal{display:grid; grid-template-columns:repeat(2,1fr); gap:22px 20px; margin-top:26px}
+  figure{margin:0}
+  figure a{display:block; text-decoration:none}
+  figure img{width:100%; height:auto; display:block; border:1px solid var(--rule); background:var(--white); box-shadow:0 1px 2px rgba(26,30,28,.06)}
+  figcaption{padding:11px 0 0; font-size:14.5px; line-height:1.5}
+  figcaption b{color:var(--green); display:block; font-size:15px}
+  figcaption .code{font-family:var(--mono); font-size:11.5px; color:var(--accent); letter-spacing:.02em}
+  figcaption span.d{display:block; color:#4d514c; font-size:13.5px; margin-top:3px}
+
+  ul.clean{list-style:none; margin:18px 0 0; padding:0; max-width:none}
+  ul.clean li{padding:13px 0; border-bottom:1px solid var(--rule); font-size:15.5px; color:#333835}
+  ul.clean li b{color:var(--green)}
+  ul.clean li .ref{font-family:var(--mono); font-size:12.5px; color:var(--accent); margin-left:8px; white-space:nowrap}
+
+  ol.steps{counter-reset:s; list-style:none; margin:22px 0 0; padding:0; max-width:none; display:grid; grid-template-columns:repeat(2,1fr); gap:18px}
+  ol.steps li{counter-increment:s; background:var(--white); border:1px solid var(--rule); padding:18px 18px 16px 58px; position:relative; font-size:14.8px; color:#3f443f}
+  ol.steps li::before{content:counter(s); position:absolute; left:16px; top:16px; width:28px; height:28px; border-radius:50%;
+    background:var(--green); color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center}
+  ol.steps li b{display:block; color:var(--green); font-size:15.5px; margin-bottom:3px}
+
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:24px; align-items:start}
+  .box{background:var(--white); border:1px solid var(--rule); padding:20px}
+  .box h4{margin:0 0 6px; color:var(--green); font-size:16px}
+  .box .code{font-family:var(--mono); font-size:11.5px; color:var(--accent); display:block; margin-bottom:8px}
+  .box p{margin:0; font-size:14.5px; color:#3f443f; max-width:none}
+  .box ul{margin:10px 0 0; padding-left:18px; font-size:14.5px; color:#3f443f}
+  .box li{margin-bottom:5px}
+
+  .callout{margin:24px 0 0; padding:18px 22px; background:var(--tint); border-left:4px solid var(--accent)}
+  .callout b{color:var(--accent); display:block; margin-bottom:4px; font-size:15.5px}
+  .callout p{margin:0; font-size:14.8px; color:#2b312d; max-width:none}
+
+  .editions{margin:26px 0 0; padding:16px 20px; border:1px dashed var(--rule); background:rgba(255,255,255,.5); font-size:14.5px; color:#3f443f}
+  .editions b{color:var(--green)}
+
+  .end-cta{background:var(--green); color:#fff; border-radius:0; margin-top:0}
+  .end-cta .kicker{color:#e8b9a6}
+  .end-cta h2{color:#fff}
+  .end-cta p{color:#e6e9e4}
+  .end-cta .wa-btn{background:#fff; color:var(--green); box-shadow:none}
+  .end-cta .wa-btn:hover{background:#f0ece1}
+
+  footer{background:#0b2a21; color:#fff; padding:30px 0 34px}
+  .foot-in{display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; align-items:flex-end}
+  footer b{font-size:20px; display:block}
+  footer .t{font-size:13.5px; opacity:.82}
+  footer .ph{font-size:24px; font-weight:700; font-family:var(--mono); letter-spacing:.5px}
+  footer a{color:#fff; opacity:.9; font-size:13.5px}
+  .foot-links{margin-top:10px; font-size:13px; opacity:.85}
+
+  .wa-bar{display:none}
+
+  @media screen and (max-width:820px){
+    body{font-size:16px; padding-bottom:88px}
+    .wrap{padding:0 18px}
+    section{padding:40px 0}
+    .hero{grid-template-columns:1fr; gap:26px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .st{padding:14px 12px 14px 0}
+    .st:nth-child(4n+1){border-left:1px solid var(--rule); padding-left:12px}
+    .st:nth-child(2n+1){border-left:0; padding-left:0}
+    .st b{font-size:24px}
+    .cards{grid-template-columns:1fr}
+    .gal{grid-template-columns:1fr; gap:20px}
+    .split{grid-template-columns:1fr}
+    ol.steps{grid-template-columns:1fr}
+    table{font-size:13px}
+    td,th{padding:7px 7px}
+    td.n{font-size:12px}
+    .top-in{gap:10px; padding:14px 0}
+    .foot-in{flex-direction:column; align-items:flex-start; gap:14px}
+    .foot-in > div:last-child{text-align:left !important}
+    .who b{font-size:17px}
+    .tel{font-size:13.5px; padding:7px 13px}
+    .tel small{font-size:9px; letter-spacing:.2px}
+    .wa-bar{display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--paper);
+      border-top:1px solid var(--rule); box-shadow:0 -6px 18px rgba(26,30,28,.08);
+      padding:10px 18px calc(10px + env(safe-area-inset-bottom)); align-items:center; gap:12px}
+    .wa-bar .lbl{font-size:12px; color:var(--muted); line-height:1.25; flex:1}
+    .wa-bar a{flex:0 0 auto; background:var(--green); color:#fff; text-decoration:none; border-radius:999px;
+      padding:11px 20px; font-weight:700; font-size:15px; font-family:var(--mono); letter-spacing:.4px}
+  }
+
+
+  .fname .fn{font-family:var(--mono); font-size:12px; color:var(--muted); margin-right:7px}
+  tr.total .fname .fn{color:var(--green)}
+  @media screen and (max-width:820px){
+    .wa-btn{display:block; text-align:center; padding:12px 18px}
+    .wa-btn .wa-num{display:block; margin-top:1px; font-size:13.5px}
+    table.folders tr:first-child{display:none}
+    table.folders tr{display:grid; grid-template-columns:1fr auto auto; gap:0 12px; padding:10px 0; border-bottom:1px solid var(--rule); background:none}
+    table.folders td{border:0; padding:0; background:none !important; display:block}
+    table.folders td.fname{grid-column:1; font-size:14.5px; font-weight:600; color:var(--green)}
+    table.folders td.num{grid-column:auto; font-size:12.5px; color:var(--muted); text-align:right; white-space:nowrap}
+    table.folders td.num::before{content:attr(data-l) " "; font-size:11px; letter-spacing:.03em}
+    table.folders td.desc{grid-column:1/-1; font-size:13px; color:#4d514c; margin-top:4px; line-height:1.5}
+    table.folders tr.total{background:var(--tint) !important; padding:12px 10px; border-bottom:none}
+    table.folders tr.total td.num{color:var(--green); font-weight:700}
+  }
+
+  @media print{
+    :root{--paper:#fff; --tint:#f1ede4}
+    @page{size:A4; margin:15mm 13mm 17mm}
+    body{font-size:10.5pt; line-height:1.5; background:#fff; padding-bottom:0}
+    .wa-bar,.tel,.cta,.end-cta .wa-btn{display:none !important}
+    header.top{border-bottom:1.5pt solid var(--green); margin-bottom:6mm}
+    .top-in{padding:0 0 3mm}
+    section{padding:6mm 0; break-inside:auto}
+    section + section{border-top:.5pt solid var(--rule)}
+    h1{font-size:26pt}
+    h2{font-size:15pt; break-after:avoid}
+    .kicker{font-size:7.5pt}
+    .stats{grid-template-columns:repeat(4,1fr); margin-top:5mm}
+    .st b{font-size:15pt}
+    .st span{font-size:7.5pt}
+    .gal{grid-template-columns:1fr 1fr; gap:5mm}
+    figure{break-inside:avoid}
+    figure img{box-shadow:none}
+    figcaption{font-size:8pt; padding-top:2mm}
+    figcaption b{font-size:8.5pt}
+    figcaption span.d{font-size:7.5pt}
+    table{font-size:8pt; break-inside:auto}
+    th{font-size:7pt; padding:1.6mm 1.8mm}
+    td{padding:1.4mm 1.8mm}
+    tr{break-inside:avoid}
+    .hero{grid-template-columns:1fr .8fr; gap:6mm}
+    .cards,.split,ol.steps{grid-template-columns:1fr 1fr; gap:4mm}
+    .card,ol.steps li,.box{padding:3.5mm; break-inside:avoid}
+    .end-cta{background:var(--paper); color:var(--ink); padding:10mm 0; border:0; border-top:1.5pt solid var(--green);
+      min-height:215mm; display:flex; flex-direction:column; justify-content:center; break-inside:avoid}
+    .end-cta .pc-phone{display:block !important; font-size:15pt; font-family:var(--mono); color:var(--green); font-weight:700; margin-top:6mm}
+    .end-cta h2{font-size:22pt}
+    .end-cta .wrap{padding:0}
+    #how,#limits{padding:4mm 0}
+    ul.clean li{padding:2mm 0}
+    ol.steps{gap:3mm}
+    ol.steps li{padding:2.5mm 2.5mm 2.5mm 10mm}
+    .end-cta h2{color:var(--green)} .end-cta p{color:#333835} .end-cta .kicker{color:var(--accent)}
+    footer{background:#fff; color:var(--ink); border-top:1.5pt solid var(--green); padding:5mm 0 0}
+    footer b{color:var(--green)} footer .ph{color:var(--green); font-size:12pt} footer a{color:var(--ink)}
+    a{text-decoration:none; color:inherit}
+    .print-cover{display:block !important}
+    .kicker{break-after:avoid; page-break-after:avoid}
+    h2{break-after:avoid; page-break-after:avoid}
+    h3{break-after:avoid; page-break-after:avoid}
+    .hero{grid-template-columns:1fr !important}
+    .hero-fig{display:none !important}
+    thead{display:table-header-group}
+    .print-cover{min-height:244mm; position:relative; display:flex !important; flex-direction:column}
+    .pc-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:6mm 0 2mm; border-top:1pt solid var(--green); border-bottom:.5pt solid var(--rule)}
+    .pc-stats div{padding:2.5mm 0}
+    .pc-stats b{display:block; color:var(--green); font-size:15pt; line-height:1.1}
+    .pc-stats span{font-size:7.5pt; color:var(--muted)}
+    .pc-bottom{margin-top:auto}
+    #samples{break-before:page; page-break-before:always}
+    #annex,#how,#limits{break-inside:avoid; page-break-inside:avoid}
+    #inside{break-before:page; page-break-before:always}
+    .box,.callout,.card,.editions{break-inside:avoid}
+    .split{break-inside:avoid}
+    ol.steps li{padding:3mm 3mm 3mm 11mm}
+    ol.steps li::before{left:3mm; top:3mm}
+    .gal img{max-height:92mm; width:auto; max-width:100%; margin:0 auto}
+    .pc-top{display:grid; grid-template-columns:1.06fr .94fr; gap:10mm; align-items:start}
+    .pc-bottom{border-top:1.2pt solid var(--green); padding-top:3mm; font-size:8.5pt; color:#3a403b}
+    .pc-bottom b{color:var(--green)}
+
+  }
+
+  .print-cover,.pc-phone{display:none}
+  @media print{
+    .print-cover{display:block !important; page-break-after:always; border-bottom:1.5pt solid var(--green); padding-bottom:8mm}
+    .print-cover .pc-k{color:var(--accent); font-size:8pt; letter-spacing:.16em; text-transform:uppercase; font-weight:700; margin:0 0 3mm}
+    .print-cover h1{font-size:34pt; margin:0 0 3mm; line-height:1.05}
+    .print-cover .pc-s{color:var(--accent); font-size:13pt; font-weight:600; margin:0 0 4mm}
+    .print-cover p{font-size:10pt; color:#3a403b; margin:0 0 3mm; max-width:none}
+    .print-cover img{width:100%; border:1pt solid var(--rule); display:block}
+    .print-cover .pc-cap{font-size:7pt; color:var(--muted); margin-top:1.5mm}
+    .print-cover .pc-cont{margin-top:6mm; border-top:.5pt solid var(--rule); padding-top:3mm; font-size:8pt; color:#3a403b}
+    .print-cover .pc-cont b{display:block; color:var(--green); font-size:7.5pt; letter-spacing:.12em; text-transform:uppercase; margin-bottom:1.5mm}
+    .print-cover .pc-cont span{display:inline}
+  }
+
+  @media print{
+    .print-cover{display:flex !important; flex-direction:column; min-height:242mm;
+      page-break-after:always; break-after:page; border-bottom:1.5pt solid var(--green); padding-bottom:6mm}
+    .pc-bottom{margin-top:4mm; border-top:1.2pt solid var(--green); padding-top:3mm; font-size:8.5pt; color:#3a403b}
+    .pc-foot{margin-top:auto; display:grid; grid-template-columns:1fr 1fr; gap:8mm}
+    .pc-foot .pc-cont{margin-top:0; border-top:.5pt solid var(--rule); padding-top:2.5mm}
+    #what{break-before:page; page-break-before:always}
+    .pc-bottom b{color:var(--green)}
+  }
+</style>
+</head>
+<body>
+
+
+<div class="print-cover">
+  <div class="pc-top">
+  <div>
+    <p class="pc-k">HSE documentation service</p>
+    <h1>The complete HSE file for your project</h1>
+    <p class="pc-s">237 documents, ready on your project code</p>
+    <p>Policies, plans, procedures, risk assessments and method statements, permits, checklists, registers, toolbox talks, audits and KPIs, written to ISO 45001 and ISO 14001 practice. Editable Word and Excel, on your project code, with a country annex for the national law.</p>
+    <div class="pc-stats">
+      <div><b>237</b><span>documents</span></div>
+      <div><b>411</b><span>pages</span></div>
+      <div><b>16</b><span>folders</span></div>
+      <div><b>21</b><span>risk assessments</span></div>
+    </div>
+  </div>
+  <div>
+    <img src="00-index.webp" alt="The index, page 1">
+    <div class="pc-cap">HSE-IDX-001 — the index, page 1 of 7: every document, its folder, its code and its page count.</div>
+  </div>
+  </div>
+  <div class="pc-foot">
+    <div class="pc-cont">
+      <b>Contents</b>
+      <span>1. What you receive · 2. What is inside · 3. Pages from the documents themselves · 4. The standards behind it · 5. The country annex · 6. How it is used · 7. What it does not do</span>
+    </div>
+    <div class="pc-cont">
+      <b>Inside the package</b>
+      <span>Policies and plans · procedures · 21 risk assessments and method statements · 7 permits · 16 inspection checklists · incident and injury records · training and competency · 18 toolbox talks · equipment registers · environment · occupational health · reports and audits · KPIs · 44 optional modules · country annex</span>
+    </div>
+  </div>
+  <div class="pc-bottom">
+    <b>Mohamed Aboshama</b> · HSE Manager · WhatsApp and calls 0100 332 0215 · English edition Rev 01 — 24 December 2026
+  </div>
+</div>
+
+<header class="top"><div class="wrap top-in">
+  <div class="who"><b>Mohamed Aboshama</b><span>HSE Manager · Safety documentation</span></div>
+  <a class="tel" href="https://wa.me/201003320215"><small>CALL / WHATSAPP</small>0100 332 0215</a>
+</div></header>
+
+<main>
+
+<section><div class="wrap">
+ <div class="hero">
+  <div class="hero-txt">
+    <p class="kicker">HSE documentation service</p>
+    <h1>The complete HSE file for your project</h1>
+    <p class="sub">237 documents, ready on your project code</p>
+    <p class="lead">You receive the documents themselves: their codes, their numbers, their status, set to your project code. Not a subscription to a platform you run yourself, and not a hunt through email for the latest revision.</p>
+    <div class="cta"><a class="wa-btn" href="https://wa.me/201003320215?text=Hello%2C%20I%20saw%20the%20HSE%20document%20set%20and%20want%20the%20index."><span>Message me on WhatsApp</span><span class="wa-num">0100 332 0215</span></a></div>
+  </div>
+  <figure class="hero-fig"><img src="00-index.webp" alt="Page 1 of the 7-page index of the English HSE archive" fetchpriority="high">
+    <figcaption><span class="code">HSE-IDX-001</span>The index, page 1 of 7: every document, its folder, its code and its page count.</figcaption></figure>
+ </div>
+
+  <div class="stats">
+    <div class="st"><b>237</b><span>documents in the register</span></div>
+    <div class="st"><b>234+3</b><span>editable Word files and Excel workbooks</span></div>
+    <div class="st"><b>411</b><span>pages, counted from the files</span></div>
+    <div class="st"><b>16</b><span>numbered folders</span></div>
+    <div class="st"><b>21</b><span>risk assessments and method statements</span></div>
+    <div class="st"><b>44</b><span>optional modules, folder 15</span></div>
+    <div class="st"><b>18</b><span>toolbox talks, ready to deliver</span></div>
+    <div class="st"><b>~129k</b><span>words of technical English</span></div>
+  </div>
+
+  <div class="cov">
+    <b>24 requirement areas checked against a client checklist</b>
+    <span>18 are answered by a document in the archive. The other 6 are named as project-specific, with the document the site has to produce. Nothing is left as an implied blank.</span>
+  </div>
+</div></section>
+
+<section id="what"><div class="wrap">
+  <p class="kicker">What you receive</p>
+  <h2>An editable system, not a stack of PDFs</h2>
+  <p class="lead">Every file opens and edits in Word or Excel. Nothing is locked, nothing is a scan, and no document depends on a template you do not have. You put your project code in the footer and your company name on the cover, and the file is yours.</p>
+
+  <div class="cards">
+    <div class="card">
+      <h4>Editable files</h4>
+      <p>234 Word documents and 3 Excel workbooks. No macros, no protected fields, no hidden linked templates.</p>
+    </div>
+    <div class="card">
+      <h4>Codes that hold together</h4>
+      <p>PLN plan · PRC procedure · RAMS risk assessment and method statement · PTW permit · CHK checklist · REG register · INC incident · TBT toolbox talk · AUD audit · XRF cross-reference · QMS quality. The same code is used inside the document and in every cross reference.</p>
+    </div>
+    <div class="card">
+      <h4>One naming rule, no exceptions</h4>
+      <p>Project code, folder, register number, document code, short name, edition tag. Sorted in a folder, the register order is the folder order.</p>
+      <div class="ex">PRJCODE_F03_D002_RAMS-STL-001_RAMS-Structural-Steel_EN_R01_2026-12-24.docx</div>
+    </div>
+  </div>
+
+  <h3>Two statuses, and why the difference matters</h3>
+  <table class="status-t">
+    <thead><tr><th>Status</th><th>What it means</th></tr></thead>
+    <tr><td>Ready to use as issued</td><td>A policy, a plan, a procedure, a toolbox talk. Signed, dated, and kept current by revision.</td></tr>
+    <tr><td>Form to be completed</td><td>A form or a register, filled and signed on site for each operation. It is a record to be kept, not a document issued once.</td></tr>
+  </table>
+  <p class="note">A form that is never filled is the most common failure in a safety file. The register in folder 00 says which documents are forms, so the gap is visible before an auditor finds it.</p>
+</div></section>
+
+<section id="inside"><div class="wrap">
+  <p class="kicker">What is inside</p>
+  <h2>Sixteen folders, 411 pages</h2>
+  <p class="lead">Documents sit in folders by the part of the system they belong to. The page counts below are read from the issued files, not estimated: a form that prints on one page says one page.</p>
+  <table class="folders">
+    <thead><tr><th style="width:30%">Folder</th><th class="num" style="width:10%">Docs</th><th class="num" style="width:10%">Pages</th><th>What it holds</th></tr></thead>
+    <tr><td class="fname"><span class="fn">00</span> Archive control</td><td class="num" data-l="docs">13</td><td class="num" data-l="pages">25</td><td class="desc">The register, the index, the naming rule, the standards and cross-reference maps</td></tr>
+    <tr><td class="fname"><span class="fn">01</span> Policies</td><td class="num" data-l="docs">19</td><td class="num" data-l="pages">42</td><td class="desc">The policy, the project HSE plan, the emergency plan, objectives, organisation</td></tr>
+    <tr><td class="fname"><span class="fn">02</span> Procedures</td><td class="num" data-l="docs">19</td><td class="num" data-l="pages">44</td><td class="desc">The written procedures: who does what, when, and with what record</td></tr>
+    <tr><td class="fname"><span class="fn">03</span> Risk assessments</td><td class="num" data-l="docs">24</td><td class="num" data-l="pages">69</td><td class="desc">RAMS for each activity, the JSA, and the consolidated site risk register</td></tr>
+    <tr><td class="fname"><span class="fn">04</span> Work permits</td><td class="num" data-l="docs">7</td><td class="num" data-l="pages">14</td><td class="desc">Permit forms for the high-risk activities, each with its close-out</td></tr>
+    <tr><td class="fname"><span class="fn">05</span> Site inspection</td><td class="num" data-l="docs">16</td><td class="num" data-l="pages">23</td><td class="desc">Checklists, the inspection schedule, and the inspection records</td></tr>
+    <tr><td class="fname"><span class="fn">06</span> Incidents and injuries</td><td class="num" data-l="docs">11</td><td class="num" data-l="pages">14</td><td class="desc">Reporting, investigation, corrective action, the injury and man-hour log</td></tr>
+    <tr><td class="fname"><span class="fn">07</span> Training</td><td class="num" data-l="docs">13</td><td class="num" data-l="pages">18</td><td class="desc">Training matrix, plan, induction, attendance and competency</td></tr>
+    <tr><td class="fname"><span class="fn">08</span> Toolbox talks</td><td class="num" data-l="docs">18</td><td class="num" data-l="pages">18</td><td class="desc">Daily talks, one page each, ready to deliver at the pre-task meeting</td></tr>
+    <tr><td class="fname"><span class="fn">09</span> Equipment</td><td class="num" data-l="docs">13</td><td class="num" data-l="pages">13</td><td class="desc">Inspection registers, calibration, PPE issue and the PPE matrix</td></tr>
+    <tr><td class="fname"><span class="fn">10</span> Environment</td><td class="num" data-l="docs">12</td><td class="num" data-l="pages">15</td><td class="desc">Controls, waste tracking, spills, aspects, monitoring and permits</td></tr>
+    <tr><td class="fname"><span class="fn">11</span> Occupational health</td><td class="num" data-l="docs">5</td><td class="num" data-l="pages">8</td><td class="desc">Health surveillance, exposure monitoring, welfare, first aid</td></tr>
+    <tr><td class="fname"><span class="fn">12</span> Reports</td><td class="num" data-l="docs">12</td><td class="num" data-l="pages">16</td><td class="desc">Meeting minutes, weekly and monthly reports, audits, management review</td></tr>
+    <tr><td class="fname"><span class="fn">13</span> KPIs</td><td class="num" data-l="docs">4</td><td class="num" data-l="pages">5</td><td class="desc">KPI logs, incident rate formulas, trend analysis</td></tr>
+    <tr><td class="fname"><span class="fn">15</span> Added modules</td><td class="num" data-l="docs">44</td><td class="num" data-l="pages">69</td><td class="desc">Food safety, manufacturing, NFPA checklists, plant and power, deep excavation, gap analysis</td></tr>
+    <tr><td class="fname"><span class="fn">16</span> Country annex</td><td class="num" data-l="docs">7</td><td class="num" data-l="pages">18</td><td class="desc">The annex template for any country, and the Egypt set</td></tr>
+    <tr class="total"><td class="fname"><span class="fn"></span> Total</td><td class="num" data-l="docs">237</td><td class="num" data-l="pages">411</td><td class="desc">All documents of the English edition</td></tr>
+  </table>
+</div></section>
+
+<section id="samples"><div class="wrap">
+  <p class="kicker">From the package</p>
+  <h2>Pages from the documents themselves</h2>
+  <p class="lead">Not a mock-up. Every page below is rendered from a file in the package, at the page it is issued on.</p>
+  <div class="gal">
+    <figure><a href="01-project-hse-plan.webp" target="_blank" rel="noopener"><img src="01-project-hse-plan.webp" alt="Page 1 of the Project HSE Plan, document HSE-PLN-001" loading="lazy"></a>
+      <figcaption><span class="code">HSE-PLN-001 · folder 01</span><b>Project HSE Plan</b><span class="d">Scope, policy and objectives, organisation and responsibilities, and the interface with the client's own system.</span></figcaption></figure>
+
+    <figure><a href="02-rams-steel.webp" target="_blank" rel="noopener"><img src="02-rams-steel.webp" alt="Page 1 of the structural steel erection risk assessment and method statement" loading="lazy"></a>
+      <figcaption><span class="code">RAMS-STL-001 · folder 03</span><b>RAMS — structural steel erection by crane</b><span class="d">Work sequence, responsibilities, equipment and PPE, the site data that must be read on site, then the risk table scored before and after controls.</span></figcaption></figure>
+
+    <figure><a href="03-risk-register.webp" target="_blank" rel="noopener"><img src="03-risk-register.webp" alt="Page 1 of the consolidated site risk register" loading="lazy"></a>
+      <figcaption><span class="code">HSE-REG-018 · folder 03</span><b>Consolidated site risk register</b><span class="d">Every significant risk on the site in one place: controls, residual score, a named owner and a review date.</span></figcaption></figure>
+
+    <figure><a href="08-document-register.webp" target="_blank" rel="noopener"><img src="08-document-register.webp" alt="Page 1 of the HSE document register spreadsheet" loading="lazy"></a>
+      <figcaption><span class="code">HSE-DOC-001 · folder 00 · Excel</span><b>HSE document register</b><span class="d">All 237 documents with folder, code, title, type, status, page count and file name, plus the folder map and the naming rule.</span></figcaption></figure>
+
+    <figure><a href="04-hot-work-permit.webp" target="_blank" rel="noopener"><img src="04-hot-work-permit.webp" alt="Page 1 of the hot work permit and fire watch form" loading="lazy"></a>
+      <figcaption><span class="code">HSE-PTW-HW · folder 04</span><b>Hot work permit and fire watch</b><span class="d">The permit, the gas test, the fire watch duties, and the close-out signature that ends it.</span></figcaption></figure>
+
+    <figure><a href="05-toolbox-talk.webp" target="_blank" rel="noopener"><img src="05-toolbox-talk.webp" alt="Page 1 of the toolbox talk on work at height and harness use" loading="lazy"></a>
+      <figcaption><span class="code">HSE-TBT-002 · folder 08</span><b>Toolbox talk — work at height and harness use</b><span class="d">One page, written to be read out at the pre-task meeting, ending with the questions to put to the crew.</span></figcaption></figure>
+
+    <figure><a href="06-weekly-inspection.webp" target="_blank" rel="noopener"><img src="06-weekly-inspection.webp" alt="Page 1 of the weekly site HSE inspection checklist" loading="lazy"></a>
+      <figcaption><span class="code">HSE-CHK-SIT · folder 05</span><b>Weekly site HSE inspection checklist</b><span class="d">Sectioned by area, with a finding, an action, an owner and a date for every line that fails.</span></figcaption></figure>
+
+    <figure><a href="07-emergency-plan.webp" target="_blank" rel="noopener"><img src="07-emergency-plan.webp" alt="Page 1 of the emergency response, evacuation and assembly plan" loading="lazy"></a>
+      <figcaption><span class="code">HSE-ERP-001 · folder 01</span><b>Emergency response, evacuation and assembly plan</b><span class="d">Roles, alarm and communication, evacuation routes and muster points, and the drill record that proves it was tested.</span></figcaption></figure>
+
+    <figure><a href="09-daily-meeting.webp" target="_blank" rel="noopener"><img src="09-daily-meeting.webp" alt="The daily pre-task safety meeting record spreadsheet" loading="lazy"></a>
+      <figcaption><span class="code">HSE-REG-001 · folder 12 · Excel</span><b>Daily pre-task safety meeting record</b><span class="d">Who attended, what was discussed, the open items handed to the next shift, and the signatures. One page, prints on A4.</span></figcaption></figure>
+
+    <figure><a href="10-egypt-annex.webp" target="_blank" rel="noopener"><img src="10-egypt-annex.webp" alt="Page 1 of the Egypt regulatory framework annex" loading="lazy"></a>
+      <figcaption><span class="code">EG-HSE-FRM-001 · folder 16</span><b>Egypt regulatory framework</b><span class="d">The authorities, the law and the ministerial decisions behind each requirement, the permit table, and what still has to be confirmed locally.</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="standards"><div class="wrap">
+  <p class="kicker">Basis</p>
+  <h2>Written to the standards a client names</h2>
+  <p class="lead">The archive is built on ISO 45001 and ISO 14001 practice, with the quality records a prequalification asks for. It also carries the maps that let an auditor see where each requirement is met, instead of taking it on trust.</p>
+  <ul class="clean">
+    <li><b>ISO 45001:2018 and ISO 14001:2015</b> — context and interested parties, risks and opportunities, objectives, operational control, performance evaluation, management review.</li>
+    <li><b>ISO 9001:2015</b> — quality policy, project quality plan, inspection and test plan, nonconformity and complaints. <span class="ref">HSE-QMS-001 to 016</span></li>
+    <li><b>OHSAS 18001 to ISO 45001 cross-reference</b> — 21 clauses, what changed, and the document here that meets each one. <span class="ref">HSE-XRF-001</span></li>
+    <li><b>Codes and standards register</b> — 20 standards with the documents that apply each: ISO 31000, ISO 7010, NFPA 51B / 10 / 20 / 25 / 72 / 70E, EN 12811 and EN 12810 for scaffolds, EN 795 and EN 363 for fall protection, and the lifting and work equipment regulations. <span class="ref">HSE-REF-001</span></li>
+    <li><b>NEBOSH IGC coverage map</b> — 20 syllabus elements mapped to the document that applies each, so depth can be checked rather than claimed. <span class="ref">HSE-REF-002</span></li>
+    <li><b>Gap analysis</b> — 24 requirement areas: 18 covered, 6 project-specific and named. <span class="ref">HSE-XRF-002</span></li>
+  </ul>
+  <p class="note">Where a contract names a different standard, that standard replaces the one listed and is recorded in the register.</p>
+</div></section>
+
+<section id="annex"><div class="wrap">
+  <p class="kicker">National law</p>
+  <h2>Any country, and the local law written down</h2>
+  <p class="lead">The archive is written to international standards, which are not a national legal code. The country annex is where the national requirement is recorded and mapped to the document that satisfies it. The English edition carries the template, which you complete for the country you work in, and the Egypt set, which shows the template completed for one country.</p>
+  <div class="split">
+    <div class="box">
+      <span class="code">HSE-CNA-001 · 4 pages</span>
+      <h4>Country annex template</h4>
+      <p>What an annex must capture for any country, filled once per country:</p>
+      <ul>
+        <li>The regulator, and what it asks of the project</li>
+        <li>The instruments behind each requirement: law, regulation, ministerial decision</li>
+        <li>Permits and notifications, with the authority and the moment each is needed</li>
+        <li>Working hours and heat restrictions</li>
+        <li>The language records are filed in</li>
+        <li>A mapping to every folder in the archive</li>
+      </ul>
+    </div>
+    <div class="box">
+      <span class="code">EG-HSE-FRM-001 + EG-AR-01 to 05 · 6 documents</span>
+      <h4>The Egypt set</h4>
+      <p>The regulatory framework, then five localised forms.</p>
+      <ul>
+        <li>Authorities: Ministry of Labour, EEAA, Civil Protection, and what each asks of the project</li>
+        <li>Labour Law 12 of 2003, Book Five, and the implementing decisions that carry the technical detail</li>
+        <li>Environment Law 4 of 1994 with its regulation, and the impact assessment route</li>
+        <li>A 10-item permit table, with the authority and the moment each one is required</li>
+        <li>Safety policy, HSE plan, JSA, hot work permit and injury report, localised</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">
+    <b>One correction the annex makes on purpose</b>
+    <p>Decision 118 of 2003 regulates the employment of children. It is not the safety regulation, and an archive that cites it as one is citing the wrong instrument. The technical reference is Decision 211 of 2003, read with Book Five of Labour Law 12 of 2003. Every number and authority in the annex is recorded with its source, and the annex names what still has to be confirmed locally.</p>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <p class="kicker">How it is used</p>
+  <h2>Four steps, and the file is yours</h2>
+  <ol class="steps">
+    <li><b>Replace the project code</b>PRJCODE, in the file names and in the footer of every document. One find-and-replace per folder.</li>
+    <li><b>Fill the site fields</b>Every form and register has fields marked "To be completed on site": project, location, names, dates, signatures. They are left open because they are site facts, not office facts.</li>
+    <li><b>Issue in order</b>Policies and the plan first, then the procedures, then the permits and registers. A form that arrives before the procedure that governs it is filled wrongly.</li>
+    <li><b>Keep one controlled copy</b>The register is the list of what is current. A new revision withdraws the previous one, and two revisions are never in use at once.</li>
+  </ol>
+  <div class="editions"><b>Two editions, one structure.</b> The same archive exists in Arabic (Rev 04, 236 documents), with the same folder numbers and the same document codes, document 137 in one is document 137 in the other. The English edition is written in English from the technical content, not translated word for word, and adds the country annex template.</div>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <p class="kicker">Limits</p>
+  <h2>What it does not do</h2>
+  <ul class="clean">
+    <li><b>It does not replace the site's own facts</b> — the project, the company, the people, the plant, the client's requirements and the local legal register. Those are completed on site, by the people accountable for them.</li>
+    <li><b>It does not replace legal advice.</b> The national references in the annex are recorded as sources to be confirmed locally, not as legal opinion.</li>
+    <li><b>It does not make a project safe on its own.</b> It makes the system written, traceable and auditable, which is what a client, an auditor and a court ask for first.</li>
+  </ul>
+</div></section>
+
+<section class="end-cta"><div class="wrap">
+  <p class="kicker">Next step</p>
+  <h2>Ask for the index</h2>
+  <p>The index is 7 pages: all 237 documents with their folder, code and page count, the folder map and the naming rule. Message me and I will send it, with the two documents that match your project.</p>
+  <div class="cta"><a class="wa-btn" href="https://wa.me/201003320215?text=Hello%2C%20please%20send%20me%20the%20HSE%20document%20index."><span>Message me on WhatsApp</span><span class="wa-num">0100 332 0215</span></a></div>
+  <p class="pc-phone">WhatsApp and calls — 0100 332 0215</p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap foot-in">
+  <div>
+    <b>Mohamed Aboshama</b>
+    <div class="t">HSE Manager · Safety documentation, policies, plans, risk assessments, permits and registers</div>
+    <div class="foot-links">English edition Rev 01 · 24 December 2026 · <a href="https://aboshamam.github.io/hse/">النسخة العربية</a></div>
+  </div>
+  <div style="text-align:right">
+    <div class="t">Call / WhatsApp</div>
+    <div class="ph">0100 332 0215</div>
+  </div>
+</div></footer>
+
+<div class="wa-bar">
+  <div class="lbl">237 editable HSE documents<br>Ask for the index</div>
+  <a href="https://wa.me/201003320215?text=Hello%2C%20please%20send%20me%20the%20HSE%20document%20index.">WhatsApp</a>
+</div>
+
+</body>
+</html>
