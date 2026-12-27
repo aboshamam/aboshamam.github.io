@@ -98,10 +98,30 @@
   <url>
     <loc>https://aboshamam.github.io/portfolio/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.6</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://aboshamam.github.io/en/portfolio/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/portfolio/hse/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/portfolio/hse/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/portfolio/web/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/portfolio/web/</loc>
     <lastmod>2026-12-27</lastmod>
     <priority>0.5</priority>
   </url>
