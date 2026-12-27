@@ -3,320 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نماذج تصميم مواقع لشركات مصرية | محمد أبوشامة</title>
-<meta name="description" content="سبع صفحات تجريبية لسبع قطاعات مصرية: عيادة أسنان، مكتب محاماة، محل فضة وهدايا، جيم، تشطيبات وديكور، كافيه، ومكتب عقاري. تصميم عربي وإنجليزي لشركات صغيرة. الأسماء والأرقام والعناوين كلها خيالية.">
-<meta name="theme-color" content="#f6f2e9">
-<style>
-@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/amiri-700-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/amiri-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2191,U+2193,U+2212}
-@font-face{font-family:'PlexAr';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/ibmplexsansarabic-400-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:'PlexAr';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/ibmplexsansarabic-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2191,U+2193,U+2212}
-@font-face{font-family:'PlexAr';font-style:normal;font-weight:600;font-display:swap;src:url('assets/fonts/ibmplexsansarabic-600-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
-@font-face{font-family:'PlexAr';font-style:normal;font-weight:600;font-display:swap;src:url('assets/fonts/ibmplexsansarabic-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2191,U+2193,U+2212}
-:root{
-  --ink:#17140f; --bg:#f6f2e9; --soft:#2b261f; --muted:#6d6659;
-  --line:rgba(23,20,15,.16); --accent:#1d4f4a;
-  --display:'Amiri',Georgia,serif; --text:'PlexAr',system-ui,-apple-system,sans-serif;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.75;font-weight:400}
-.wrap{max-width:800px;margin:0 auto;padding:0 26px}
-a{color:inherit}
-
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:12.5px}
-.top .mark{color:var(--soft);letter-spacing:.02em}
-.top .mark b{font-weight:600}
-.top .side{display:flex;align-items:center;gap:14px}
-.badge{border:1px solid var(--line);padding:2px 9px 3px;font-size:11px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
-.lang{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--soft);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:.5px}
-.lang:hover{color:var(--accent)}
-
-.open{padding:68px 0 44px}
-.open .kicker{font-size:11.5px;letter-spacing:.14em;color:var(--muted);margin:0 0 20px}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(31px,4.1vw,52px);line-height:1.24;margin:0 0 26px}
-h1 em{font-style:normal;color:var(--accent);display:block}
-.lede{margin:0;max-width:56ch;font-size:16.5px;color:var(--soft)}
-.sub{margin:18px 0 0;max-width:56ch;font-size:13.5px;line-height:1.7;color:var(--muted)}
-
-ol.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-ol.list li{border-bottom:1px solid var(--line)}
-.row{display:grid;grid-template-columns:26px minmax(0,1fr) 210px;gap:26px;align-items:center;padding:24px 0;text-decoration:none}
-.n{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.08em;align-self:start;margin-top:7px}
-.body{min-width:0}
-.sector{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 9px;font-weight:600;font-size:clamp(19px,2vw,23px);line-height:1.4}
-.sector .brand{font-family:var(--display);font-weight:700;font-size:15.5px;color:var(--muted)}
-.sector .dot{color:var(--muted);font-weight:400;font-size:13px}
-.desc{margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.65;max-width:44ch}
-.thumb{width:210px;aspect-ratio:3/2;overflow:hidden;border:1px solid var(--line);background:#fff}
-.thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transform:scale(1);transition:transform .6s ease}
-.row:hover .sector>span:first-child{color:var(--accent)}
-.row:hover .thumb img{transform:scale(1.035)}
-.row:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
-
-footer{padding:36px 0 64px;display:flex;justify-content:space-between;gap:24px;font-size:12.5px;color:var(--muted)}
-footer p{margin:0;max-width:46ch}
-footer .stamp{white-space:nowrap;font-variant-numeric:tabular-nums}
-
-@media (max-width:640px){
-  .wrap{padding:0 20px}
-  .open{padding:42px 0 30px}
-  .row{grid-template-columns:22px minmax(0,1fr) 96px;gap:12px;padding:18px 0}
-  .n{margin-top:5px;font-size:10.5px}
-  .thumb{width:96px}
-  .desc{font-size:13px;margin-top:3px}
-  .sector{font-size:19px}
-  .sector .brand{font-size:13.5px}
-  footer{flex-direction:column;gap:10px;padding:28px 0 46px}
-}
-
-/* rows with actions */
-.item{display:grid;grid-template-columns:26px minmax(0,1fr) 210px;gap:26px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line)}
-.item .n{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.08em;margin-top:7px}
-.item .sector{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 9px;font-weight:600;font-size:clamp(19px,2vw,23px);line-height:1.4}
-.item .sector .brand{font-family:var(--display);font-weight:700;font-size:15.5px;color:var(--muted)}
-.item .sector .dot{color:var(--muted);font-weight:400;font-size:13px}
-.item .desc{margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.65}
-.item .problem{margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--soft);max-width:46ch;border-inline-start:2px solid var(--accent);padding-inline-start:10px}
-.acts{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:13px}
-.act{display:inline-flex;align-items:center;gap:6px;font-size:13px;border-bottom:1px solid var(--ink);padding-bottom:2px;text-decoration:none;transition:color .25s,border-color .25s}
-.act:hover{color:var(--accent);border-color:var(--accent)}
-.proj summary{list-style:none;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:1px dotted var(--muted);padding-bottom:2px;display:inline-block}
-.proj summary::-webkit-details-marker{display:none}
-.proj summary:hover{color:var(--accent);border-color:var(--accent)}
-.proj .panel{margin-top:10px;max-width:46ch;font-size:13.5px;line-height:1.7;color:var(--muted)}
-.item .thumb{width:210px;aspect-ratio:3/2;overflow:hidden;border:1px solid var(--line);background:#fff;display:block}
-.item .thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
-@media (max-width:640px){
-  .item{grid-template-columns:22px minmax(0,1fr) 96px;gap:12px;padding:18px 0}
-  .item .thumb{width:96px}
-  .item .problem{font-size:13px}
-  .acts{gap:14px;margin-top:11px}
-}
-
-.cta{padding:46px 0 10px;border-top:1px solid var(--line);margin-top:10px}
-.cta-line{font-family:var(--display);font-weight:700;font-size:clamp(22px,2.6vw,31px);line-height:1.35;margin:0 0 20px;max-width:26ch}
-.cta-btn{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#f6f2e9;text-decoration:none;padding:14px 24px;font-size:15.5px;font-weight:600;border-radius:2px;transition:background .25s}
-.cta-btn:hover{background:#143a36}
-.cta-btn svg{width:19px;height:19px;fill:currentColor;flex:none}
-.cta-link{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:14.5px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:3px;color:var(--ink);transition:color .25s,border-color .25s}
-.cta-link:hover{color:var(--accent);border-color:var(--accent)}
-.cta-link i{font-style:normal;font-size:13px;line-height:1}
-.cta-note{margin:14px 0 0;font-size:13px;color:var(--muted);max-width:46ch;line-height:1.7}
-@media (max-width:640px){
-  .cta{padding:34px 0 6px}
-  .cta-btn{width:100%;justify-content:center;padding:15px 18px}
-}
-</style>
+<title>ملف السلامة الكامل لمشروعك | نظام مستندات HSE — محمد أبوشامة</title>
+<meta name="description" content="نظام مستندات HSE لمواقع الإنشاء: 16 مجلدًا، سياسات وإجراءات وتقييمات مخاطر وتصاريح وسجلات، Word وExcel على كود مشروعك. ست إصدارات عربية وإصدار إنجليزي.">
+<meta name="theme-color" content="#103a2d">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://aboshamam.github.io/">
+<link rel="alternate" hreflang="ar" href="https://aboshamam.github.io/">
+<link rel="alternate" hreflang="en" href="https://aboshamam.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://aboshamam.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="محمد أبوشامة">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:url" content="https://aboshamam.github.io/">
-<meta property="og:title" content="نماذج تصميم مواقع لشركات مصرية | محمد أبوشامة">
-<meta property="og:description" content="سبع صفحات تجريبية لسبع قطاعات مصرية: عيادة أسنان، مكتب محاماة، محل فضة وهدايا، جيم، تشطيبات وديكور، كافيه، ومكتب عقاري. تصميم عربي وإنجليزي لشركات صغيرة. الأسماء والأرقام والعناوين كلها خيالية.">
-<meta property="og:image" content="https://aboshamam.github.io/assets/og-home.jpg">
+<meta property="og:title" content="ملف السلامة الكامل لمشروعك | نظام مستندات HSE — محمد أبوشامة">
+<meta property="og:description" content="نظام مستندات HSE لمواقع الإنشاء: 16 مجلدًا، سياسات وإجراءات وتقييمات مخاطر وتصاريح وسجلات، Word وExcel على كود مشروعك. ست إصدارات عربية وإصدار إنجليزي.">
+<meta property="og:image" content="https://aboshamam.github.io/assets/og-home2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="بطاقة: نماذج تصميم لمواقع مصرية — محمد أبوشامة">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="نماذج تصميم مواقع لشركات مصرية | محمد أبوشامة">
-<meta name="twitter:description" content="سبع صفحات تجريبية لسبع قطاعات مصرية: عيادة أسنان، مكتب محاماة، محل فضة وهدايا، جيم، تشطيبات وديكور، كافيه، ومكتب عقاري. تصميم عربي وإنجليزي لشركات صغيرة. الأسماء والأرقام والعناوين كلها خيالية.">
-<meta name="twitter:image" content="https://aboshamam.github.io/assets/og-home.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://aboshamam.github.io/#person","name":"محمد أبوشامة","alternateName":"Mohamed Aboshama","url":"https://aboshamam.github.io/","telephone":"+201003320215","jobTitle":"مدير سلامة وصحة مهنية ومصمم مواقع","knowsLanguage":["ar","en"],"sameAs":["https://www.linkedin.com/in/mohamed-essam-ahmed-126973350"]},{"@type":"WebSite","@id":"https://aboshamam.github.io/#website","url":"https://aboshamam.github.io/","name":"محمد أبوشامة — نماذج تصميم مواقع","inLanguage":"ar","publisher":{"@id":"https://aboshamam.github.io/#person"}},{"@type":"ItemList","@id":"https://aboshamam.github.io/#portfolio","name":"نماذج تصميم مواقع لقطاعات مصرية","itemListElement":[{"@type":"ListItem","position":1,"name":"عيادة أسنان","url":"https://aboshamam.github.io/clinic/"},{"@type":"ListItem","position":2,"name":"مكتب محاماة","url":"https://aboshamam.github.io/law-office/"},{"@type":"ListItem","position":3,"name":"محل فضة وهدايا","url":"https://aboshamam.github.io/gifts-silver/"},{"@type":"ListItem","position":4,"name":"جيم","url":"https://aboshamam.github.io/gym/"},{"@type":"ListItem","position":5,"name":"تشطيبات وديكور","url":"https://aboshamam.github.io/finishing/"},{"@type":"ListItem","position":6,"name":"كافيه ومحمصة","url":"https://aboshamam.github.io/cafe/"},{"@type":"ListItem","position":7,"name":"مكتب عقاري","url":"https://aboshamam.github.io/real-estate/"}]}]}</script>
+<meta name="twitter:title" content="ملف السلامة الكامل لمشروعك | نظام مستندات HSE — محمد أبوشامة">
+<meta name="twitter:description" content="نظام مستندات HSE لمواقع الإنشاء: 16 مجلدًا، سياسات وإجراءات وتقييمات مخاطر وتصاريح وسجلات، Word وExcel على كود مشروعك. ست إصدارات عربية وإصدار إنجليزي.">
+<meta name="twitter:image" content="https://aboshamam.github.io/assets/og-home2.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://aboshamam.github.io/#person","name":"محمد أبوشامة","alternateName":"Mohamed Aboshama","url":"https://aboshamam.github.io/","telephone":"+201003320215","jobTitle":"مدير سلامة وصحة مهنية","sameAs":["https://www.linkedin.com/in/mohamed-essam-ahmed-126973350"]},{"@type":"WebSite","@id":"https://aboshamam.github.io/#website","url":"https://aboshamam.github.io/","name":"ملف السلامة الكامل — محمد أبوشامة","inLanguage":"ar","publisher":{"@id":"https://aboshamam.github.io/#person"}},{"@type":"ItemList","@id":"https://aboshamam.github.io/#editions","name":"إصدارات نظام مستندات HSE","itemListElement":[{"@type":"ListItem","position":1,"name":"إصدار مصر","url":"https://aboshamam.github.io/eg/"},{"@type":"ListItem","position":2,"name":"إصدار السعودية","url":"https://aboshamam.github.io/sa/"},{"@type":"ListItem","position":3,"name":"إصدار الإمارات","url":"https://aboshamam.github.io/ae/"},{"@type":"ListItem","position":4,"name":"إصدار قطر","url":"https://aboshamam.github.io/qa/"},{"@type":"ListItem","position":5,"name":"إصدار الكويت","url":"https://aboshamam.github.io/kw/"},{"@type":"ListItem","position":6,"name":"إصدار عمان","url":"https://aboshamam.github.io/om/"},{"@type":"ListItem","position":7,"name":"English edition","url":"https://aboshamam.github.io/en/edition/"}]}]}</script>
 </head>
 <body>
-<div class="wrap">
-
-  <div class="top">
-    <span class="mark"><b data-en="Work samples">أعمال تجريبية</b></span>
-    <span class="side">
-      <span class="badge" data-en="Design sample">نموذج تصميم</span>
-      <button class="lang" id="lang" data-lang="en" type="button" aria-label="Switch language">EN</button>
-      <a class="wa-top" data-wa href="https://wa.me/201003320215" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" style="display:inline-flex;align-items:center;justify-content:center;line-height:0;text-decoration:none;opacity:.85;padding:9px;margin:-9px"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
-    </span>
-  </div>
-
-  <div class="open">
-    <p class="kicker" data-en="Seven sectors, seven pages">سبع قطاعات، سبع صفحات</p>
-    <h1><span data-en="Seven pages, seven sectors, ">سبع صفحات، سبع قطاعات، </span><em data-en="each built from scratch.">وكل واحدة مبنية من الأول.</em></h1>
-    <p class="lede" data-en="These are sample pages, built as design samples for Egyptian businesses: a dental clinic, a law office, a coffee roastery, a gym, a silver and gifts shop, a fit-out company, and a property office. Every name, number and address on them is invented.">هذه صفحات تجريبية أُعدّت كعينات تصميم لشركات مصرية: عيادة أسنان، مكتب محاماة، محمصة قهوة، جيم، فضة وهدايا، تشطيبات وديكور، ومكتب عقارات. وكل الأسماء والأرقام والعناوين فيها خيالية.</p>
-    <p class="sub" data-en="Each page is Arabic first with an English toggle, built as one self-contained file, and opens on a phone without loading anything from outside.">كل صفحة عربية أولًا مع تبديل إلى الإنجليزية، ومبنية كملف واحد، وتفتح على الهاتف دون تحميل أي شيء من الخارج.</p>
-  </div>
-
-  <ol class="list">
-    <li class="item">
-      <span class="n">01</span>
-      <div class="body">
-        <span class="sector"><span data-en="Dental clinic">عيادة أسنان</span><span class="dot">·</span><span class="brand" data-en="Bayad">بَياض</span></span>
-        <p class="desc" data-en="Prices in a plain table, and booking in two steps.">أسعار في جدول واضح، وحجز في خطوتين.</p>
-        <p class="problem" data-en="The problem: patients phone to ask about prices and times, so the clinic loses time and bookings.">المشكلة: المريض يسأل عن السعر والمواعيد هاتفيًا، فيضيع وقت العيادة وتضيع الحجوزات.</p>
-        <div class="acts">
-          <a class="act" href="https://aboshamam.github.io/clinic/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
-          <details class="proj">
-            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
-            <div class="panel"><p data-en="One page with the six services and their prices, how to book, and the team, so a patient arrives already knowing the price.">صفحة واحدة تعرض الخدمات الستة بأسعارها، وطريقة الحجز، وفريق الأطباء، فيصل المريض وهو يعرف السعر قبل أن يتصل.</p></div>
-          </details>
-        </div>
-      </div>
-      <a class="thumb" href="https://aboshamam.github.io/clinic/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/clinic.webp" alt="" width="640" height="427" loading="lazy"></a>
-    </li>
-
-    <li class="item">
-      <span class="n">02</span>
-      <div class="body">
-        <span class="sector"><span data-en="Law office">مكتب محاماة</span><span class="dot">·</span><span class="brand" data-en="El-Sherif">الشريف</span></span>
-        <p class="desc" data-en="Six practice areas, and a company file read clause by clause.">ست تخصصات، وملف الشركة يُقرأ بندًا بندًا.</p>
-        <p class="problem" data-en="The problem: a client wants the practice area and the fee before calling, and finds no single page that answers.">المشكلة: العميل يريد أن يعرف التخصص والسعر قبل أن يتصل، ولا يجد صفحة واحدة تجيب.</p>
-        <div class="acts">
-          <a class="act" href="https://aboshamam.github.io/law-office/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
-          <details class="proj">
-            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
-            <div class="panel"><p data-en="The page sets out the six practice areas, the steps of a file, and the first consultation fee, so the client arrives reassured.">الصفحة تضع التخصصات الستة، وخطوات الملف، وسعر الاستشارة الأولى، حتى يصل العميل مطمئنًا.</p></div>
-          </details>
-        </div>
-      </div>
-      <a class="thumb" href="https://aboshamam.github.io/law-office/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/law-office.webp" alt="" width="640" height="427" loading="lazy"></a>
-    </li>
-
-    <li class="item">
-      <span class="n">03</span>
-      <div class="body">
-        <span class="sector"><span data-en="Coffee roastery">محمصة وقهوة</span><span class="dot">·</span><span class="brand" data-en="Bunn">بُنّ</span></span>
-        <p class="desc" data-en="A priced menu, and beans roasted every week.">قائمة بأسعار، وحبوب تُحمَّص أسبوعيًا.</p>
-        <p class="problem" data-en="The problem: people want the prices and the hours before leaving home, and the menu lives only on social media.">المشكلة: الزائر يريد الأسعار والمواعيد قبل أن يخرج من بيته، والقائمة منشورة على السوشيال ميديا فقط.</p>
-        <div class="acts">
-          <a class="act" href="https://aboshamam.github.io/cafe/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
-          <details class="proj">
-            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
-            <div class="panel"><p data-en="The page carries the priced menu, the weekly roast day, and a table booked with one message.">الصفحة تحمل القائمة بأسعارها، وموعد التحميص الأسبوعي، وطاولة تُحجز برسالة واحدة.</p></div>
-          </details>
-        </div>
-      </div>
-      <a class="thumb" href="https://aboshamam.github.io/cafe/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/cafe.webp" alt="" width="640" height="427" loading="lazy"></a>
-    </li>
-
-    <li class="item">
-      <span class="n">04</span>
-      <div class="body">
-        <span class="sector"><span data-en="Gym">جيم</span><span class="dot">·</span><span class="brand" data-en="Hadeed">حَديد</span></span>
-        <p class="desc" data-en="The week's class timetable, and membership prices.">جدول حصص الأسبوع، وأسعار الاشتراك.</p>
-        <p class="problem" data-en="The problem: the gym posts everything in scattered updates, so nobody finds the class times and the monthly price in one place.">المشكلة: الجيم ينشر كل شيء في منشورات متفرقة، فلا يجد الزائر مواعيد الحصص ولا سعر الشهر في مكان واحد.</p>
-        <div class="acts">
-          <a class="act" href="https://aboshamam.github.io/gym/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
-          <details class="proj">
-            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
-            <div class="panel"><p data-en="The page gathers the week's timetable, the three plans and their prices, the coaches, and the free first session.">الصفحة تجمع جدول الأسبوع، والخطط الثلاث بأسعارها، وأسماء المدربين، والتمرين الأول المجاني.</p></div>
-          </details>
-        </div>
-      </div>
-      <a class="thumb" href="https://aboshamam.github.io/gym/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/gym.webp" alt="" width="640" height="427" loading="lazy"></a>
-    </li>
-
-    <li class="item">
-      <span class="n">05</span>
-      <div class="body">
-        <span class="sector"><span data-en="Silver and gifts">فضة وهدايا</span><span class="dot">·</span><span class="brand" data-en="Noor">نُور</span></span>
-        <p class="desc" data-en="Products in a grid, with the name engraved on the piece.">المنتجات في شبكة، وحفر الاسم على القطعة.</p>
-        <p class="problem" data-en="The problem: sales happen in private messages, so the same questions about price, engraving time and delivery come back every day.">المشكلة: البيع يجري في رسائل خاصة، فيتكرر السؤال نفسه عن السعر ومدة النقش والتوصيل.</p>
-        <div class="acts">
-          <a class="act" href="https://aboshamam.github.io/gifts-silver/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
-          <details class="proj">
-            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
-            <div class="panel"><p data-en="The page shows six pieces with prices and explains engraving, wrapping, delivery and exchange in one place.">الصفحة تعرض ست قطع بأسعارها، وتشرح النقش والتغليف والتوصيل والاستبدال في مكان واحد.</p></div>
-          </details>
-        </div>
-      </div>
-      <a class="thumb" href="https://aboshamam.github.io/gifts-silver/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/gifts-silver.webp" alt="" width="640" height="427" loading="lazy"></a>
-    </li>
-
-    <li class="item">
-      <span class="n">06</span>
-      <div class="body">
-        <span class="sector"><span data-en="Fit-out and decor">تشطيبات وديكور</span><span class="dot">·</span><span class="brand" data-en="Ataba">عَتَبة</span></span>
-        <p class="desc" data-en="Four finished flats, each with its own duration.">أربع شقق منفذة، وكل واحدة بمدتها.</p>
-        <p class="problem" data-en="The problem: a fit-out firm is judged on talk, and the client cannot see finished work with its durations beforehand.">المشكلة: شركة التشطيبات تُقيَّم على الكلام، ولا يرى العميل قبلها مشاريع منفذة بمددها.</p>
-        <div class="acts">
-          <a class="act" href="https://aboshamam.github.io/finishing/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
-          <details class="proj">
-            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
-            <div class="panel"><p data-en="The page shows four finished flats with their durations, six materials with their sources, and four clear steps.">الصفحة تعرض أربع شقق منفذة بمدة كل واحدة، وست مواد بمصادرها، وأربع خطوات واضحة.</p></div>
-          </details>
-        </div>
-      </div>
-      <a class="thumb" href="https://aboshamam.github.io/finishing/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/finishing.webp" alt="" width="640" height="427" loading="lazy"></a>
-    </li>
-
-    <li class="item">
-      <span class="n">07</span>
-      <div class="body">
-        <span class="sector"><span data-en="Property office">مكتب عقارات</span><span class="dot">·</span><span class="brand" data-en="Meftah">مِفتاح</span></span>
-        <p class="desc" data-en="Six units, with the price on the page.">ست وحدات، والسعر على الصفحة.</p>
-        <p class="problem" data-en="The problem: units are posted in WhatsApp groups with no price or area, and both sides lose time.">المشكلة: الوحدات تُنشر في مجموعات واتساب بلا سعر ولا مساحة، فيضيع وقت الطرفين.</p>
-        <div class="acts">
-          <a class="act" href="https://aboshamam.github.io/real-estate/" target="_blank" rel="noopener"><span data-en="Live preview">معاينة مباشرة</span><span aria-hidden="true">&#8599;</span></a>
-          <details class="proj">
-            <summary><span data-en="View project">تفاصيل المشروع</span></summary>
-            <div class="panel"><p data-en="The page shows six units with photographs and prices, a filter by area and budget, and a WhatsApp button on each unit.">الصفحة تعرض ست وحدات بصورها وأسعارها، مع فلتر للمنطقة والميزانية، وزر واتساب لكل وحدة.</p></div>
-          </details>
-        </div>
-      </div>
-      <a class="thumb" href="https://aboshamam.github.io/real-estate/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/t/real-estate.webp" alt="" width="640" height="427" loading="lazy"></a>
-    </li>
-  </ol>
-
-  <section class="cta">
-    <p class="cta-line" data-en="I build websites for Egyptian businesses.">أصمّم مواقع إلكترونية لنشاطات تجارية مصرية.</p>
-    <a class="cta-btn" href="https://wa.me/201003320215" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span data-en="Message me on WhatsApp">كلمني على واتساب</span></a>
-    <p style="margin:0"><a class="cta-link" href="https://aboshamam.github.io/packages/"><span data-en="Packages and prices">الباقات والأسعار</span><i aria-hidden="true">&#8592;</i></a></p>
-    <p class="cta-note" data-en="Every sample on this page can be adjusted to your business: names, prices and sections.">كل نموذج في الصفحة دي يتظبط على نشاطك: الأسماء والأسعار والأقسام.</p>
-  </section>
-
-  <footer>
-    <p data-en="Every name, phone number and address on these pages is invented. Nothing here belongs to a real business.">كل الأسماء وأرقام الهاتف والعناوين في هذه الصفحات خيالية، ولا شيء فيها يخص شركة حقيقية.</p>
-    <span class="stamp">© 2026</span>
-  </footer>
-
+<header class="top"><div class="wrap top-in">
+<a class="brand" href="/">محمد أبوشامة<span>HSE documentation system</span></a>
+<nav class="menu">
+<a href="/">الرئيسية</a>
+<a href="/#editions">الإصدارات</a>
+<a href="/membership/">العضوية</a>
+<a href="/updates/">التحديثات</a>
+<a href="/portfolio/">نماذج المواقع</a>
+</nav>
+<a class="buy" href="https://aboshamam.gumroad.com">المتجر</a>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+<p class="kicker">نظام مستندات السلامة والصحة المهنية</p>
+<h1>ملف السلامة الكامل لمشروعك، جاهز على كود المشروع</h1>
+<p class="lede">سبع إصدارات من مستندات HSE لمواقع الإنشاء: سياسات، وإجراءات، وتقييمات مخاطر، وتصاريح عمل، وتفتيش، وسجلات حوادث وتدريب، بصيغة Word وExcel تُخصَّص على كود مشروعك. ست إصدارات عربية، كل واحدة مبنية على نظام بلدها، وإصدار إنجليزي يغطي 26 مجموعة قُطرية.</p>
+<div class="stats"><div><b>1897</b><small>مستندًا في الحزمة الكاملة</small></div><div><b>7</b><small>إصدارات</small></div><div><b>16</b><small>مجلدًا مرقّمًا في كل إصدار</small></div><div><b>254</b><small>مستندًا في أكبر إصدار عربي</small></div></div>
+<div class="cta"><a class="buy" href="https://aboshamam.gumroad.com">اشترِ من المتجر</a><a class="ghost" href="#editions">شوف الإصدارات السبعة</a><a class="ghost" href="/membership/">العضوية السنوية</a></div>
+</div></section>
+<section id="editions"><div class="wrap">
+<p class="kicker">الإصدارات</p><h2>إصدار لكل بلد، ومحتوى فني واحد</h2>
+<p class="lede">المحتوى الفني متشابه في الإصدارات، أما الالتزام النظامي فليس واحدًا: الجهة التنظيمية تختلف، وجدول التصاريح يختلف، وأوقات حظر العمل تحت الشمس تختلف. كل إصدار فيه ملحق الدولة الذي يربط المستندات بالجهة والتصريح.</p>
+<div class="grid">
+<a class="card" href="/eg/" style="text-decoration:none;color:inherit"><h3>إصدار مصر</h3><div class="n">254 مستندًا</div><p>180 جاهزًا للتسليم و74 نموذجًا للتعبئة، و22 تقييم مخاطر، في 16 مجلدًا.</p><span class="more">تفاصيل الإصدار ←</span></a>
+<a class="card" href="/sa/" style="text-decoration:none;color:inherit"><h3>إصدار السعودية</h3><div class="n">247 مستندًا</div><p>190 جاهزًا للتسليم و57 نموذجًا للتعبئة، و22 تقييم مخاطر، في 16 مجلدًا.</p><span class="more">تفاصيل الإصدار ←</span></a>
+<a class="card" href="/ae/" style="text-decoration:none;color:inherit"><h3>إصدار الإمارات</h3><div class="n">241 مستندًا</div><p>181 جاهزًا للتسليم و60 نموذجًا للتعبئة، و22 تقييم مخاطر، في 16 مجلدًا.</p><span class="more">تفاصيل الإصدار ←</span></a>
+<a class="card" href="/qa/" style="text-decoration:none;color:inherit"><h3>إصدار قطر</h3><div class="n">240 مستندًا</div><p>183 جاهزًا للتسليم و57 نموذجًا للتعبئة، و22 تقييم مخاطر، في 16 مجلدًا.</p><span class="more">تفاصيل الإصدار ←</span></a>
+<a class="card" href="/kw/" style="text-decoration:none;color:inherit"><h3>إصدار الكويت</h3><div class="n">239 مستندًا</div><p>182 جاهزًا للتسليم و57 نموذجًا للتعبئة، و22 تقييم مخاطر، في 16 مجلدًا.</p><span class="more">تفاصيل الإصدار ←</span></a>
+<a class="card" href="/om/" style="text-decoration:none;color:inherit"><h3>إصدار عمان</h3><div class="n">241 مستندًا</div><p>184 جاهزًا للتسليم و57 نموذجًا للتعبئة، و22 تقييم مخاطر، في 16 مجلدًا.</p><span class="more">تفاصيل الإصدار ←</span></a>
 </div>
-<script>
-(function(){
-  var btn=document.getElementById('lang'), en=false;
-  function apply(){
-    document.documentElement.lang = en ? 'en' : 'ar';
-    document.documentElement.dir  = en ? 'ltr' : 'rtl';
-    document.querySelectorAll('[data-en]').forEach(function(el){
-      if(!el.hasAttribute('data-ar')) el.setAttribute('data-ar', el.innerHTML);
-      el.innerHTML = en ? el.getAttribute('data-en') : el.getAttribute('data-ar');
-    });
-    document.querySelectorAll('[data-en-alt]').forEach(function(img){
-      if(!img.hasAttribute('data-ar-alt')) img.setAttribute('data-ar-alt', img.getAttribute('alt'));
-      img.setAttribute('alt', en ? img.getAttribute('data-en-alt') : img.getAttribute('data-ar-alt'));
-    });
-    btn.textContent = en ? 'ع' : 'EN';
-    btn.setAttribute('aria-label', en ? 'التبديل إلى العربية' : 'Switch to English');
-  }
-  btn.addEventListener('click', function(){ en=!en; apply(); });
-})();
-</script>
-
-<script>
-/* واتساب — رقم واحد للصفحة. غيّره هنا وبس. */
-var WA_NUMBER = "201003320215";
-(function () {
-  var num = String(WA_NUMBER).replace(/\D/g, "");
-  var msg = {
-    ar: "السلام عليكم، شاهدت الصفحات التجريبية وأريد الاستفسار عن تصميم موقع لشركتي.",
-    en: "Hello, I have seen the sample pages and would like to ask about a website for my business."
-  };
-  [].slice.call(document.querySelectorAll("[data-wa]")).forEach(function (a) {
-    a.addEventListener("click", function (ev) {
-      if (!num) return;
-      ev.preventDefault();
-      var en = document.documentElement.lang === "en";
-      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(en ? msg.en : msg.ar), "_blank", "noopener");
-    });
-  });
-})();
-</script>
-</body>
-</html>
+<div class="grid" style="margin-top:16px">
+<a class="card" href="/en/edition/" style="text-decoration:none;color:inherit"><h3>الإصدار الإنجليزي</h3><div class="n">435 مستندًا</div><p>16 مجلدًا، و26 مجموعة قُطرية: 25 دولة والاتحاد الأوروبي، كل واحدة بملحقها.</p><span class="more">تفاصيل الإصدار ←</span></a>
+<a class="card" href="https://aboshamam.gumroad.com/l/vvlyb" style="text-decoration:none;color:inherit;background:#103a2d;border-color:#103a2d"><h3 style="color:#f6f3ec">الحزمة الكاملة</h3><div class="n" style="color:#e0b39f">1897 مستندًا · 3,459 ملفًا</div><p style="color:#d7e2dc">الإصدارات السبعة في حزمة واحدة: ست عربية والإنجليزي، 7 حزم، كل حزمة 16 مجلدًا.</p><span class="more" style="color:#f6f3ec">الحزمة على المتجر ←</span></a>
+</div></div></section>
+<section><div class="wrap"><p class="kicker">ماذا تحصل عليه</p><h2>ملف كامل، لا شرائح عرض</h2>
+<ul class="clean">
+<li><b>المستندات نفسها</b> بصيغة Word وExcel قابلة للتعديل، بأسمائها وأكوادها وأرقام إصداراتها، لا PDF فقط.</li>
+<li><b>16 مجلدًا مرقّمًا من 00 إلى 15</b>: ضبط الحزمة، السياسات، الإجراءات، تقييم المخاطر، تصاريح العمل، التفتيش، الحوادث، التدريب، التوعية اليومية، المعدات، البيئة، الصحة المهنية، التقارير، المؤشرات، وحدات مضافة، وملحق الدولة.</li>
+<li><b>فهرس للحزمة وسجل مستندات Excel</b> فيه صف لكل مستند: الكود، والاسم، والحالة، والمسؤول.</li>
+<li><b>22 تقييم مخاطر</b> في كل إصدار عربي، مكتوبة على أنشطة الموقع الفعلية.</li>
+<li><b>ملحق الدولة</b> في المجلد 15: الإطار التنظيمي المحلي، ومصفوفة الربط بين الأرشيف والأنظمة المحلية، وجدول التصاريح والتفتيش، والنسخ العربية من النماذج الأساسية.</li>
+<li><b>دليل تخصيص في صفحة واحدة</b>: تحط كود مشروعك مكان PRJCODE، وتملأ بيانات الموقع.</li>
+<li><b>ترخيص شركة واحدة ومشروع واحد</b>، وإعادة البيع أو التوزيع على شركة أخرى غير مسموح.</li>
+</ul>
+<div class="note"><b>ملاحظة صريحة:</b> المستندات قوالب عمل تُخصَّص لكل مشروع، وليست شهادات أو اعتمادات صادرة من جهة رسمية. راجع دائمًا متطلبات الجهة اللي بتشتغل معاها، وعدّل اللي يطلبته.</div>
+</div></section>
+<section><div class="wrap"><p class="kicker">المجلدات</p><h2>16 مجلدًا في كل إصدار</h2>
+<ul class="folders">
+<li><b>00</b>ضبط الحزمة</li>
+<li><b>01</b>السياسات</li>
+<li><b>02</b>الإجراءات</li>
+<li><b>03</b>تقييم المخاطر</li>
+<li><b>04</b>تصاريح العمل</li>
+<li><b>05</b>تفتيش الموقع</li>
+<li><b>06</b>الحوادث والإصابات</li>
+<li><b>07</b>التدريب</li>
+<li><b>08</b>التوعية اليومية</li>
+<li><b>09</b>المعدات</li>
+<li><b>10</b>البيئة</li>
+<li><b>11</b>الصحة المهنية</li>
+<li><b>12</b>التقارير</li>
+<li><b>13</b>المؤشرات</li>
+<li><b>14</b>وحدات مضافة</li>
+<li><b>15</b>ملحق الدولة</li>
+</ul></div></section>
+<section><div class="wrap"><p class="kicker">التخصيص</p><h2>إزاي تخصّصها لمشروعك</h2>
+<p>كل مستند فيه كود وإصدار في ترويسته وتذييله. تحط كود مشروعك مكان <code>PRJCODE</code>، وتملأ الحقول اللي محتاجة بيانات الموقع: الأسماء، والمواقع، والتواريخ، والقياسات، والاعتمادات. دليل التخصيص في المجلد 00 يشرح الخطوات في صفحة واحدة.</p>
+<p>ولو محتاج المستندات متظبطة على مشروع معيّن بدل ما تظبطها بنفسك، <a href="https://wa.me/201003320215">كلّمني على واتساب</a>.</p>
+<div class="cta"><a class="buy" href="https://aboshamam.gumroad.com">اشترِ من المتجر</a><a class="ghost" href="/updates/">سجل التحديثات</a><a class="ghost" href="/hse/">شوف اللي جوه المكتبة</a></div>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><div class="row">
+<div><b style="color:#103a2d">محمد أبوشامة</b><br>مدير سلامة وصحة مهنية<br><a href="https://wa.me/201003320215">واتساب 010033320215</a></div>
+<div><a href="/#editions">الإصدارات</a><br><a href="/membership/">العضوية السنوية</a><br><a href="/updates/">سجل التحديثات</a><br><a href="/portfolio/">نماذج تصميم المواقع</a><br><a href="/hse/">تفاصيل المكتبة</a></div>
+<div>الأسعار والدفع على المتجر.<br>المستندات قوالب عمل تُخصَّص لكل مشروع، وليست شهادات أو اعتمادات.<br><a class="lang" href="/en/" hreflang="en">English</a></div>
+</div></div></footer>
+</body></html>

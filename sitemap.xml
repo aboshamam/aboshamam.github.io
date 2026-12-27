@@ -6,53 +6,153 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://aboshamam.github.io/hse/</loc>
+    <loc>https://aboshamam.github.io/en/</loc>
     <lastmod>2026-12-27</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://aboshamam.github.io/hse-en/</loc>
+    <loc>https://aboshamam.github.io/eg/</loc>
     <lastmod>2026-12-27</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://aboshamam.github.io/packages/</loc>
+    <loc>https://aboshamam.github.io/en/eg/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/sa/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/sa/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/ae/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/ae/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/qa/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/qa/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/kw/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/kw/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/om/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/om/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/edition/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/membership/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/membership/</loc>
     <lastmod>2026-12-27</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://aboshamam.github.io/clinic/</loc>
+    <loc>https://aboshamam.github.io/updates/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/updates/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/portfolio/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/en/portfolio/</loc>
     <lastmod>2026-12-27</lastmod>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/packages/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/hse/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/hse-en/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://aboshamam.github.io/clinic/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://aboshamam.github.io/law-office/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.5</priority>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://aboshamam.github.io/gifts-silver/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.5</priority>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://aboshamam.github.io/gym/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.5</priority>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://aboshamam.github.io/finishing/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.5</priority>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://aboshamam.github.io/cafe/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.5</priority>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://aboshamam.github.io/real-estate/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.5</priority>
+    <priority>0.4</priority>
   </url>
 </urlset>
