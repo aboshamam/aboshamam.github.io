@@ -79,3 +79,10 @@ footer.site a{color:var(--muted)}
 @font-face{font-family:'PlexAr';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/ibmplexsansarabic-400-arabic.woff2') format('woff2')}
 @font-face{font-family:'PlexAr';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/ibmplexsansarabic-600-arabic.woff2') format('woff2')}
 @font-face{font-family:'PlexAr';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/ibmplexsansarabic-600-arabic.woff2') format('woff2')}
+@media(max-width:640px){
+  table.ban,table.ban tbody,table.ban tr,table.ban td,table.ban th{display:block;width:auto}
+  table.ban tr{border-bottom:1px solid var(--rule);padding:12px 0}
+  table.ban td,table.ban th{border:0;padding:3px 0;text-align:right}
+  table.ban th{background:none;color:var(--muted);font-size:12px}
+  table.ban td:first-child{font-size:17px;margin-bottom:4px}
+}
