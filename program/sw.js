@@ -1,8 +1,8 @@
 /* service worker — ملف السلامة. مبيلمسش أي حاجة بره نطاق البرنامج ومبيخدمش بيانات من أصل تاني */
-const BUILD = '2026.12.30-2';
+const BUILD = '2026.12.30-3';
 const CACHE = 'sf-' + BUILD;
 const SCOPE = new URL(self.registration.scope).pathname;
-const SHELL = ["css/app.css", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon128.png", "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "index.html", "js/admin.js", "js/backup.js", "js/data-online.js", "js/docx-viewer.js", "js/editions.js", "js/engine.js", "js/license.js", "js/pm.js", "js/pmui.js", "js/prices.js", "js/pwa.js", "js/ui.js", "js/version.js", "manifest.webmanifest", "prices/manifest.json", "version.json"];
+const SHELL = ["css/app.css", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon128.png", "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "index.html", "js/admin.js", "js/backup.js", "js/data-online.js", "js/docx-viewer.js", "js/editions.js", "js/engine.js", "js/license.js", "js/pm.js", "js/pmui.js", "js/prices.js", "js/pwa.js", "js/ui.js", "js/version.js", "manifest.webmanifest", "prices/manifest.json", "version.json"];
 const OPTIONAL = ["data/meta.json", "data/payload.bin", "data/pm-groups.json", "data/pm-suggest.json", "data/rams-families.json", "prices/AE/prices-AE-2026-12.2.json", "prices/EG/prices-EG-2026-10.json", "prices/EG/prices-EG-2026-12.1.json", "prices/EG/prices-EG-2026-12.2.json", "prices/EG/prices-EG-2026-12.json", "prices/SA/prices-SA-2026-12.2.json", "prices/global/prices-global-2026-12.2.json"];
 
 self.addEventListener('install', (e) => {
