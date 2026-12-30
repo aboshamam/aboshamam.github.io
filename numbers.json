@@ -1,17 +1,87 @@
 {
-  "state": "provisional",
-  "updated": "2026-12-30",
+  "state": "measured",
+  "updated": "2026-12-30T19:09",
   "note_ar": "المصدر الوحيد لأرقام الموقع. ممنوع كتابة أي رقم مستند/ملف/مجلد/صفحة بالإيد في أي صفحة. أي تعديل هنا ينزل الموقع كله.",
   "note_en": "Single source for site figures. Never hard-code document/file/folder/page counts in a page.",
   "editions": {
-    "eg": { "name_ar": "مصر", "name_en": "Egypt", "documents": 263, "files": 544, "folders": 16, "word": 260, "excel": 3, "pdf": 263, "txt": 18, "pages": null, "ready": null, "forms": null },
-    "sa": { "name_ar": "السعودية", "name_en": "Saudi Arabia", "documents": 248, "files": 510, "folders": 16, "pages": null, "ready": null, "forms": null },
-    "ae": { "name_ar": "الإمارات", "name_en": "United Arab Emirates", "documents": 242, "files": 498, "folders": 16, "pages": null, "ready": null, "forms": null },
-    "qa": { "name_ar": "قطر", "name_en": "Qatar", "documents": 241, "files": 497, "folders": 16, "pages": null, "ready": null, "forms": null },
-    "kw": { "name_ar": "الكويت", "name_en": "Kuwait", "documents": 241, "files": 495, "folders": 16, "pages": null, "ready": null, "forms": null },
-    "om": { "name_ar": "عمان", "name_en": "Oman", "documents": 242, "files": 498, "folders": 16, "pages": null, "ready": null, "forms": null }
+    "eg": {
+      "name_ar": "مصر",
+      "name_en": "Egypt",
+      "documents": 263,
+      "files": 544,
+      "folders": 16,
+      "word": 260,
+      "excel": 3,
+      "pdf": 263,
+      "txt": 18,
+      "pages": null,
+      "ready": null,
+      "forms": null
+    },
+    "sa": {
+      "name_ar": "السعودية",
+      "name_en": "Saudi Arabia",
+      "documents": 250,
+      "files": 517,
+      "folders": 16,
+      "pages": null,
+      "ready": null,
+      "forms": null
+    },
+    "ae": {
+      "name_ar": "الإمارات",
+      "name_en": "United Arab Emirates",
+      "documents": 244,
+      "files": 505,
+      "folders": 16,
+      "pages": null,
+      "ready": null,
+      "forms": null
+    },
+    "qa": {
+      "name_ar": "قطر",
+      "name_en": "Qatar",
+      "documents": 243,
+      "files": 504,
+      "folders": 16,
+      "pages": null,
+      "ready": null,
+      "forms": null
+    },
+    "kw": {
+      "name_ar": "الكويت",
+      "name_en": "Kuwait",
+      "documents": 243,
+      "files": 504,
+      "folders": 16,
+      "pages": null,
+      "ready": null,
+      "forms": null
+    },
+    "om": {
+      "name_ar": "عمان",
+      "name_en": "Oman",
+      "documents": 244,
+      "files": 505,
+      "folders": 16,
+      "pages": null,
+      "ready": null,
+      "forms": null
+    }
   },
-  "coverage": { "country_sets": 26, "countries": 25, "eu_member_states": 27 },
-  "prices": { "egp": 14900, "usd": 349, "show_in_ads": false },
-  "pending": ["pages", "ready", "forms", "sa/ae/qa/kw/om files after rebuild"]
+  "coverage": {
+    "country_sets": 26,
+    "countries": 25,
+    "eu_member_states": 27
+  },
+  "prices": {
+    "egp": 14900,
+    "usd": 349,
+    "show_in_ads": false
+  },
+  "pending": [
+    "pages",
+    "ready",
+    "forms"
+  ]
 }
