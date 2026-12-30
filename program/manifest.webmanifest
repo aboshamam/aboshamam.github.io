@@ -1,0 +1,19 @@
+{
+  "name": "ملف السلامة — برنامج مكسب المشروع",
+  "short_name": "ملف السلامة",
+  "description": "ملف السلامة كامل (٢٥٨ مستندًا) وحاسبة مكسب المشروع بأسعار السوق — يعمل بدون إنترنت بعد أول فتح.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#081B2E",
+  "theme_color": "#0A1D31",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

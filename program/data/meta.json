@@ -1,0 +1,11 @@
+{
+ "v": 1,
+ "alg": "AES-256-GCM",
+ "kdf": "PBKDF2-SHA256",
+ "iter": 310000,
+ "salt": "W0iMmrPRKc6Vs9ATxJNRRA==",
+ "iv": "XGv68xuX9BKJJqPw",
+ "built": "2026-12-30",
+ "bytes": 15485478,
+ "ivPrefix": true
+}

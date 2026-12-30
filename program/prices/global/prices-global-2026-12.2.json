@@ -1,0 +1,464 @@
+{
+  "schema_version": "1.4",
+  "layer": "global",
+  "country": null,
+  "region_default": "عالمي",
+  "release": {
+    "version": "2026-12.2",
+    "generated_at": "2026-12-30T17:35:00+02:00",
+    "price_period": "2026-12.2",
+    "supersedes": "2026-12.1",
+    "status": "published",
+    "next_expected": "2027-01"
+  },
+  "fx": {
+    "usd_rate": 1,
+    "rate_date": "2026-12-30",
+    "source": "— |",
+    "source_url": null,
+    "confidence": "medium"
+  },
+  "policy": {
+    "version": "1.1",
+    "updated": "2026-12-30",
+    "approved_by": "محمد — 30 ديسمبر 2026",
+    "source": "policy.json — فريق البرنامج (يُحدَّث مع القاعدة)",
+    "basis_ar": "نسب مئوية تُطبَّق على التكلفة المباشرة للبند",
+    "overheads_pct": 12,
+    "site_prep_pct": 4,
+    "risk_pct": 3,
+    "price_deviation_alert_pct": 25,
+    "margin_pct_by_operation": {
+      "construction": 10,
+      "finishing": 12,
+      "maintenance": 15,
+      "supply_only": 7
+    },
+    "open_categories": [
+      "labour",
+      "aggregate",
+      "masonry"
+    ],
+    "premium_categories": [
+      "steel",
+      "cement",
+      "concrete",
+      "paint",
+      "pipes",
+      "electrical",
+      "fuel"
+    ],
+    "unverified": [],
+    "note_ar": "القيم معتمدة من محمد في 30 ديسمبر 2026. الهوامش لكل نوع عملية: إنشاءات 10%، تشطيبات 12%، صيانة 15%، توريد فقط 7%. الفئات المفتوحة: عمالة وركام وطوب/بلوك. الفئات المميزة: حديد وأسمنت وخرسانة ودهانات ومواسير وكهرباء ووقود."
+  },
+  "units_note_ar": "الوحدات صريحة في كل بند. الأطنان مترية. الأسعار بالعملة المذكورة، ونطاق الضريبة مذكور في حقل scope لكل مصدر.",
+  "caveats_ar": [],
+  "items": [
+    {
+      "id": "aluminum_lme",
+      "name_ar": "ألومنيوم (LME)",
+      "name_en": "Aluminum (LME)",
+      "category": "metals",
+      "unit": "tonne",
+      "benchmark": {
+        "value": 3093,
+        "range_min": null,
+        "range_max": null,
+        "basis": "official",
+        "computed": false,
+        "sources_count": 1,
+        "price_date": "2026-11-30",
+        "read_date": "2026-12-30",
+        "confidence": "high",
+        "status": "verified",
+        "note_ar": "متوسط نوفمبر 2026 من نشرة البنك الدولي (Pink Sheet)، سعر LME للسبائك الأولية",
+        "ui_flags": [],
+        "currency": "USD",
+        "unit": "tonne"
+      },
+      "sources": [
+        {
+          "name": "World Bank Pink Sheet — ديسمبر 2026",
+          "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf",
+          "scope": "index_monthly",
+          "value": 3093,
+          "price_date": "2026-11-30",
+          "read_date": "2026-12-30",
+          "confidence": "high",
+          "note_ar": "متوسط نوفمبر 2026"
+        }
+      ]
+    },
+    {
+      "id": "copper_lme",
+      "name_ar": "نحاس (LME)",
+      "name_en": "Copper (LME)",
+      "category": "metals",
+      "unit": "tonne",
+      "benchmark": {
+        "value": 13109,
+        "range_min": null,
+        "range_max": null,
+        "basis": "official",
+        "computed": false,
+        "sources_count": 1,
+        "price_date": "2026-11-30",
+        "read_date": "2026-12-30",
+        "confidence": "high",
+        "status": "verified",
+        "note_ar": "متوسط نوفمبر 2026، درجة A، كاثودات",
+        "ui_flags": [],
+        "currency": "USD",
+        "unit": "tonne"
+      },
+      "sources": [
+        {
+          "name": "World Bank Pink Sheet — ديسمبر 2026",
+          "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf",
+          "scope": "index_monthly",
+          "value": 13109,
+          "price_date": "2026-11-30",
+          "read_date": "2026-12-30",
+          "confidence": "high",
+          "note_ar": "متوسط نوفمبر 2026"
+        }
+      ]
+    },
+    {
+      "id": "iron_ore_62fe",
+      "name_ar": "خام حديد 62%",
+      "name_en": "Iron ore 62% Fe",
+      "category": "metals",
+      "unit": "dmt",
+      "benchmark": {
+        "value": 90.6,
+        "range_min": null,
+        "range_max": null,
+        "basis": "official",
+        "computed": false,
+        "sources_count": 1,
+        "price_date": "2026-11-30",
+        "read_date": "2026-12-30",
+        "confidence": "high",
+        "status": "verified",
+        "note_ar": "متوسط نوفمبر 2026، تسليم الصين CFR",
+        "ui_flags": [],
+        "currency": "USD",
+        "unit": "dmt"
+      },
+      "sources": [
+        {
+          "name": "World Bank Pink Sheet — ديسمبر 2026",
+          "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf",
+          "scope": "index_monthly",
+          "value": 90.6,
+          "price_date": "2026-11-30",
+          "read_date": "2026-12-30",
+          "confidence": "high",
+          "note_ar": "متوسط نوفمبر 2026"
+        }
+      ]
+    },
+    {
+      "id": "crude_brent",
+      "name_ar": "خام برنت",
+      "name_en": "Crude oil, Brent",
+      "category": "energy",
+      "unit": "barrel",
+      "benchmark": {
+        "value": 95.3,
+        "range_min": null,
+        "range_max": null,
+        "basis": "official",
+        "computed": false,
+        "sources_count": 1,
+        "price_date": "2026-11-30",
+        "read_date": "2026-12-30",
+        "confidence": "high",
+        "status": "verified",
+        "note_ar": "متوسط نوفمبر 2026",
+        "ui_flags": [],
+        "currency": "USD",
+        "unit": "barrel"
+      },
+      "sources": [
+        {
+          "name": "World Bank Pink Sheet — ديسمبر 2026",
+          "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf",
+          "scope": "index_monthly",
+          "value": 95.3,
+          "price_date": "2026-11-30",
+          "read_date": "2026-12-30",
+          "confidence": "high",
+          "note_ar": "متوسط نوفمبر 2026"
+        }
+      ]
+    },
+    {
+      "id": "rebar_us",
+      "name_ar": "حديد تسليح — الولايات المتحدة",
+      "name_en": "Rebar, United States",
+      "category": "steel",
+      "unit": "tonne",
+      "benchmark": {
+        "value": 1085.8,
+        "range_min": null,
+        "range_max": null,
+        "basis": "market",
+        "computed": false,
+        "sources_count": 1,
+        "price_date": "2026-11-27",
+        "read_date": "2026-12-30",
+        "confidence": "medium",
+        "status": "verified",
+        "note_ar": "متوسط 27 نوفمبر 2026 (+2.6% عن أكتوبر)، من GMK Center نقلاً عن السوق الأمريكي",
+        "ui_flags": [],
+        "currency": "USD",
+        "unit": "tonne"
+      },
+      "sources": [
+        {
+          "name": "GMK Center — أسعار حديد التسليح العالمية نوفمبر 2026",
+          "url": "https://gmk.center/en/news/energy-costs-and-limited-supply-supported-global-rebar-prices-in-november/",
+          "scope": "market",
+          "value": 1085.8,
+          "price_date": "2026-11-27",
+          "read_date": "2026-12-30",
+          "confidence": "medium",
+          "note_ar": "من 30 أكتوبر إلى 27 نوفمبر"
+        }
+      ]
+    },
+    {
+      "id": "rebar_turkey_domestic",
+      "name_ar": "حديد تسليح — تركيا (داخلي)",
+      "name_en": "Rebar, Türkiye domestic",
+      "category": "steel",
+      "unit": "tonne",
+      "benchmark": {
+        "value": 610,
+        "range_min": null,
+        "range_max": null,
+        "basis": "market",
+        "computed": false,
+        "sources_count": 1,
+        "price_date": "2026-11-30",
+        "read_date": "2026-12-30",
+        "confidence": "medium",
+        "status": "verified",
+        "note_ar": "سعر نهاية نوفمبر 2026، تسليم أرض المصنع EXW",
+        "ui_flags": [],
+        "currency": "USD",
+        "unit": "tonne"
+      },
+      "sources": [
+        {
+          "name": "GMK Center — أسعار حديد التسليح العالمية نوفمبر 2026",
+          "url": "https://gmk.center/en/news/energy-costs-and-limited-supply-supported-global-rebar-prices-in-november/",
+          "scope": "market",
+          "value": 610,
+          "price_date": "2026-11-30",
+          "read_date": "2026-12-30",
+          "confidence": "medium",
+          "note_ar": "EXW نهاية نوفمبر"
+        }
+      ]
+    },
+    {
+      "id": "rebar_turkey_export",
+      "name_ar": "حديد تسليح — تركيا (تصدير)",
+      "name_en": "Rebar, Türkiye export",
+      "category": "steel",
+      "unit": "tonne",
+      "benchmark": {
+        "value": 615,
+        "range_min": null,
+        "range_max": null,
+        "basis": "market",
+        "computed": false,
+        "sources_count": 1,
+        "price_date": "2026-11-27",
+        "read_date": "2026-12-30",
+        "confidence": "medium",
+        "status": "verified",
+        "note_ar": "FOB، +1.1% من 30 أكتوبر إلى 27 نوفمبر 2026",
+        "ui_flags": [],
+        "currency": "USD",
+        "unit": "tonne"
+      },
+      "sources": [
+        {
+          "name": "GMK Center — أسعار حديد التسليح العالمية نوفمبر 2026",
+          "url": "https://gmk.center/en/news/energy-costs-and-limited-supply-supported-global-rebar-prices-in-november/",
+          "scope": "market",
+          "value": 615,
+          "price_date": "2026-11-27",
+          "read_date": "2026-12-30",
+          "confidence": "medium",
+          "note_ar": "FOB"
+        }
+      ]
+    },
+    {
+      "id": "rebar_nea",
+      "name_ar": "حديد تسليح — شمال شرق آسيا",
+      "name_en": "Rebar, Northeast Asia",
+      "category": "steel",
+      "unit": "tonne",
+      "benchmark": {
+        "value": 490,
+        "range_min": null,
+        "range_max": null,
+        "basis": "market",
+        "computed": true,
+        "sources_count": 1,
+        "price_date": "2026-11-30",
+        "read_date": "2026-12-30",
+        "confidence": "low",
+        "status": "verified",
+        "note_ar": "محسوب: المصدر ينشر 0.49 دولار/كجم لشهر نوفمبر 2026، وحُوّل إلى 490 دولار/طن (×1000)",
+        "ui_flags": [
+          "low_confidence"
+        ],
+        "currency": "USD",
+        "unit": "tonne"
+      },
+      "sources": [
+        {
+          "name": "businessanalytiq — مؤشر حديد التسليح",
+          "url": "https://businessanalytiq.com/procurementanalytics/index/steel-rebar-price-index/",
+          "scope": "index_monthly",
+          "value": 490,
+          "price_date": "2026-11-30",
+          "read_date": "2026-12-30",
+          "confidence": "low",
+          "note_ar": "0.49 دولار/كجم، محوّل إلى الطن"
+        }
+      ]
+    },
+    {
+      "id": "diesel_us_retail",
+      "name_ar": "ديزل تجزئة — الولايات المتحدة",
+      "name_en": "Diesel retail, United States",
+      "category": "energy",
+      "unit": "gallon_us",
+      "benchmark": {
+        "value": 4.708,
+        "range_min": null,
+        "range_max": null,
+        "basis": "official",
+        "computed": false,
+        "sources_count": 1,
+        "price_date": "2026-12-28",
+        "read_date": "2026-12-30",
+        "confidence": "high",
+        "status": "verified",
+        "note_ar": "متوسط وطني أسبوعي شامل كل الضرائب (EIA)",
+        "ui_flags": [],
+        "currency": "USD",
+        "unit": "gallon_us"
+      },
+      "sources": [
+        {
+          "name": "EIA — Gasoline and Diesel Fuel Update",
+          "url": "https://www.eia.gov/petroleum/gasdiesel/",
+          "scope": "official_retail",
+          "value": 4.708,
+          "price_date": "2026-12-28",
+          "read_date": "2026-12-30",
+          "confidence": "high",
+          "note_ar": "أسبوع 28 ديسمبر 2026"
+        }
+      ]
+    },
+    {
+      "id": "gasoline_us_retail",
+      "name_ar": "بنزين تجزئة — الولايات المتحدة",
+      "name_en": "Gasoline retail, United States",
+      "category": "energy",
+      "unit": "gallon_us",
+      "benchmark": {
+        "value": 3.318,
+        "range_min": null,
+        "range_max": null,
+        "basis": "official",
+        "computed": false,
+        "sources_count": 1,
+        "price_date": "2026-12-28",
+        "read_date": "2026-12-30",
+        "confidence": "high",
+        "status": "verified",
+        "note_ar": "متوسط وطني أسبوعي شامل كل الضرائب (EIA)",
+        "ui_flags": [],
+        "currency": "USD",
+        "unit": "gallon_us"
+      },
+      "sources": [
+        {
+          "name": "EIA — Gasoline and Diesel Fuel Update",
+          "url": "https://www.eia.gov/petroleum/gasdiesel/",
+          "scope": "official_retail",
+          "value": 3.318,
+          "price_date": "2026-12-28",
+          "read_date": "2026-12-30",
+          "confidence": "high",
+          "note_ar": "أسبوع 28 ديسمبر 2026"
+        }
+      ]
+    },
+    {
+      "id": "cement_global",
+      "name_ar": "أسمنت — مؤشر عالمي",
+      "name_en": "Cement, global index",
+      "category": "cement",
+      "unit": "tonne",
+      "benchmark": {
+        "value": null,
+        "range_min": null,
+        "range_max": null,
+        "basis": "none",
+        "computed": false,
+        "sources_count": 0,
+        "price_date": null,
+        "read_date": "2026-12-30",
+        "confidence": "low",
+        "status": "unverified",
+        "note_ar": "غير موثّق: لا يوجد مؤشر أسمنت شهري عام منشور مجانًا بمصدر موثوق (نشرة البنك الدولي لا تتضمن الأسمنت). الأسعار المتاحة إقليمية وتُجمع من شركات. **مصدر مدفوع — مؤجل لقرار الشراء**",
+        "ui_flags": [
+          "low_confidence"
+        ],
+        "currency": "USD",
+        "unit": "tonne"
+      },
+      "sources": []
+    }
+  ],
+  "coverage": {
+    "items_total": 11,
+    "items_verified": 10,
+    "items_unverified": 1,
+    "unverified_ids": [
+      "cement_global"
+    ],
+    "oldest_price_date": "2026-11-27",
+    "newest_price_date": "2026-12-28",
+    "by_category": {
+      "metals": {
+        "total": 3,
+        "verified": 3
+      },
+      "energy": {
+        "total": 3,
+        "verified": 3
+      },
+      "steel": {
+        "total": 4,
+        "verified": 4
+      },
+      "cement": {
+        "total": 1,
+        "verified": 0
+      }
+    }
+  }
+}
