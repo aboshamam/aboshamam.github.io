@@ -1388,7 +1388,7 @@ var warn = $('codeWarn');
   };
   $('overlayClose').onclick = function () { $('overlay').hidden = true; $('previewFrame').srcdoc = ''; };
   $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) $('overlayClose').click(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('overlay').hidden) $('overlayClose').click(); });
+  document.addEventListener('keydown', function (e) { var _o = $('overlay'), _c = $('overlayClose'); if (e.key === 'Escape' && _o && _c && !_o.hidden) _c.click(); });
 
   $('btnAgain').onclick = function () {
     show('form');
@@ -2625,7 +2625,7 @@ var warn = $('codeWarn');
   };
   $('overlayClose').onclick = function () { $('overlay').hidden = true; $('previewFrame').srcdoc = ''; };
   $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) $('overlayClose').click(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('overlay').hidden) $('overlayClose').click(); });
+  document.addEventListener('keydown', function (e) { var _o = $('overlay'), _c = $('overlayClose'); if (e.key === 'Escape' && _o && _c && !_o.hidden) _c.click(); });
 
   $('btnAgain').onclick = function () {
     show('form');
@@ -3423,7 +3423,8 @@ var warn = $('codeWarn');
         box.innerHTML = '<input id="licIn" type="text" placeholder="الصق كود الترخيص" dir="ltr" style="min-width:260px">' +
           '<button type="button" id="licGo">تحقق</button>';
         document.getElementById('licGo').onclick = function () {
-          var code = document.getElementById('licIn').value;
+          var _li = document.getElementById('licIn');
+          var code = _li ? _li.value : '';
           window.SF_LICENSE.verify(code).then(function (r) {
             if (!r.ok) { alert(r.reason); return; }
             window.SF_LICENSE.save(code, r.payload);
@@ -3589,10 +3590,17 @@ function __SF_MOUNT_ONE(mod, lang) {
     else if (mod === 'expiry') { if (window.SF_EXPIRY) window.SF_EXPIRY.init(lang); }
     else { __SF_UI[lang](); }
     if (mod === 'safety') setTimeout(function () { if (window.__sfProjectUI) window.__sfProjectUI(); }, 120);
-    if (mod === 'calc') setTimeout(function () { if (window.__sfCalcIndicators) window.__sfCalcIndicators(); }, 900);
+    if (mod === 'calc') {
+      /* التاب بيبني فورم الحاسبة بعد شوية — نستنى لحد ما #c_margin يظهر بدل ميعاد ثابت */
+      var _ct = 0;
+      (function _calcGo() {
+        if (document.getElementById('c_margin')) { if (window.__sfCalcIndicators) window.__sfCalcIndicators(); return; }
+        if (++_ct < 20) setTimeout(_calcGo, 250);
+      })();
+    }
   } else {
     /* رجوع لشاشة موجودة: تحديث رخيص بس (أسعار/مؤشرات) — مفيش إعادة بناء */
-    if (mod === 'calc') { if (window.SF_PRICING_UI && SF_PRICING_UI.paint) SF_PRICING_UI.paint(); }
+    if (mod === 'calc') { if (window.SF_PRICING_UI && SF_PRICING_UI.paint) SF_PRICING_UI.paint(); if (window.__sfCalcIndicators) window.__sfCalcIndicators(); }
     if (mod === 'expiry' && window.SF_EXPIRY && SF_EXPIRY.refresh) SF_EXPIRY.refresh(lang);
     if (mod === 'safety') { try { if (window.__sfProjectUI) window.__sfProjectUI(); } catch (e) {} }
   }
@@ -3644,13 +3652,19 @@ function __sfCalcIndicators() {
   var host = document.getElementById('c_margin');
   if (!host || !window.SF_IND) return;
   var panel = document.getElementById('indPanel');
-  if (!panel) {
-    panel = document.createElement('div');
-    panel.id = 'indPanel';
-    panel.style.cssText = 'margin:10px 0;padding:10px 12px;border:1px solid #E3DAC8;border-radius:12px;background:#FBF8F1';
+  if (!panel || !panel.isConnected) {
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'indPanel';
+      panel.style.cssText = 'margin:10px 0;padding:10px 12px;border:1px solid #E3DAC8;border-radius:12px;background:#FBF8F1';
+    }
+    /* التاب بيتبني من جديد في كل دخول، فالمرساة ممكن ماتكونش موجودة — لازم مكان بديل مضمون */
     var anchor = document.querySelector('.res, #res, .results');
-    var box = anchor ? anchor.parentNode : document.getElementById('sfroot');
-    if (box) box.insertBefore(panel, anchor || null);
+    var box = (anchor && anchor.parentNode) || document.getElementById('sfroot') || host.parentNode || document.body;
+    if (box) {
+      if (anchor && anchor.parentNode === box) box.insertBefore(panel, anchor);
+      else box.appendChild(panel);
+    }
   }
   function opType() {
     var sel = document.querySelector('[data-op], #c_op, select[name="op"]');
@@ -3665,7 +3679,10 @@ function __sfCalcIndicators() {
     return 'construction';
   }
   function paint() {
-    var m = parseFloat(document.getElementById('c_margin').value);
+    /* التاب ممكن يكون اتفكّ والـDOM اتغيّر — الحراسة هنا وفي المستمع وفي الـsetTimeout */
+    var _el = document.getElementById('c_margin');
+    if (!_el || !panel || !panel.isConnected) return;
+    var m = parseFloat(_el.value);
     var op = opType();
     var marginRes = window.SF_IND.margin(isNaN(m) ? null : m, op);
     var devRes = { level: null, text: 'مفيش مقارنة', why: 'مفيش بند خامات محدد.' };
@@ -3691,8 +3708,23 @@ function __sfCalcIndicators() {
       '</div><div class="ind-legend">● آمن · ▲ قريب من الحد · ▼ تحت الحد أو بعيد · الحدود مشتقة من سياسة قاعدة الأسعار</div>';
   }
   document.getElementById('c_margin').addEventListener('input', paint);
-  document.addEventListener('change', function (e) { if (e.target && (e.target.matches('[data-op],#c_op'))) paint(); });
-  setTimeout(paint, 400);
+  /* مستمع واحد على مستوى الصفحة: يتشال قبل ما نضيف واحد جديد، وبيشيل نفسه أول ما التاب يختفي.
+     قبله كان بيتراكم مع كل دخول للتاب، ويفضل شغال بعد ما #c_margin يتشال. */
+  if (window.__sfCalcChangeHandler) {
+    document.removeEventListener('change', window.__sfCalcChangeHandler);
+    window.__sfCalcChangeHandler = null;
+  }
+  var _onChange = function (e) {
+    if (!document.getElementById('c_margin')) {
+      document.removeEventListener('change', _onChange);
+      if (window.__sfCalcChangeHandler === _onChange) window.__sfCalcChangeHandler = null;
+      return;
+    }
+    if (e.target && e.target.matches && e.target.matches('[data-op],#c_op')) paint();
+  };
+  window.__sfCalcChangeHandler = _onChange;
+  document.addEventListener('change', _onChange);
+  setTimeout(function () { if (document.getElementById('c_margin')) paint(); }, 400);
 }
 
 /* ---------- الدفعة ١: ملف الشركة + درجة الجاهزية + حزمة المشروع ---------- */
