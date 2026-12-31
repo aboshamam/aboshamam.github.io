@@ -246,44 +246,47 @@ var __SF_UI = {
   })();
   function updateCounts() {
     var cur = currentEdition();
-    var n = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);
-    var nAll = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);   // المستندات = Word بس · ملفات Excel مساعدة مش مستندات
-    $('heroCount').textContent = fmt(nAll);
-    $('flDocx').textContent = fmt(n);
-    $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
-    /* المخرجات المولّدة: العدد من قايمة المخرجات نفسها، مش رقم مكتوب */
-    if ($('flGen')) $('flGen').textContent = fmt(SF_GEN_ARTIFACTS.length);
+    /* كارت «اللي هيطلع من التشغيل» بيتولّد من الأرشيف المحمّل نفسه — نفس المصدر اللي التصدير بياخد منه */
+    var a = archCounts();
+    var nAll = a ? a.docx : 0;
+    $('heroCount').textContent = fmt((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || nAll);
+    if (a) {
+      $('flDocx').textContent = fmt(a.docx);
+      if ($('flXlsx')) $('flXlsx').textContent = fmt(a.xlsx);
+      if ($('flGen')) $('flGen').textContent = '2';
+      if ($('flTotal')) $('flTotal').textContent = fmt(a.docx + a.xlsx + 2);
+      if ($('flOther')) $('flOther').textContent = '0';
+      if ($('railEmpty')) $('railEmpty').hidden = true;
+      if ($('rowOther')) $('rowOther').hidden = true;
+    } else {
+      if ($('flDocx')) $('flDocx').textContent = '—';
+      if ($('flXlsx')) $('flXlsx').textContent = '—';
+      if ($('flGen')) $('flGen').textContent = '—';
+      if ($('flTotal')) $('flTotal').textContent = '—';
+      if ($('railEmpty')) $('railEmpty').hidden = false;
+      if ($('rowOther')) $('rowOther').hidden = true;
+    }
     /* مفيش إصدار محمّل = مفيش مشروع؛ الكارت بيتخفي بدل ما يعرض أصفار */
     if ($('railFiles')) $('railFiles').hidden = !cur;
     var _stD2 = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD2 ? fmt(_stD2) : '0');
+    /* سطر المنتج ثابت: ٢٦٣ مستندًا في ١٦ مجلدًا · ٦ إصدارات — مش بيتحسب من الأرشيف المحمّل */
     var _fTot = (window.SF_ARCHIVE_STATS && (window.SF_ARCHIVE_STATS.files_total || window.SF_ARCHIVE_STATS.files)) || 0;
     if ($('specFiles')) $('specFiles').textContent = _fTot ? fmt(_fTot) : (cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0');
-    if ($('specFolders')) $('specFolders').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.folders) ? fmt(window.SF_ARCHIVE_STATS.folders) : (cur ? fmt(cur.folders) : '0');
+    /* عدد المجلدات والإصدارات جزء من وصف المنتج الثابت */
     if ($('specPages')) { var _p = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.pages) ? window.SF_ARCHIVE_STATS.pages : 0; $('specPages').textContent = _p ? fmt(_p) : '—'; }
     /* سطر توضيحي: كل رقم مقيس من الحزمة وقت البناء — مفيش رقم مكتوب بالإيد */
-    if ($('specNote')) {
-      var stt = window.SF_ARCHIVE_STATS || {};
-      var dN = stt.docs, fN = stt.files, pN = stt.pdf;
-      var okAll = dN && fN && pN;
-      $('specNote').textContent = okAll
-        ? (window.__SF_LANG === 'en'
-            ? (fmt(dN) + ' documents · ' + fmt(fN) + ' files in the library (Word, Excel and text) — plus ' + fmt(pN) + ' print-ready PDFs in the full package. The export adds the result and report files, so the package has ' + fmt(fN + 2) + ' entries. Those pages are the original library; the exported package renders more pages because every document takes the identity line and the filled data.')
-            : ('\u2068' + fmt(dN) + '\u2069 مستندًا · \u2068' + fmt(fN) + '\u2069 ملفًا في المكتبة (وورد وإكسل ونصوص) — و\u2068' + fmt(pN) + '\u2069 نسخة طباعة جاهزة في الحزمة الكاملة. التصدير بيضيف النتيجة والتقرير، فالحزمة بتطلع \u2068' + fmt(fN + 2) + '\u2069 مدخل. الصفحات دي صفحات المكتبة الأصلية؛ الحزمة المصدَّرة بعد التعبئة بتطلع صفحات أكتر، لأن كل مستند بياخد سطر الهوية والبيانات.'))
-        : '';
+    /* شريط العينة: الديمو بيتوصف هنا، مش في سطر المنتج */
+    if ($('demoBadge')) {
+      var _acB = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+      var _nB = _acB ? Object.keys(_acB).length : 0;
+      var _partB = !!(_nB && window.__sfLibSize && _nB < window.__sfLibSize);
+      $('demoBadge').hidden = !_partB;
+      if (_partB) $('demoBadge').textContent = (window.__SF_LANG === 'en')
+        ? ('Demo copy: ' + _nB + ' documents — the full product is 263 documents in 16 folders.')
+        : ('نسخة تجريبية: \u2068' + _nB + '\u2069 مستندًا — المنتج الكامل \u2068263\u2069 مستندًا في \u206816\u2069 مجلدًا.');
     }
-    if ($('zipSize') && state.bytes && state.bytes.length) {
-      $('zipSize').textContent = '~' + (state.bytes.length / 1048576 * 0.97).toFixed(1) + ' ' + (document.documentElement.lang === 'en' ? 'MB' : 'ميجا');
-    }
+    /* حجم الزيب بيتقاس من تصدير فعلي — مش تقدير من حجم الأرشيف */
     // سطر الملفات الأخرى: يقفل مجموع البانل على عدد ملفات الـZIP بالظبط
-    if ($('flOther') && cur) {
-      var zipN = window.SF_FILES_OVERRIDE || cur.all;
-      var other = Math.max(0, zipN - cur.docx - cur.xlsx - 4);
-      $('flOther').textContent = fmt(other);
-      var rowO = $('rowOther');
-      if (rowO) rowO.hidden = other <= 0;
-      if ($('zipFiles')) $('zipFiles').textContent = fmt((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.files_total) || zipN);
-    }
   }
 
   /* ---------- الحقول ---------- */
@@ -503,6 +506,31 @@ var __SF_UI = {
     for (var i = 0; i < ff.length; i++) if (fams.indexOf(ff[i]) >= 0) return true;
     return false;
   }
+  /* أكواد المستندات الموجودة فعلًا في الأرشيف المحمّل — عشان المطلوب يتقاس من الأرشيف مش من قايمة ثابتة */
+  /* أعداد المستندات من أسماء الأرشيف المحمّل — مش من جدول المكتبة */
+  function archCounts() {
+    var names = window.SF_ARCHIVE_NAMES || [];
+    if (!names.length) return null;
+    var docx = 0, xlsx = 0;
+    for (var i = 0; i < names.length; i++) {
+      var e = String(names[i]).split('.').pop().toLowerCase();
+      if (e === 'docx') docx++; else if (e === 'xlsx') xlsx++;
+    }
+    return { docx: docx, xlsx: xlsx };
+  }
+  function archiveCodes() {
+    try {
+      var n = (window.SF_ARCHIVE_NAMES || []);
+      if (!n.length) return null;
+      var set = {}, any = false;
+      for (var i = 0; i < n.length; i++) {
+        var m = String(n[i]).match(/[A-Z]{2,5}(?:-[A-Z0-9]{1,6})*?(?=\s*-\s*Rev)/i);
+        if (m) { set[m[0]] = 1; any = true; }
+      }
+      return any ? set : null;
+    } catch (e) { return null; }
+  }
+  try { window.__sfArchiveCodes = archiveCodes; window.__sfLibSize = DOCS.length; } catch (e) {}
   function requiredFams() {
     var fams = [];
     SIZE[scopeState.size].tiers.forEach(function (t) { TIER[t].forEach(function (f) { if (fams.indexOf(f) < 0) fams.push(f); }); });
@@ -512,7 +540,8 @@ var __SF_UI = {
   function renderScope() {
     if (!$('scope')) return;
     var fams = requiredFams();
-    var req = DOCS.filter(function (d) { return inScope(d, fams); });
+    var _ac = archiveCodes();
+    var req = DOCS.filter(function (d) { return inScope(d, fams) && (!_ac || _ac[d.c]); });
     var done = 0, known = false;
     if (state.result && state.result.rows) {
       known = true;
@@ -523,7 +552,7 @@ var __SF_UI = {
         if (r && (r[7] | 0) === 0 && (r[6] | 0) > 0) done++;
       });
     }
-    $('scopeStat').innerHTML = 'المطلوب لمشروعك: <b>' + fmt(req.length) + '</b> من ' + fmt(DOCS.length) + ' مستند' +
+    $('scopeStat').innerHTML = 'المطلوب لمشروعك: <b>' + fmt(req.length) + '</b> من ' + fmt(_ac ? Object.keys(_ac).length : DOCS.length) + ' مستند' +
       (known ? ' · جاهز <b>' + fmt(done) + '</b> (' + (req.length ? Math.round(done / req.length * 100) : 0) + '%)' : ' · شغّل التعبئة عشان تشوف نسبة الجاهزية');
     // عائلة بعدد صفر متعرضش (زي قاعدة بيانات الكارت: أي حقل بصفر مش بيظهر)
     /* كل مستند بيتحسب في فئة واحدة بس (أول فئة ليه) — عشان مجموع الشرائح يساوي الرقم الكبير بالظبط */
@@ -549,7 +578,7 @@ var __SF_UI = {
   }
   /* واجهة النطاق للتفتيش — لازم تتعرف في النسختين (عربي/إنجليزي) */
   window.__sfScopeApi = {
-    requiredCodes: function () { var fams = requiredFams(); return DOCS.filter(function (d) { return inScope(d, fams); }).map(function (d) { return d.c; }); },
+    requiredCodes: function () { var fams = requiredFams(); var ac = archiveCodes(); return DOCS.filter(function (d) { return inScope(d, fams) && (!ac || ac[d.c]); }).map(function (d) { return d.c; }); },
     rows: function () { return (state && state.result && state.result.rows) || null; },
     fmt: fmt, fieldEl: function (k) { return document.getElementById('f_' + k); }
   };
@@ -1251,6 +1280,7 @@ var __SF_UI = {
     $('doneSub2').textContent = s.withCode + ' من ' + s.docx + ' مستند فيهم كود المشروع في الفوتر · '
       + s.xlsx + ' ملفات Excel منقولة زي ما هي · الملف ' + (res.zipBytes.length / 1048576).toFixed(1) + ' ميجا';
     $('doneCode').textContent = res.safeCode;
+    try { if ($('zipSize')) $('zipSize').textContent = '~' + (res.zipBytes.length / 1048576).toFixed(1) + (window.__SF_LANG === 'en' ? ' MB' : ' ميجا'); } catch (e) {}
 var warn = $('codeWarn');
     if (warn && s.pdfAvailable === false && s.pdfOnlyFlag) {
       warn.hidden = false;
@@ -1405,6 +1435,7 @@ var warn = $('codeWarn');
       var bytes = b64ToBytes(_rawB64);
       state.bytes = bytes;
       var names = SFEngine.zipNames(bytes);
+      try { window.SF_ARCHIVE_NAMES = names; } catch (e) {}
       state.archive = [];
       setEditions(names);
       SF_EDITIONS.merge(state, setEditions, names).then(function (rows) {
@@ -1667,26 +1698,40 @@ var warn = $('codeWarn');
 
   function updateCounts() {
     var cur = currentEdition();
-    var n = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);
-    var nAll = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);   // المستندات = Word بس · ملفات Excel مساعدة مش مستندات
-    $('heroCount').textContent = fmt(nAll);
-    $('flDocx').textContent = fmt(n);
-    $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
+    var a = archCounts();
+    var nAll = a ? a.docx : 0;
+    $('heroCount').textContent = fmt((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || nAll);
+    if (a) {
+      $('flDocx').textContent = fmt(a.docx);
+      if ($('flXlsx')) $('flXlsx').textContent = fmt(a.xlsx);
+      if ($('flGen')) $('flGen').textContent = '2';
+      if ($('flTotal')) $('flTotal').textContent = fmt(a.docx + a.xlsx + 2);
+      if ($('flOther')) $('flOther').textContent = '0';
+      if ($('railEmpty')) $('railEmpty').hidden = true;
+    } else {
+      if ($('flDocx')) $('flDocx').textContent = '—';
+      if ($('flXlsx')) $('flXlsx').textContent = '—';
+      if ($('flGen')) $('flGen').textContent = '—';
+      if ($('flTotal')) $('flTotal').textContent = '—';
+      if ($('railEmpty')) $('railEmpty').hidden = false;
+    }
     var _stD2 = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD2 ? fmt(_stD2) : '0');
+    /* سطر المنتج ثابت: ٢٦٣ مستندًا في ١٦ مجلدًا · ٦ إصدارات — مش بيتحسب من الأرشيف المحمّل */
     var _fTot = (window.SF_ARCHIVE_STATS && (window.SF_ARCHIVE_STATS.files_total || window.SF_ARCHIVE_STATS.files)) || 0;
     if ($('specFiles')) $('specFiles').textContent = _fTot ? fmt(_fTot) : (cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0');
-    if ($('specFolders')) $('specFolders').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.folders) ? fmt(window.SF_ARCHIVE_STATS.folders) : (cur ? fmt(cur.folders) : '0');
+    /* عدد المجلدات والإصدارات جزء من وصف المنتج الثابت */
     if ($('specPages')) { var _p = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.pages) ? window.SF_ARCHIVE_STATS.pages : 0; $('specPages').textContent = _p ? fmt(_p) : '—'; }
-    if ($('specNote')) {
-      var st2 = window.SF_ARCHIVE_STATS || {};
-      $('specNote').textContent = (st2.docs && st2.files && st2.pdf)
-        ? (fmt(st2.docs) + ' documents · ' + fmt(st2.files) + ' files in the library (Word, Excel and text) — plus ' + fmt(st2.pdf) + ' print-ready PDFs in the full package.')
-        : '';
+    /* شريط العينة: الديمو بيتوصف هنا، مش في سطر المنتج */
+    if ($('demoBadge')) {
+      var _acB = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+      var _nB = _acB ? Object.keys(_acB).length : 0;
+      var _partB = !!(_nB && window.__sfLibSize && _nB < window.__sfLibSize);
+      $('demoBadge').hidden = !_partB;
+      if (_partB) $('demoBadge').textContent = (window.__SF_LANG === 'en')
+        ? ('Demo copy: ' + _nB + ' documents — the full product is 263 documents in 16 folders.')
+        : ('نسخة تجريبية: \u2068' + _nB + '\u2069 مستندًا — المنتج الكامل \u2068263\u2069 مستندًا في \u206816\u2069 مجلدًا.');
     }
-    if ($('zipSize') && state.bytes && state.bytes.length) {
-      $('zipSize').textContent = '~' + (state.bytes.length / 1048576 * 0.97).toFixed(1) + ' ' + (document.documentElement.lang === 'en' ? 'MB' : 'ميجا');
-    }
+    /* حجم الزيب بيتقاس من تصدير فعلي — مش تقدير من حجم الأرشيف */
   }
 
   /* ---------- الحقول ---------- */
@@ -1862,6 +1907,31 @@ var warn = $('codeWarn');
     for (var i = 0; i < ff.length; i++) if (fams.indexOf(ff[i]) >= 0) return true;
     return false;
   }
+  /* أكواد المستندات الموجودة فعلًا في الأرشيف المحمّل — عشان المطلوب يتقاس من الأرشيف مش من قايمة ثابتة */
+  /* أعداد المستندات من أسماء الأرشيف المحمّل — مش من جدول المكتبة */
+  function archCounts() {
+    var names = window.SF_ARCHIVE_NAMES || [];
+    if (!names.length) return null;
+    var docx = 0, xlsx = 0;
+    for (var i = 0; i < names.length; i++) {
+      var e = String(names[i]).split('.').pop().toLowerCase();
+      if (e === 'docx') docx++; else if (e === 'xlsx') xlsx++;
+    }
+    return { docx: docx, xlsx: xlsx };
+  }
+  function archiveCodes() {
+    try {
+      var n = (window.SF_ARCHIVE_NAMES || []);
+      if (!n.length) return null;
+      var set = {}, any = false;
+      for (var i = 0; i < n.length; i++) {
+        var m = String(n[i]).match(/[A-Z]{2,5}(?:-[A-Z0-9]{1,6})*?(?=\s*-\s*Rev)/i);
+        if (m) { set[m[0]] = 1; any = true; }
+      }
+      return any ? set : null;
+    } catch (e) { return null; }
+  }
+  try { window.__sfArchiveCodes = archiveCodes; window.__sfLibSize = DOCS.length; } catch (e) {}
   function requiredFams() {
     var fams = [];
     SIZE[scopeState.size].tiers.forEach(function (t) { TIER[t].forEach(function (f) { if (fams.indexOf(f) < 0) fams.push(f); }); });
@@ -1871,7 +1941,8 @@ var warn = $('codeWarn');
   function renderScope() {
     if (!$('scope')) return;
     var fams = requiredFams();
-    var req = DOCS.filter(function (d) { return inScope(d, fams); });
+    var _ac = archiveCodes();
+    var req = DOCS.filter(function (d) { return inScope(d, fams) && (!_ac || _ac[d.c]); });
     var done = 0, known = false;
     if (state.result && state.result.rows) {
       known = true;
@@ -1901,7 +1972,7 @@ var warn = $('codeWarn');
   }
   /* واجهة النطاق للتفتيش — لازم تتعرف في النسختين (عربي/إنجليزي) */
   window.__sfScopeApi = {
-    requiredCodes: function () { var fams = requiredFams(); return DOCS.filter(function (d) { return inScope(d, fams); }).map(function (d) { return d.c; }); },
+    requiredCodes: function () { var fams = requiredFams(); var ac = archiveCodes(); return DOCS.filter(function (d) { return inScope(d, fams) && (!ac || ac[d.c]); }).map(function (d) { return d.c; }); },
     rows: function () { return (state && state.result && state.result.rows) || null; },
     fmt: fmt, fieldEl: function (k) { return document.getElementById('f_' + k); }
   };
@@ -2446,6 +2517,7 @@ var warn = $('codeWarn');
     $('doneSub2').textContent = s.withCode + ' of ' + s.docx + ' documents carry the project code in the footer · '
       + s.xlsx + ' Excel files copied as they are · the ZIP is ' + (res.zipBytes.length / 1048576).toFixed(1) + ' MB';
     $('doneCode').textContent = res.safeCode;
+    try { if ($('zipSize')) $('zipSize').textContent = '~' + (res.zipBytes.length / 1048576).toFixed(1) + (window.__SF_LANG === 'en' ? ' MB' : ' ميجا'); } catch (e) {}
     renderDash(res.rows);
     renderScope();
 var warn = $('codeWarn');
@@ -2597,6 +2669,7 @@ var warn = $('codeWarn');
       var bytes = b64ToBytes(_rawB64);
       state.bytes = bytes;
       var names = SFEngine.zipNames(bytes);
+      try { window.SF_ARCHIVE_NAMES = names; } catch (e) {}
       state.archive = [];
       setEditions(names);
       SF_EDITIONS.merge(state, setEditions, names).then(function (rows) {
@@ -3666,7 +3739,10 @@ function __sfProjectUI() {
     if (!req.length) { alert('مفيش قايمة مستندات للنشاط اللي مختاره.'); return; }
     /* تحقق قبل التصدير: حزمة ناقصة ماتتصدّرش */
     var g = (window.SF_INSPECT && window.SF_INSPECT.gate) ? window.SF_INSPECT.gate() : null;
-    if (g && !g.ok) {
+    /* أرشيف جزئي (نسخة تجريبية): البوابة بتنبّه بس وماتمنعش — الزائر لازم يجرّب التصدير */
+    var _ac2 = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var _partial = !!(_ac2 && window.__sfLibSize && Object.keys(_ac2).length < window.__sfLibSize);
+    if (g && !g.ok && !_partial) {
       var miss = g.missing.length, un = g.unassessed.length;
       var sample = (g.missing.concat(g.unassessed)).slice(0, 8).join(' · ');
       var box = document.createElement('div');
@@ -3685,7 +3761,9 @@ function __sfProjectUI() {
       box.querySelector('#gateGo').onclick = function () { box.remove(); window.__sfMount('inspect', window.__SF_LANG || 'ar'); };
       return;
     }
-    if (!confirm('هيتصدّر ' + req.length + ' مستند بس (المطلوبة لنشاطك). تكمل؟')) return;
+    /* الديمو: الأرشيف اللي فيه كله بيتصدّر — الفلترة بالنشاط والحجم مالهاش معنى في نسخة عرض من ١٢ مستند */
+    if (_partial && _ac2) req = Object.keys(_ac2);
+    if (!confirm('هيتصدّر ' + req.length + ' مستند' + (_partial ? ' (كل مستندات النسخة التجريبية)' : ' بس (المطلوبة لنشاطك)') + '. تكمل؟')) return;
     window.SF_ONLY_CODES = req;
     var run = $('btnRun');
     if (!run) { window.SF_ONLY_CODES = null; return; }
