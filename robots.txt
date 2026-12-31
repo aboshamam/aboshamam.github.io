@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /program/
 Disallow: /portfolio/web/
 Disallow: /en/portfolio/web/
 Disallow: /packages/
