@@ -742,3 +742,26 @@ html[dir=ltr] .sel{background-position:calc(100% - 18px) 55%,calc(100% - 23px) 5
 .pm-bad{background:#F7E1DD;color:#8E2F22;font-size:11px;padding:6px 8px;border-radius:8px;margin-top:8px}
 .pm-mini{width:100%;border-collapse:collapse;font-size:10.5px}
 .pm-mini th,.pm-mini td{border-bottom:1px solid #F4EFE4;padding:3px 4px;text-align:right}
+
+/* نسخة التجربة */
+.demo-tag{background:#8A5A12;color:#FFF3D6;border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:700;margin-inline-start:6px}
+.demo-lockmsg{color:#7A5A12;background:#FBF3DE;font-size:11px;padding:10px 12px}
+
+/* ---------- محرك التسعير: كارت «سعّر بند من قاعدة الأسعار» ---------- */
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.pr-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.pr-grid label:first-child{grid-column:1/-1}
+.pr-grid input,.pr-grid select{min-width:0;min-height:38px;border-radius:10px;border:1px solid #cfc6ae;padding:0 10px;font-family:inherit;background:#fff;color:#12263A}
+.pr-grid input.req{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.pr-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.pr-tbl th,.pr-tbl td{padding:7px 8px;border-bottom:1px solid #e6dfcd;text-align:start}
+.pr-tbl td.n{white-space:nowrap;font-weight:700}
+.pr-tbl td.s{font-size:11.5px;opacity:.7}
+.pr-tbl tr.tot td{border-top:2px solid #C6B78F;font-weight:800}
+.pr-note{margin-top:8px;font-size:12px;opacity:.8}
+.pr-none{padding:12px;border-radius:10px;background:#fdf3e3;font-size:13px}
+#prCard{background:#fff;color:#12263A;border:1px solid #E3DAC8;border-radius:16px;padding:16px 16px 18px;box-shadow:0 10px 24px rgba(4,14,26,.18)}
+#prCard h3{font-size:15px;color:#0F2B45;margin:0 0 6px}
+#prCard .lead{font-size:12px;color:#5A6A7A;line-height:1.65;margin:0 0 12px}
+#prCard button{width:100%;height:44px;border-radius:12px;border:1px solid #0A1F33;background:linear-gradient(180deg,#0F2B45,#0A1F33);color:#F3E8CE;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#prCard .pr-none b{color:#8A4B12}
