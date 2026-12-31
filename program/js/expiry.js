@@ -82,11 +82,43 @@
     if (n <= SOON) return 'soon';
     return 'valid';
   }
+  var LASTCODES = null;   // آخر مجموعة أكواد شوفناها — بتفضل لو الواجهة فضّت القايمة
+  /* أكواد الأرشيف المحمّل — محسوبة هنا كمان، مش مستنية تاب الواجهة يركّب */
+  function localCodes() {
+    try {
+      var n = window.SF_ARCHIVE_NAMES || [];
+      if (!n.length) return null;
+      var set = {}, any = false;
+      for (var i = 0; i < n.length; i++) {
+        var m = String(n[i]).match(/[A-Z]{2,5}(?:-[A-Z0-9]{1,6})*?(?=\s*-\s*Rev)/i);
+        if (m) { set[m[0]] = 1; any = true; }
+      }
+      return any ? set : null;
+    } catch (e) { return null; }
+  }
+  /* نلتقط أكواد الأرشيف من بدري (وقت التحميل) قبل ما أي تاب يتركّب —
+     لأن تركيب تاب تاني ممكن يفضّي قايمة الأرشيف من الواجهة */
+  (function seed(n) {
+    try { if ((window.SF_ARCHIVE_NAMES || []).length) { var c = localCodes(); if (c) LASTCODES = c; return; } } catch (e) {}
+    if (n < 40) setTimeout(function () { seed(n + 1); }, 300);
+  })(0);
   function docs() {
     try {
       var el = document.getElementById('docsJson');
       var arr = JSON.parse((el && el.textContent) || '[]');
-      return Array.isArray(arr) ? arr : [];
+      if (!Array.isArray(arr)) return [];
+      /* وضع الديمو: الصلاحية بتعرض مستندات الأرشيف المحمّل بس.
+         حجم المكتبة = طول الفهرس نفسه — مفيش رقم ثابت هنا. */
+      /* لو التاب اتركب تاني والواجهة فضّت قايمة الأرشيف، نستخدم آخر قايمة معروفة
+         بدل ما نرجع لمكتبة البرنامج كلها */
+      var ac = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null) || localCodes();
+      if (ac) { LASTCODES = ac; } else if ((window.SF_ARCHIVE_NAMES || []).length === 0 && LASTCODES) { ac = LASTCODES; }
+      var n = ac ? Object.keys(ac).length : 0;
+      var libSize = window.__sfLibSize || arr.length;
+      if (n && n < libSize) {
+        arr = arr.filter(function (d) { return ac[d.c]; });
+      }
+      return arr;
     } catch (e) { return []; }
   }
   function el(tag, cls, txt) {
@@ -122,7 +154,19 @@
 
     var all = docs();
     var PAGE = 30, shown = PAGE;
+    /* الأرشيف وفهرسه بيوصلوا بعد تركيب التاب بشوية: نعيد الرسم لما العدد يتغيّر،
+       بدل ما نعرض مكتبة البرنامج كلها (263) مكان مستندات النسخة التجريبية (12). */
+    var paintedCount = -1;
+    (function settle(n) {
+      if (n > 40) return;
+      setTimeout(function () {
+        try { var now = docs(); if (now.length !== paintedCount) { all = now; paint(); } } catch (e) {}
+        settle(n + 1);
+      }, 400);
+    })(0);
     function paint() {
+      all = docs();                 // كل رسم بيقرأ الأرشيف الحالي
+      paintedCount = all.length;
       var store = read();
       var f = (sel && sel.value) || 'all';
       var term = ((q && q.value) || '').trim().toLowerCase();
