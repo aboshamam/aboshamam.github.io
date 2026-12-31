@@ -948,7 +948,7 @@
     const docs = [];
     const idxRows = [];
     const outEntries = [];
-    let seq = 0, docxCount = 0, xlsxCount = 0, copied = 0, pdfOnly = 0, pdfCount = 0, pdfFail = 0;
+    let seq = 0, docxCount = 0, xlsxCount = 0, copied = 0, pdfOnly = 0, pdfCount = 0, pdfFail = 0, xlsxFromExcel = 0;
     const pdfMissing = [];
     let totalFilled = 0, totalLeft = 0, withCode = 0;
     const leftLabels = new Map();
@@ -999,8 +999,11 @@
         /* الإكسل كمان له PDF مختوم — العميل اللي دافع بياخد كل مستند مطبوع */
         let xlsxPdf = false;
         if (opts.pdfs && opts.pdfs.size) {
-          const pdfRel = f.rel.replace(/\.xlsx$/i, '.pdf');
+          /* الإكسل له PDF من الإكسل نفسه باسم واضح، ولو مش موجود نرجع لاسم المستند */
+          const xlRel = f.rel.replace(/\.xlsx$/i, ' - Excel.pdf');
+          const pdfRel = opts.pdfs.has(xlRel) ? xlRel : f.rel.replace(/\.xlsx$/i, '.pdf');
           const src = opts.pdfs.get(pdfRel);
+          if (src) xlsxFromExcel++;
           if (src) {
             try {
               const stamped = await stampPdf(src, opts.band);
@@ -1101,6 +1104,7 @@
       L.push('نسخ PDF المختومة: مش متاحة في النسخة دي — الحزمة طلعت Word بدل الـPDF.',
         'لو العميل دافع، متسلّمهاش كده: النسخة الكاملة فيها ملف المكتبة (data/pdfs.b64).');
     }
+    if (xlsxFromExcel) L.push('نسخ PDF للإكسل (من الإكسل نفسه): ' + xlsxFromExcel);
     L.push('مستندات Word: ' + docxCount, 'ملفات Excel: ' + xlsxCount + ' (منقولة زي ما هي)',
       'خانات مملوءة: ' + totalFilled, 'خانات سايبينها زي ما هي: ' + totalLeft,
       'مستندات فيها كود المشروع: ' + withCode + ' من ' + docxCount, '');
@@ -1126,7 +1130,7 @@
     const zipBytes = await zip(outEntries);
     return {
       zipBytes, safeCode, previewHtml, previewSkipped, rows, docsCount: files.length,
-      stats: { docx: docxCount, xlsx: xlsxCount, copied, filled: totalFilled, left: totalLeft, withCode, total: docxCount, pdf: pdfCount, pdfFail: pdfFail, pdfMissing: pdfMissing.length, pdfOnlyFlag: !!opts.pdfOnly, pdfAvailable: pdfAvail, pdfMissingList: pdfMissing.slice(0, 12) },
+      stats: { docx: docxCount, xlsx: xlsxCount, copied, filled: totalFilled, left: totalLeft, withCode, total: docxCount, pdf: pdfCount, pdfFail: pdfFail, pdfMissing: pdfMissing.length, pdfOnlyFlag: !!opts.pdfOnly, pdfAvailable: pdfAvail, xlsxPdf: xlsxFromExcel, pdfMissingList: pdfMissing.slice(0, 12) },
       topLeft
     };
   }
