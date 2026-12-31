@@ -409,6 +409,8 @@
   }
   async function headerLogo() {
     try { if (root.localStorage && localStorage.getItem('sf-no-logo') === '1') return null; } catch (e) {}
+    /* مسار الـworker: الصورة بتوصل جاهزة من الخيط الرئيسي — مفيش canvas هنا */
+    if (root.SF_LOGO_BYTES && root.SF_LOGO_BYTES.bytes) return root.SF_LOGO_BYTES;
     if (__logoCache !== undefined) return __logoCache;
     __logoCache = null;
     try {
@@ -779,7 +781,7 @@
     docs.forEach(d => { byCode[d.code] = d; });
     for (const r of idxRows) {
       const d = byCode[r.code];
-      const demoLocked = !!(window.SF_DEMO && window.SF_DEMO.real_codes && window.SF_DEMO.real_codes.indexOf(r.code) < 0);
+      const demoLocked = !!(root.SF_DEMO && root.SF_DEMO.real_codes && root.SF_DEMO.real_codes.indexOf(r.code) < 0);
       s += '<div class="doc' + (demoLocked ? ' demo-locked' : '') + '" data-k="' + escapeXml(d ? (d.fields || []).join(' ') : '') + '">';
       s += '<div class="docbar"><span class="t">' + escapeXml(r.title) + '</span><span class="m code" dir="ltr">' + escapeXml(r.code) + '</span><span class="m">· ' + escapeXml(r.folder) + '</span>' +
            (demoLocked ? '<span class="m demo-tag">نسخة تجربة</span>' : '') + '</div>';
@@ -1008,7 +1010,7 @@
         const isIdx = (im2.docCode === 'HSE-IDX-003' || im2.docCode === 'HSE-IDX-004');
         const out = rewriteIndexTotals(xml, idxTotal, folderCount, isIdx, im2.docCode, deliveredNames);
         if (out !== xml) { parts[di].data = enc.encode(out); ent.data = await zip(parts); }
-      } catch (e) { (window.__idxErr = window.__idxErr || []).push(String(e && e.message || e)); }
+      } catch (e) { (root.__idxErr = root.__idxErr || []).push(String(e && e.message || e)); }
     }
 
     const summary = [
@@ -1069,5 +1071,10 @@
     };
   }
 
-  root.SFEngine = { run, unzip, zipNames, zip, fillDocument, normalizeLabel, PHRASES, prependIdentity, inlineIdentity, identityText };
+  /* اللوجو بيتجهّز على الخيط الرئيسي مرة واحدة (canvas) وبعدين يتبعت للـworker جاهز */
+  function prepareLogo() {
+    return headerLogo().then(function (l) { return l ? { bytes: l.bytes, w: l.w, h: l.h } : null; })
+      .catch(function () { return null; });
+  }
+  root.SFEngine = { run, unzip, zipNames, zip, fillDocument, normalizeLabel, PHRASES, prependIdentity, inlineIdentity, identityText, prepareLogo };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
