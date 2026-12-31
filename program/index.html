@@ -904,6 +904,49 @@
 </div>
 </script>
 
+<script id="tpl-project-en" type="text/template">
+<div class="pm-wrap">
+  <div class="pm-head">
+    <div>
+      <h2>Project management — schedule</h2>
+      <p class="pm-lead">Enter a duration in days for each activity, or press "Suggest for all" and adjust what you like. Any activity without a duration stays "undetermined" and is left out of the calculation.</p>
+    </div>
+    <div class="pm-actions">
+      <button type="button" id="pmSuggestAll">Suggest for all</button>
+      <label>Week <input id="pmWeeks" type="number" min="1" step="1" value="1"></label>
+      <label>Actual cost <input id="pmAC" type="number" min="0" step="any" placeholder="—"></label>
+      <button type="button" id="pmCalc">Calculate</button>
+    </div>
+  </div>
+  <div id="pmBadge" class="pm-badge-row"></div>
+  <div id="pmMsg" class="pm-msg"></div>
+  <div class="pm-cols">
+    <div class="pm-list">
+      <table class="pm-tbl">
+        <thead><tr><th>Code</th><th>Activity</th><th>Duration (days)</th><th>Source</th><th>Precedes (codes)</th><th></th></tr></thead>
+        <tbody id="pmTblBody"></tbody>
+      </table>
+    </div>
+    <div class="pm-res" id="pmRes"></div>
+  </div>
+  <div class="pm-cert">
+    <h3>Monthly payment certificate and cash flow</h3>
+    <p class="pm-lead">The calculation uses only what you entered — an empty field shows "—" and is not counted.</p>
+    <div class="cert-grid">
+      <label>Month (YYYY-MM)<input id="ctMonth" placeholder="—" dir="ltr"><small>Certificate month — from the payment schedule in the contract</small></label>
+      <label>Retention %<input id="ctRet" type="number" step="any" placeholder="—"><small>The deductions / retention clause in the contract</small></label>
+      <label>Advance payment (amount)<input id="ctAdv" type="number" step="any" placeholder="—"><small>The advance payment clause in the contract</small></label>
+      <label>Advance recovery %<input id="ctAdvPct" type="number" step="any" placeholder="—"><small>The advance recovery clause in the contract</small></label>
+      <label>Other deductions (amount)<input id="ctDed" type="number" step="any" placeholder="—"><small>Delay penalties / deductions — the penalties annex</small></label>
+      <label>VAT %<input id="ctVat" type="number" step="any" placeholder="—"><small>The tax clause in the contract</small></label>
+      <label>Payment term (days)<input id="ctTerm" type="number" step="1" placeholder="—"><small>The payment terms clause in the contract</small></label>
+    </div>
+    <div class="cert-actions"><button type="button" id="ctCalc">Calculate the certificate</button></div>
+    <div id="ctOut" class="cert-out"></div>
+  </div>
+</div>
+</script>
+
 <script id="fieldsJson" type="application/json"></script>
 <script id="extraDocs" type="application/json"></script>
 <script id="docsJson" type="application/json"></script>
