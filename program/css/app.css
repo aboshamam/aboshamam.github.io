@@ -416,6 +416,7 @@ footer b{color:rgba(245,239,226,.5); font-weight:600}
   text-align:center; line-height:1.6;
 }
 .toast.show{opacity:1; transform:translateY(0)}
+.toast.warn{background:rgba(122,26,26,.97); border-color:rgba(232,150,150,.45); color:#FFF3F1}
 
 /* boot */
 #boot{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; background:var(--navy-950); transition:opacity .5s var(--ease)}
