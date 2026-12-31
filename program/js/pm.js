@@ -170,7 +170,7 @@
   var SUGGEST = null;
   function loadSuggest() {
     if (SUGGEST) return Promise.resolve(SUGGEST);
-    return root.fetch('data/pm-suggest.json').then(function (r) { return r.json(); })
+    return (root.SF_PAYLOAD && root.SF_PAYLOAD.json ? root.SF_PAYLOAD.json('data/pm-suggest.json', function () { return root.fetch('data/pm-suggest.json').then(function (r) { return r.json(); }); }) : root.fetch('data/pm-suggest.json').then(function (r) { return r.json(); }))
       .then(function (j) { SUGGEST = j; return j; }).catch(function () { return null; });
   }
   /* اقتراح مدة لنشاط — بيرجع {days, source:'suggested', why} أو null لو مفيش اقتراح */
@@ -196,7 +196,92 @@
     return n;
   }
 
-  root.SF_PM = { KEY: KEY, loadSuggest: loadSuggest, suggestFor: suggestFor, applySuggestions: applySuggestions, emptyProject: emptyProject, load: load, save: save, act: act,
+
+  /* ---------- المستخلص الشهري: من تكلفة النشاط × نسبة إنجازه ---------- */
+  function latestProgress(a, uptoWeek) {
+    var pr = (a && a.progress) || {};
+    var keys = Object.keys(pr).map(Number).filter(function (k) { return !uptoWeek || k <= uptoWeek; }).sort(function (x, y) { return x - y; });
+    return keys.length ? pr[keys[keys.length - 1]] : null;
+  }
+  /* opts: {retention_pct, advance_amount, advance_recovery_pct, deductions, vat_pct, upto_week}
+     كل نسبة فاضية = «مش محسوب»، مفيش افتراضات */
+  function certificate(p, codes, opts) {
+    opts = opts || {};
+    var rows = [], totalCost = 0, executed = 0, withCost = 0, withProgress = 0, missingCost = [], missingProgress = [];
+    codes.forEach(function (c) {
+      var a = (p.activities || {})[c] || {};
+      var cost = (a.cost === null || a.cost === undefined) ? null : +a.cost;
+      var pct = latestProgress(a, opts.upto_week);
+      if (cost === null) { missingCost.push(c); }
+      else { withCost++; totalCost += cost; }
+      if (pct === null) missingProgress.push(c);
+      else withProgress++;
+      var value = (cost !== null && pct !== null) ? cost * pct / 100 : null;
+      if (value !== null) executed += value;
+      rows.push({ code: c, cost: cost, pct: pct, value: value });
+    });
+    var retPct = (opts.retention_pct === '' || opts.retention_pct === undefined || opts.retention_pct === null) ? null : +opts.retention_pct;
+    var advAmt = (opts.advance_amount === '' || opts.advance_amount === undefined || opts.advance_amount === null) ? null : +opts.advance_amount;
+    var advPct = (opts.advance_recovery_pct === '' || opts.advance_recovery_pct === undefined || opts.advance_recovery_pct === null) ? null : +opts.advance_recovery_pct;
+    var ded = (opts.deductions === '' || opts.deductions === undefined || opts.deductions === null) ? null : +opts.deductions;
+    var vatPct = (opts.vat_pct === '' || opts.vat_pct === undefined || opts.vat_pct === null) ? null : +opts.vat_pct;
+
+    var retention = retPct === null ? null : executed * retPct / 100;
+    var advanceRecovery = advPct === null ? null : executed * advPct / 100;
+    if (advAmt !== null && advanceRecovery !== null && advanceRecovery > advAmt) advanceRecovery = advAmt;
+    var net = executed;
+    var parts = [];
+    if (retention !== null) { net -= retention; parts.push('استقطاع ' + retPct + '%'); }
+    if (advanceRecovery !== null) { net -= advanceRecovery; parts.push('استرداد مقدمة ' + advPct + '%'); }
+    if (ded !== null) { net -= ded; parts.push('استقطاعات أخرى'); }
+    var vat = vatPct === null ? null : net * vatPct / 100;
+    var due = vat === null ? null : net + vat;
+    return {
+      rows: rows,
+      executed: Math.round(executed),
+      total_cost: Math.round(totalCost),
+      with_cost: withCost, total: codes.length,
+      with_progress: withProgress,
+      missing_cost: missingCost, missing_progress: missingProgress,
+      retention: retention === null ? null : Math.round(retention),
+      advance_recovery: advanceRecovery === null ? null : Math.round(advanceRecovery),
+      deductions: ded,
+      net: (retention === null || advanceRecovery === null || ded === null) ? null : Math.round(net),
+      vat: vat === null ? null : Math.round(vat),
+      due: due === null ? null : Math.round(due),
+      incomplete: (retention === null || advanceRecovery === null || ded === null || vatPct === null || missingCost.length > 0 || missingProgress.length > 0),
+      note_ar: [
+        missingCost.length ? missingCost.length + ' نشاط بلا تكلفة' : '',
+        missingProgress.length ? missingProgress.length + ' نشاط بلا نسبة إنجاز' : '',
+        (retPct === null || advPct === null || ded === null || vatPct === null) ? 'فيه شروط تعاقد لسه مش مدخلة' : ''
+      ].filter(Boolean).join(' · ')
+    };
+  }
+
+  /* التدفق النقدي: من المستخلصات (شهر + مستحق) ومدة السداد */
+  function cashflow(p, certs, termDays) {
+    certs = certs || [];
+    var term = (termDays === '' || termDays === undefined || termDays === null) ? null : +termDays;
+    var rows = [], cum = 0;
+    certs.forEach(function (c) {
+      var due = (c.due === null || c.due === undefined) ? null : +c.due;
+      var paid = (c.paid === null || c.paid === undefined) ? null : +c.paid;
+      var expected = (due === null || term === null) ? null : due;
+      if (due !== null) cum += due;
+      rows.push({ month: c.month || '', due: due, term_days: term, expected_month: (term === null || !c.month) ? null : shiftMonth(c.month, Math.ceil(term / 30)), paid: paid, cum: Math.round(cum) });
+    });
+    return { rows: rows, total_due: Math.round(cum), term_days: term,
+      note_ar: term === null ? 'مدة السداد مش مدخلة — التدفق الزمني مش محسوب.' : '' };
+  }
+  function shiftMonth(ym, n) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(ym));
+    if (!m) return null;
+    var y = +m[1], mo = +m[2] - 1 + n;
+    y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12;
+    return y + '-' + (mo + 1 < 10 ? '0' + (mo + 1) : mo + 1);
+  }
+
+  root.SF_PM = { KEY: KEY, certificate: certificate, cashflow: cashflow, loadSuggest: loadSuggest, suggestFor: suggestFor, applySuggestions: applySuggestions, emptyProject: emptyProject, load: load, save: save, act: act,
     setDuration: setDuration, setManualDuration: setManualDuration, setDeps: setDeps, setCost: setCost,
     setProgress: setProgress, cpm: cpm, sCurve: sCurve, evm: evm };
 })(typeof window !== 'undefined' ? window : this);

@@ -189,7 +189,7 @@ var __SF_UI = {
       sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : 'مفيش إصدار'));
       box.appendChild(sp);
     } else {
-      state.editions.forEach(function (ed) {
+      state.editions.filter(function (ed) { return (ed.docx || 0) > 0; }).forEach(function (ed) {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip' + (ed.name === state.edition ? ' active' : '');
@@ -204,7 +204,7 @@ var __SF_UI = {
     var er = $('editionRow');
     if (er) er.hidden = false;   // صف الإصدار ظاهر دايمًا عشان «إضافة إصدار من مجلد» تبقى متاحة
     $('addEdition').hidden = !SHOW_ADD_EDITION;
-    $('pillEditions').textContent = cur ? ('إصدار ' + edLabel(cur.name) + ' · ' + fmt(cur.docx + cur.xlsx) + ' مستند') : 'مفيش إصدار';
+    $('pillEditions').textContent = cur ? ('إصدار ' + edLabel(cur.name) + ' · ' + fmt((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || cur.docx) + ' مستند') : 'مفيش إصدار';
     updateCounts();
   }
 
@@ -214,14 +214,27 @@ var __SF_UI = {
   })();
   function updateCounts() {
     var cur = currentEdition();
-    var n = cur ? cur.docx : 0;
-    var nAll = cur ? (cur.docx + cur.xlsx) : 0;
+    var n = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);
+    var nAll = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);   // المستندات = Word بس · ملفات Excel مساعدة مش مستندات
     $('heroCount').textContent = fmt(nAll);
     $('flDocx').textContent = fmt(n);
     $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx + cur.xlsx) : '0';
+    /* المخرجات المولّدة: العدد من قايمة المخرجات نفسها، مش رقم مكتوب */
+    if ($('flGen')) $('flGen').textContent = fmt(SF_GEN_ARTIFACTS.length);
+    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : '0';
     if ($('specFiles')) $('specFiles').textContent = cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0';
     if ($('specFolders')) $('specFolders').textContent = cur ? fmt(cur.folders) : '0';
+    /* سطر توضيحي: كل رقم مقيس من الحزمة وقت البناء — مفيش رقم مكتوب بالإيد */
+    if ($('specNote')) {
+      var stt = window.SF_ARCHIVE_STATS || {};
+      var dN = stt.docs, fN = stt.files, pN = stt.pdf;
+      var okAll = dN && fN && pN;
+      $('specNote').textContent = okAll
+        ? (window.__SF_LANG === 'en'
+            ? (fmt(dN) + ' documents · ' + fmt(fN) + ' files (Word, Excel and text) — plus ' + fmt(pN) + ' print-ready PDFs in the full package.')
+            : ('\u2068' + fmt(dN) + '\u2069 مستندًا · \u2068' + fmt(fN) + '\u2069 ملفًا (وورد وإكسل ونصوص) — و\u2068' + fmt(pN) + '\u2069 نسخة طباعة جاهزة في الحزمة الكاملة.'))
+        : '';
+    }
     if ($('zipSize') && state.bytes && state.bytes.length) {
       $('zipSize').textContent = '~' + (state.bytes.length / 1048576 * 0.97).toFixed(1) + ' ' + (document.documentElement.lang === 'en' ? 'MB' : 'ميجا');
     }
@@ -475,8 +488,14 @@ var __SF_UI = {
     $('scopeStat').innerHTML = 'المطلوب لمشروعك: <b>' + fmt(req.length) + '</b> من ' + fmt(DOCS.length) + ' مستند' +
       (known ? ' · جاهز <b>' + fmt(done) + '</b> (' + (req.length ? Math.round(done / req.length * 100) : 0) + '%)' : ' · شغّل التعبئة عشان تشوف نسبة الجاهزية');
     // عائلة بعدد صفر متعرضش (زي قاعدة بيانات الكارت: أي حقل بصفر مش بيظهر)
+    /* كل مستند بيتحسب في فئة واحدة بس (أول فئة ليه) — عشان مجموع الشرائح يساوي الرقم الكبير بالظبط */
+    var cnt = {};
+    req.forEach(function (d) {
+      var f = famsOf(d.c)[0];
+      if (f) cnt[f] = (cnt[f] || 0) + 1;
+    });
     $('scopeFams').innerHTML = fams.map(function (f) {
-      var n = DOCS.filter(function (d) { return famsOf(d.c).indexOf(f) >= 0; }).length;
+      var n = cnt[f] || 0;
       return n ? '<span class="fm">' + (FAM_LABEL[f] || f) + ' <b>' + n + '</b></span>' : '';
     }).join('');
     var list = $('scopeList');
@@ -490,6 +509,11 @@ var __SF_UI = {
   function saveScope() {
     try { localStorage.setItem('sf-scope-v1', JSON.stringify(scopeState)); } catch (e) {}
   }
+  window.__sfScopeApi = {
+    requiredCodes: function () { var fams = requiredFams(); return DOCS.filter(function (d) { return inScope(d, fams); }).map(function (d) { return d.c; }); },
+    rows: function () { return (state && state.result && state.result.rows) || null; },
+    fmt: fmt, fieldEl: function (k) { return document.getElementById('f_' + k); }
+  };
   function loadScope() {
     try {
       var s = JSON.parse(localStorage.getItem('sf-scope-v1') || 'null');
@@ -990,6 +1014,7 @@ var __SF_UI = {
         });
       }).then(function (res) {
         finish(res, v);
+        try { if (window.__sfPaintReady) window.__sfPaintReady(); } catch (e) {}
       }).catch(function (err) {
         state.busy = false;
         $('btnRun').disabled = false;
@@ -1432,20 +1457,26 @@ var warn = $('codeWarn');
     var er = $('editionRow');
     if (er) er.hidden = false;   // صف الإصدار ظاهر دايمًا عشان «إضافة إصدار من مجلد» تبقى متاحة
     $('addEdition').hidden = !SHOW_ADD_EDITION;
-    $('pillEditions').textContent = cur ? ('Edition ' + edLabel(cur.name) + ' · ' + fmt(cur.docx + cur.xlsx) + ' documents') : 'No edition';
+    $('pillEditions').textContent = cur ? ('Edition ' + edLabel(cur.name) + ' · ' + fmt((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || cur.docx) + ' documents') : 'No edition';
     updateCounts();
   }
 
   function updateCounts() {
     var cur = currentEdition();
-    var n = cur ? cur.docx : 0;
-    var nAll = cur ? (cur.docx + cur.xlsx) : 0;
+    var n = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);
+    var nAll = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);   // المستندات = Word بس · ملفات Excel مساعدة مش مستندات
     $('heroCount').textContent = fmt(nAll);
     $('flDocx').textContent = fmt(n);
     $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx + cur.xlsx) : '0';
+    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : '0';
     if ($('specFiles')) $('specFiles').textContent = cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0';
     if ($('specFolders')) $('specFolders').textContent = cur ? fmt(cur.folders) : '0';
+    if ($('specNote')) {
+      var st2 = window.SF_ARCHIVE_STATS || {};
+      $('specNote').textContent = (st2.docs && st2.files && st2.pdf)
+        ? (fmt(st2.docs) + ' documents · ' + fmt(st2.files) + ' files (Word, Excel and text) — plus ' + fmt(st2.pdf) + ' print-ready PDFs in the full package.')
+        : '';
+    }
     if ($('zipSize') && state.bytes && state.bytes.length) {
       $('zipSize').textContent = '~' + (state.bytes.length / 1048576 * 0.97).toFixed(1) + ' ' + (document.documentElement.lang === 'en' ? 'MB' : 'ميجا');
     }
@@ -2399,6 +2430,8 @@ var warn = $('codeWarn');
       csvName: 'حساب-المشروع'
     },
     en: {
+      fOpType: 'Operation type', rDirect: 'Direct cost', rOh: 'Overheads', rSite: 'Site setup', rRisk: 'Risk',
+      opTypeMsg: 'Defaults to the activity — change it if the project differs.',
       brandN: 'Maksab Project', brandS: 'Project requirement calculator', offline: 'Works offline — no internet',
       h1a: 'How much labour, equipment and time,', h1b: 'and the lowest price that holds your margin',
       heroP: 'Pick the activity from the tool library, enter the quantity and productivity, and the day rates you know. The program works out man-days, equipment-days, duration, cost and the lowest price for the margin you set.',
@@ -2464,9 +2497,10 @@ var warn = $('codeWarn');
     });
     var b = $('calcLangBtn');
     if (b) b.textContent = LANG === 'ar' ? 'EN' : 'عربي';
+    if ($('opTypeMsg')) $('opTypeMsg').textContent = d.opTypeMsg || '';
     if ($('calcSrc')) $('calcSrc').textContent = d.src;
     if ($('calcSource')) $('calcSource').textContent = 'Rev04 · ' + DATA.activities.length + (LANG === 'ar' ? ' نشاط' : ' activities') + ' · ' + PROFS + (LANG === 'ar' ? ' مهنة' : ' trades');
-    if (ACT) { $('qtyUnit').textContent = ACT.unit || '—'; $('actDoc').textContent = (ACT.doc || '') + (ACT.crewText ? ' · ' + ACT.crewText : ''); }
+    if (ACT) { $('qtyUnit').textContent = window.SF_UNIT ? window.SF_UNIT(ACT.unit) : (ACT.unit || '—'); $('actDoc').textContent = (ACT.doc || '') + (ACT.crewText ? ' · ' + ACT.crewText : ''); }
     render();
   }
 
@@ -2547,7 +2581,7 @@ var warn = $('codeWarn');
       });
     }
     $('eqCount').textContent = ACT.equipment.length ? ACT.equipment.length + (LANG === 'ar' ? ' معدة' : ' items') : '';
-    $('qtyUnit').textContent = ACT.unit || '—';
+    $('qtyUnit').textContent = window.SF_UNIT ? window.SF_UNIT(ACT.unit) : (ACT.unit || '—');
     $('actDoc').textContent = (ACT.doc || '') + (ACT.crewText ? ' · ' + ACT.crewText : '');
     if ($('actField')) { $('actField').textContent = ACT.field || ''; $('actField').style.display = ACT.field ? '' : 'none'; }
   }
@@ -2575,18 +2609,20 @@ var warn = $('codeWarn');
         var box = tr.querySelector('[data-bm]'); if (!box) return;
         var cur = e.currency || 'EGP';
         var txt;
+        var ENb = LANG === 'en';
         if (!e.documented) {
-          txt = '<span class="und">غير موثّق</span>' + (e.note_ar ? ' — ' + e.note_ar : '');
+          txt = '<span class="und">' + (ENb ? 'Undocumented' : 'غير موثّق') + '</span>' +
+            ((ENb ? (e.note_en || '') : (e.note_ar || '')) ? ' — ' + (ENb ? (e.note_en || '') : e.note_ar) : '');
         } else {
-          txt = 'استرشادي ' + fmt(e.benchmark) + ' ' + cur;
+          txt = (ENb ? 'Indicative ' : 'استرشادي ') + fmt(e.benchmark) + ' ' + cur;
           if (e.market && e.market.min != null) {
-            var rel = e.market.relation === 'below_official' ? 'أقل من الرسمي'
-              : (e.market.relation === 'above_official' ? 'أعلى من الرسمي' : 'داخل النطاق');
-            txt += ' · السوق ' + fmt(e.market.min) + '–' + fmt(e.market.max) + ' (' + rel + ')';
+            var rel = e.market.relation === 'below_official' ? (ENb ? 'below official' : 'أقل من الرسمي')
+              : (e.market.relation === 'above_official' ? (ENb ? 'above official' : 'أعلى من الرسمي') : (ENb ? 'inside the range' : 'داخل النطاق'));
+            txt += (ENb ? ' · market ' : ' · السوق ') + fmt(e.market.min) + '–' + fmt(e.market.max) + ' (' + rel + ')';
           }
-          if (e.computed) txt += ' · محسوب';
-          if ((e.flags || []).indexOf('low_confidence') >= 0) txt += ' · ثقة ضعيفة';
-          if ((e.flags || []).indexOf('verify_with_contractor') >= 0) txt += ' · راجع مع مقاول';
+          if (e.computed) txt += ENb ? ' · computed' : ' · محسوب';
+          if ((e.flags || []).indexOf('low_confidence') >= 0) txt += ENb ? ' · low confidence' : ' · ثقة ضعيفة';
+          if ((e.flags || []).indexOf('verify_with_contractor') >= 0) txt += ENb ? ' · check with a contractor' : ' · راجع مع مقاول';
           if (e.price_date) txt += ' · ' + e.price_date;
         }
         box.innerHTML = txt;
@@ -2794,12 +2830,23 @@ var warn = $('codeWarn');
         host.className = 'rail-card light matpanel';
         wrap.appendChild(host);
       }
+      /* اللوحة دي لسه عربي بالكامل — في الوضع الإنجليزي بتتشال بدل ما تخلط لغتين */
+      if (window.SF_EN && window.SF_EN()) {
+        host.hidden = true;
+        host.style.display = 'none';
+        var noteEl = document.createElement('div');
+        noteEl.className = 'matnote';
+        noteEl.setAttribute('style', 'background:#FBF6EA;color:#41556b;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:11.5px;line-height:1.5;font-weight:600');
+        noteEl.textContent = 'Materials and labour prices are shown in the Arabic interface for now.';
+        wrap.appendChild(noteEl);
+        return;
+      }
       var cats = {};
       Object.keys(c.items).forEach(function (id) { var it = c.items[id]; (cats[it.category] = cats[it.category] || []).push(id); });
       var pol = window.SF_PRICES.policy() || {};
       var mode = window.SF_PRICES.projectBasis();
-      var html = '<div class="rail-head"><div class="t"><i></i> أسعار الخامات والعمالة (قاعدة ' +
-        (c.release ? c.release.version : '') + ')</div><div class="h">استرشادي — القاعدة مش بديل عن عرض سعر</div></div>';
+      var html = '<div class="rail-head"><div class="t"><i></i> أسعار الخامات والعمالة (قاعدة <bdi dir="ltr">' +
+        (c.release ? c.release.version : '') + '</bdi>)</div><div class="h">استرشادي — القاعدة مش بديل عن عرض سعر</div></div>';
       var lic = (window.SF_LICENSE && window.SF_LICENSE.load()) || null;
       var licTier = window.SF_LICENSE ? window.SF_LICENSE.tier() : 'free';
       html += '<div class="licbar">الترخيص: <b>' + (licTier === 'premium' ? 'مميز' + (lic && lic.name ? ' — ' + lic.name : '') + (lic && lic.exp ? ' · ينتهي ' + lic.exp : '') : 'مجاني') +
@@ -2972,13 +3019,18 @@ var warn = $('codeWarn');
     applyLang(LANG);
   };
 })();
+/* المخرجات اللي البرنامج بيولّدها غير المستندات — أي إضافة هنا بتظهر في العدّاد تلقائيًا */
+var SF_GEN_ARTIFACTS = ['index.xlsx', 'preview.html', 'result.csv', 'report.html'];
 var __SF_MOD = 'safety', __SF_LANG = 'ar';
-function __sfMount(mod, lang) {
+function __SF_MOUNT_ONE(mod, lang) {
   __SF_MOD = mod; __SF_LANG = lang;
   var id = (mod === 'calc') ? 'tpl-calc' : (mod === 'project' ? 'tpl-project' : ('tpl-' + mod + '-' + lang));
-  var tpl = document.getElementById(id) || document.getElementById('tpl-safety-ar');
+  var tpl = document.getElementById(id)
+    || document.getElementById('tpl-' + mod + '-ar')     // قوالب محايدة اللغة (التفتيش/المقارنة/السؤال)
+    || document.getElementById('tpl-' + mod)
+    || document.getElementById('tpl-safety-ar');
   document.getElementById('sfroot').innerHTML = tpl.innerHTML;
-  if (mod === 'project') {
+  if (mod === 'project' || mod === 'calc' || mod === 'inspect' || mod === 'ask' || mod === 'compare') {
     var b0 = document.getElementById('boot');
     if (b0) { b0.classList.add('gone'); setTimeout(function () { if (b0 && b0.parentNode) b0.parentNode.removeChild(b0); }, 500); }
   }
@@ -3004,11 +3056,30 @@ function __sfMount(mod, lang) {
   document.querySelectorAll('.ab-tabs button').forEach(function (b) {
     b.classList.toggle('on', b.getAttribute('data-mod') === mod);
   });
+  document.querySelectorAll('header.topbar').forEach(function (h) {
+    h.style.display = (mod === 'safety' || h.classList.contains('calc-top')) ? '' : 'none';
+  });
+  var pb = document.getElementById('sfPwaBar');
+  if (pb) pb.style.display = (mod === 'safety') ? '' : 'none';
   try { localStorage.setItem('sf-mod', mod); } catch (e) {}
   window.__sfBooted = false;   // كل تركيب جديد لازم يقلع من جديد (التبديل بين التابين)
   if (mod === 'calc') { window.__SF_CALC(lang); }
-  else if (mod === 'project') { if (window.__SF_PM_UI) window.__SF_PM_UI(lang); }
+  else if (mod === 'project') { var PU = (lang === 'en' && window.__SF_PM_UI_EN) ? window.__SF_PM_UI_EN : window.__SF_PM_UI; if (PU) PU(lang); }
+  else if (mod === 'inspect') { var IN = (lang === 'en' && window.SF_INSPECT_EN) ? window.SF_INSPECT_EN : window.SF_INSPECT; if (IN) IN.init(lang); }
+  else if (mod === 'ask') { if (window.SF_ASK) window.SF_ASK.init(lang); }
+  else if (mod === 'compare') { if (window.SF_DIFF) window.SF_DIFF.init(lang); }
   else { __SF_UI[lang](); }
+  if (mod === 'safety') setTimeout(function () { if (window.__sfProjectUI) window.__sfProjectUI(); }, 120);
+  if (mod === 'calc') setTimeout(function () { if (window.__sfCalcIndicators) window.__sfCalcIndicators(); }, 900);
+}
+var __SF_EN_OK = ['safety', 'calc', 'ask', 'compare', 'inspect'];
+function __sfMount(mod, lang) {
+  if (lang === 'en' && __SF_EN_OK.indexOf(mod) < 0) mod = 'safety';   // شاشة مش مترجمة بالكامل متتفتحش مكسورة
+  __SF_MOUNT_ONE(mod, lang);
+  document.querySelectorAll('.ab-tabs button').forEach(function (b) {
+    var m = b.getAttribute('data-mod');
+    b.style.display = (lang === 'en' && __SF_EN_OK.indexOf(m) < 0) ? 'none' : '';
+  });
 }
 function __sfSetLang(lang) {
   try { localStorage.setItem('sf-lang', lang); } catch (e) {}
@@ -3022,9 +3093,189 @@ window.__sfSetLang = __sfSetLang;
     mod = localStorage.getItem('sf-mod') || 'safety';
   } catch (e) {}
   if (lang !== 'en') lang = 'ar';
-  if (mod !== 'calc' && mod !== 'project') mod = 'safety';
+  if (['calc','project','inspect','ask','compare'].indexOf(mod) < 0) mod = 'safety';
   document.querySelectorAll('.ab-tabs button').forEach(function (b) {
     b.onclick = function () { __sfMount(b.getAttribute('data-mod'), __SF_LANG); };
   });
   __sfMount(mod, lang);
+  /* رابط عميق: #doc=CODE&s=sN — يفتح المستند على البند */
+  (function () {
+    var h = String(location.hash || '');
+    if (h.indexOf('doc=') < 0) return;
+    var m = /doc=([^&]+)/.exec(h), sec = /s=([A-Za-z0-9]+)/.exec(h);
+    if (!m) return;
+    setTimeout(function () {
+      __sfMount('inspect', lang);
+      setTimeout(function () {
+        if (window.SF_INSPECT && window.SF_INSPECT.openAt) window.SF_INSPECT.openAt(decodeURIComponent(m[1]), sec ? sec[1] : null);
+      }, 240);
+    }, 220);
+  })();
 })();
+
+
+/* ---------- مؤشرات لونية في تاب الحاسبة (هامش · سعر مقابل السوق · انحراف التكلفة) ---------- */
+function __sfCalcIndicators() {
+  var host = document.getElementById('c_margin');
+  if (!host || !window.SF_IND) return;
+  var panel = document.getElementById('indPanel');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'indPanel';
+    panel.style.cssText = 'margin:10px 0;padding:10px 12px;border:1px solid #E3DAC8;border-radius:12px;background:#FBF8F1';
+    var anchor = document.querySelector('.res, #res, .results');
+    var box = anchor ? anchor.parentNode : document.getElementById('sfroot');
+    if (box) box.insertBefore(panel, anchor || null);
+  }
+  function opType() {
+    var sel = document.querySelector('[data-op], #c_op, select[name="op"]');
+    if (!sel) return 'construction';
+    var v = sel.value || '';
+    if (['construction', 'finishing', 'maintenance', 'supply_only'].indexOf(v) >= 0) return v;
+    var opt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    var t = opt ? (opt.textContent || '') : '';
+    if (/تشطيب/.test(t)) return 'finishing';
+    if (/صيانة/.test(t)) return 'maintenance';
+    if (/توريد/.test(t)) return 'supply_only';
+    return 'construction';
+  }
+  function paint() {
+    var m = parseFloat(document.getElementById('c_margin').value);
+    var op = opType();
+    var marginRes = window.SF_IND.margin(isNaN(m) ? null : m, op);
+    var devRes = { level: null, text: 'مفيش مقارنة', why: 'مفيش بند خامات محدد.' };
+    try {
+      var e = window.SF_PRICES && window.SF_PRICES.effective ? window.SF_PRICES.effective('EG', 'rebar_12mm') : null;
+      if (e && e.market && e.market.min != null && e.market.max != null) {
+        var avg = (e.market.min + e.market.max) / 2;
+        var chosen = (e.chosen && e.chosen.value) || e.benchmark;
+        devRes = window.SF_IND.priceDeviation(chosen, avg);
+      }
+    } catch (err) {}
+    var costRes = window.SF_IND.costDeviation(null, null);
+    /* المؤشرات لسه عربي بالكامل — بتتشال في الوضع الإنجليزي بدل ما تخلط لغتين */
+    if (window.SF_EN && window.SF_EN()) {
+      panel.innerHTML = '<div style="font-size:11px;color:#41556b;font-weight:600">Quick indicators are shown in the Arabic interface for now.</div>';
+      return;
+    }
+    panel.innerHTML = '<div style="font-size:11px;color:#41556b;margin-bottom:6px;font-weight:600">مؤشرات سريعة</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<span style="font-size:10.5px;color:#64758A">الهامش:</span>' + window.SF_IND.chip(marginRes) +
+      '<span style="font-size:10.5px;color:#64758A">السعر مقابل السوق:</span>' + window.SF_IND.chip(devRes) +
+      '<span style="font-size:10.5px;color:#64758A">انحراف التكلفة:</span>' + window.SF_IND.chip(costRes) +
+      '</div><div class="ind-legend">● آمن · ▲ قريب من الحد · ▼ تحت الحد أو بعيد · الحدود مشتقة من سياسة قاعدة الأسعار</div>';
+  }
+  document.getElementById('c_margin').addEventListener('input', paint);
+  document.addEventListener('change', function (e) { if (e.target && (e.target.matches('[data-op],#c_op'))) paint(); });
+  setTimeout(paint, 400);
+}
+
+/* ---------- الدفعة ١: ملف الشركة + درجة الجاهزية + حزمة المشروع ---------- */
+function __sfProjectUI() {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('btnPkg') && !$('btnCompany')) return;
+
+  function requiredCodes() {
+    try { return (window.__sfScopeApi && window.__sfScopeApi.requiredCodes()) || []; } catch (e) { return []; }
+  }
+  function rowsNow() {
+    try { return (window.__sfScopeApi && window.__sfScopeApi.rows()) || null; } catch (e) { return null; }
+  }
+  function fmtN(n) { return (window.__sfScopeApi && window.__sfScopeApi.fmt) ? window.__sfScopeApi.fmt(n) : String(n); }
+  function paintReady() {
+    var box = $('readyBox'); if (!box) return;
+    var req = requiredCodes();
+    var r = window.SF_PROJ.readiness(req, rowsNow());
+    box.hidden = false;
+    if (!r.total) { box.innerHTML = 'مفيش قايمة مستندات للنشاط ده — <b>الجاهزية مش متاحة</b>.'; return; }
+    var miss = r.known ? (r.missing.length ? '<div class="miss">ناقص ' + fmtN(r.missing.length) + ' مستند: ' + r.missing.slice(0, 6).join('، ') + (r.missing.length > 6 ? ' …' : '') + '</div>' : '<div class="miss" style="background:#E4F2E7;color:#22683A">كل المطلوب اتولد بخاناته.</div>') : '';
+    box.innerHTML = 'درجة الجاهزية: <b>' + (r.known ? r.pct + '%' : '—') + '</b>' +
+      '<div class="ready-bar"><i style="width:' + (r.known ? r.pct : 0) + '%"></i></div>' +
+      '<div style="margin-top:6px">' + (r.known ? (r.done + ' من ' + r.total + ' مستند فيه خانات · من أصل ' + (r.required || r.total) + ' مستند مطلوب') : (r.total + ' مستند مطلوب — شغّل التعبئة عشان تتحسب')) + '</div>' + miss;
+  }
+  // نسخة مصغّرة من الجاهزية جوه شاشة النتيجة (لأن فورم المشروع بيتخفي بعد التوليد)
+  function paintReadyMini() {
+    var host = document.getElementById('dash') || document.querySelector('.dash');
+    if (!host) return;
+    var mini = document.getElementById('readyMini');
+    if (!mini) {
+      mini = document.createElement('div');
+      mini.id = 'readyMini';
+      mini.style.cssText = 'margin:8px 0 0;font-size:11.5px;color:#28425C';
+      host.parentNode.insertBefore(mini, host.nextSibling);
+    }
+    mini.innerHTML = document.getElementById('readyBox') ? document.getElementById('readyBox').innerHTML : '';
+  }
+  var _paint = paintReady;
+  window.__sfPaintReady = function () { _paint(); paintReadyMini(); };
+  if ($('btnPkg')) $('btnPkg').onclick = function () {
+    var req = requiredCodes();
+    if (!req.length) { alert('مفيش قايمة مستندات للنشاط اللي مختاره.'); return; }
+    /* تحقق قبل التصدير: حزمة ناقصة ماتتصدّرش */
+    var g = (window.SF_INSPECT && window.SF_INSPECT.gate) ? window.SF_INSPECT.gate() : null;
+    if (g && !g.ok) {
+      var miss = g.missing.length, un = g.unassessed.length;
+      var sample = (g.missing.concat(g.unassessed)).slice(0, 8).join(' · ');
+      var box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:140;background:rgba(6,15,26,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+      box.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;padding:18px;direction:rtl">' +
+        '<h3 style="margin:0 0 8px;font-size:15px;color:#8E2F22">مش هينفع تصدّر حزمة ناقصة</h3>' +
+        '<div style="font-size:11.5px;color:#41556b;line-height:1.9">' +
+        'الحزمة فيها <b>' + miss + '</b> مستند متسجّل «ناقص» و<b>' + un + '</b> مستند لسه مااتفتش من ' + g.total + '. ' +
+        'التصدير بيقف لحد ما كل مستند يكون «موجود» أو «مش مطلوب» بسبب مكتوب.<br><br>' +
+        'أول النواقص: <span style="font-family:monospace;direction:ltr">' + sample + '</span></div>' +
+        '<div style="display:flex;gap:8px;margin-top:14px">' +
+        '<button type="button" id="gateGo" style="flex:1;height:40px;border:0;border-radius:10px;background:#0F2B45;color:#F3E8CE;font-family:inherit;font-weight:700;cursor:pointer">افتح وضع التفتيش</button>' +
+        '<button type="button" id="gateNo" style="height:40px;padding:0 16px;border:1px solid #DCD3C0;border-radius:10px;background:#fff;font-family:inherit;cursor:pointer">إغلاق</button></div></div>';
+      document.body.appendChild(box);
+      box.querySelector('#gateNo').onclick = function () { box.remove(); };
+      box.querySelector('#gateGo').onclick = function () { box.remove(); window.__sfMount('inspect', window.__SF_LANG || 'ar'); };
+      return;
+    }
+    if (!confirm('هيتصدّر ' + req.length + ' مستند بس (المطلوبة لنشاطك). تكمل؟')) return;
+    window.SF_ONLY_CODES = req;
+    var run = $('btnRun');
+    if (!run) { window.SF_ONLY_CODES = null; return; }
+    run.click();
+    var t = setInterval(function () {
+      if (!run.disabled) { clearInterval(t); window.SF_ONLY_CODES = null; paintReady(); }
+    }, 900);
+  };
+  if ($('btnCompany')) $('btnCompany').onclick = function () {
+    var c = window.SF_PROJ.company();
+    var labels = { company: 'اسم الشركة', address: 'العنوان', ceo: 'المدير العام', safety_manager: 'مدير السلامة', safety_officer: 'مسؤول السلامة', project_manager: 'مدير المشروع', quality_manager: 'مدير الجودة', client: 'العميل الافتراضي', site: 'الموقع الافتراضي', insurance_no: 'رقم التأمين', permit_no: 'رقم التصريح' };
+    var html = '<div id="coModal" style="position:fixed;inset:0;z-index:120;background:rgba(6,15,26,.72);display:flex;align-items:center;justify-content:center;padding:16px">' +
+      '<div style="background:#fff;border-radius:16px;max-width:520px;width:100%;padding:18px;max-height:86vh;overflow:auto;direction:rtl">' +
+      '<h3 style="margin:0 0 4px;font-size:15px;color:#0B3A5B">ملف الشركة</h3>' +
+      '<p style="margin:0 0 12px;font-size:11.5px;color:#64758A">تُدخل مرة واحدة، وكل مشروع جديد بياخدها أوتوماتيك.</p>';
+    window.SF_PROJ.COMPANY_KEYS.forEach(function (k) {
+      html += '<label style="display:block;font-size:11.5px;margin-bottom:8px;color:#41556b">' + (labels[k] || k) +
+        '<input data-co="' + k + '" value="' + String(c[k] || '').replace(/"/g, '&quot;') + '" style="width:100%;height:34px;border:1px solid #E3DAC8;border-radius:8px;padding:0 8px;font-family:inherit;font-size:12px;margin-top:3px"></label>';
+    });
+    html += '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="coSave" style="flex:1;height:38px;border:0;border-radius:10px;background:#0F2B45;color:#F3E8CE;font-family:inherit;font-weight:700;cursor:pointer">احفظ</button>' +
+      '<button type="button" id="coClose" style="height:38px;padding:0 14px;border:1px solid #E3DAC8;border-radius:10px;background:#fff;font-family:inherit;cursor:pointer">إلغاء</button></div></div></div>';
+    var host = document.createElement('div'); host.innerHTML = html; document.body.appendChild(host);
+    var close = function () { host.remove(); };
+    host.querySelector('#coClose').onclick = close;
+    host.querySelector('#coSave').onclick = function () {
+      var obj = {};
+      host.querySelectorAll('[data-co]').forEach(function (i) { obj[i.getAttribute('data-co')] = i.value; });
+      var r = window.SF_PROJ.saveCompany(obj);
+      // يطبّق على الفورم الحالي فورًا
+      Object.keys(obj).forEach(function (k) {
+        var el = (window.__sfScopeApi && window.__sfScopeApi.fieldEl(k)) || document.getElementById('f_' + k);
+        if (el && !el.value) { el.value = obj[k]; el.dispatchEvent(new Event('input', { bubbles: true })); }
+      });
+      close();
+      alert('اتحفظ ' + r.saved + ' خانة في ملف الشركة، وهتتعبّى أوتوماتيك في كل مشروع جديد.');
+    };
+  };
+  // تعبئة أوتوماتيك من ملف الشركة لو الفورم فاضي
+  var co = window.SF_PROJ.company();
+  Object.keys(co).forEach(function (k) {
+    if (k === 'saved_at') return;
+    var el = (window.__sfScopeApi && window.__sfScopeApi.fieldEl(k)) || document.getElementById('f_' + k);
+    if (el && !el.value && co[k]) el.value = co[k];
+  });
+  paintReady();
+}
