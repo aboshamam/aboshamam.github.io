@@ -153,6 +153,17 @@
     return h.join('');
   }
 
+  /* نصوص المستندات بقت في ملف منفصل بيتحمّل عند الحاجة بس (الفهرس لوحده في data.js) */
+  var XCACHE = null, XLOAD = null;
+  function docText(code, cb) {
+    if (XCACHE) return cb(XCACHE[code] || '');
+    if (!XLOAD) {
+      XLOAD = fetch('data/docs-x.json').then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (j) { XCACHE = j || {}; return XCACHE; })
+        .catch(function () { XCACHE = {}; return XCACHE; });
+    }
+    XLOAD.then(function (m) { cb(m[code] || ''); });
+  }
   function card() {
     var it = st.list[st.i];
     if (!it) return '<div class="insp-card"><div class="insp-title">No documents in this scope.</div></div>';
@@ -237,7 +248,14 @@
       var body = document.getElementById('inspDocBody');
       if (!body) return;
       var html;
-      if (code) html = map[code] || '<pre>' + String((d.x || 'No saved text for this document.')).replace(/</g, '&lt;') + '</pre>';
+      if (code && !map[code]) {
+        body.innerHTML = '<pre>Loading the text…</pre>';
+        return docText(code, function (t) {
+          body.innerHTML = '<pre>' + String(t || 'No saved text for this document.').replace(/</g, '&lt;') + '</pre>';
+          decorateQR(body, code);
+        });
+      }
+      if (code) html = map[code];
       else html = NOTEMAP[(st.list[st.i] || {}).f] || '<p>No note saved for this folder.</p>';
       body.innerHTML = html;
       decorateQR(body, code);

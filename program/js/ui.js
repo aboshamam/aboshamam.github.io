@@ -1232,6 +1232,7 @@ var warn = $('codeWarn');
       /* التوست يظهر بس لما يكون فيه أرشيف محمّل فعلًا — الزائر في النسخة الأونلاين مش بيعمل حاجة */
       if (names.length && !state.editions.length) toast('مفيش إصدار جوه الأرشيف — الملف ممكن يكون ناقص.');
       console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
+      try { performance.mark('sf-ready'); performance.measure('sf-ready', 'navigationStart', 'sf-ready'); } catch (e) {}
     } catch (err) {
       // الخطأ يبان على شاشة التحميل نفسها، مش في toast مستخبي وراها
       var boots0 = document.querySelectorAll('#boot');
@@ -2385,6 +2386,7 @@ var warn = $('codeWarn');
       if (restoreDraft()) toast('Restored the last details you entered on this device.');
       if (names.length && !state.editions.length) toast('No edition inside the archive — the file may be incomplete.');
       console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
+      try { performance.mark('sf-ready'); performance.measure('sf-ready', 'navigationStart', 'sf-ready'); } catch (e) {}
     } catch (err) {
       toast('Cannot open the embedded archive. Download the file again and retry.');
       console.error(err);

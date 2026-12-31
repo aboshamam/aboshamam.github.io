@@ -163,6 +163,17 @@
     var cut = m ? m[1].trim() : '';
     return cut || name;
   }
+  /* نصوص المستندات بقت في ملف منفصل بيتحمّل عند الحاجة بس (الفهرس لوحده في data.js) */
+  var XCACHE = null, XLOAD = null;
+  function docText(code, cb) {
+    if (XCACHE) return cb(XCACHE[code] || '');
+    if (!XLOAD) {
+      XLOAD = fetch('data/docs-x.json').then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (j) { XCACHE = j || {}; return XCACHE; })
+        .catch(function () { XCACHE = {}; return XCACHE; });
+    }
+    XLOAD.then(function (m) { cb(m[code] || ''); });
+  }
   function card() {
     var it = st.list[st.i];
     if (!it) return '<div class="insp-card"><div class="insp-title">مفيش مستندات في النطاق ده.</div></div>';
@@ -247,7 +258,14 @@
       var body = document.getElementById('inspDocBody');
       if (!body) return;
       var html;
-      if (code) html = map[code] || '<pre>' + String((d.x || 'مفيش نص محفوظ للمستند ده.')).replace(/</g, '&lt;') + '</pre>';
+      if (code && !map[code]) {
+        body.innerHTML = '<pre>جارٍ تحميل النص…</pre>';
+        return docText(code, function (t) {
+          body.innerHTML = '<pre>' + String(t || 'مفيش نص محفوظ للمستند ده.').replace(/</g, '&lt;') + '</pre>';
+          decorateQR(body, code);
+        });
+      }
+      if (code) html = map[code];
       else html = NOTEMAP[(st.list[st.i] || {}).f] || '<p>مفيش مذكرة محفوظة للمجلد ده.</p>';
       body.innerHTML = html;
       decorateQR(body, code);
