@@ -98,10 +98,9 @@
       <h1>مكتبة السلامة كاملة، <span class="accent" id="heroAccent">باسم شركتك وكود مشروعك</span></h1>
       <p>اكتب البيانات مرة واحدة، والبرنامج يولّد <b id="heroCount">263</b> مستندًا جاهزًا للطباعة، ومعهم الفهرس والمعاينة والنتيجة في ملف ZIP واحد ينزل على جهازك.</p>
       <div class="spec">
-        <span><b id="specDocs">263</b> مستندًا تُنتج <b id="specFiles" title="٢٦٢ وورد + ٢٦٣ PDF + ٣ إكسل + ١٧ نص">545</b> ملفًا</span><i>·</i>
-        <span><b id="specPages">634</b> صفحة في المكتبة</span><i>·</i>
-        <span><b id="specFolders">16</b> مجلدًا</span>
-              <div class="spec-note" id="specNote"></div>
+        <span><b id="specDocs">263</b> مستندًا في <b id="specFolders">16</b> مجلدًا</span><i>·</i>
+        <span><b id="specEditions">6</b> إصدارات</span>
+              
 </div>
     </div>
   </section>
@@ -159,6 +158,7 @@
             <div class="ready-box" id="readyBox" hidden></div>
             <button type="button" class="link-btn" id="scToggle">اعرض المستندات المطلوبة</button>
             <button type="button" class="link-btn" id="btnPkg">صدّر حزمة مشروعي (المطلوبة بس)</button>
+            <div class="demo-badge" id="demoBadge" hidden></div>
             <div class="scope-list" id="scopeList" hidden></div>
           </div>
 
@@ -329,16 +329,21 @@
           </li>
           <li>
             <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-            <span class="nm">فهرس + معاينة + نتيجة + تقرير</span><b id="flGen">0</b>
+            <span class="nm">نتيجة + تقرير</span><b id="flGen">0</b>
           </li>
           <li id="rowOther" hidden>
             <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
             <span class="nm">ملفات أخرى (اقرأني ونصوص)</span><b id="flOther">0</b>
           </li>
+          <li>
+            <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span>
+            <span class="nm">إجمالي مدخلات الزيب</span><b id="flTotal">—</b>
+          </li>
           <li class="total">
             <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><path d="M2 3h20v5H2z"/><path d="M10 12h4"/></svg></span>
-            <span class="nm">ملف ZIP واحد · <b id="zipFiles">545</b> ملفًا</span><b id="zipSize">—</b>
+            <span class="nm">ملف ZIP واحد فيه كل مستندات مشروعك</span><b id="zipSize">—</b>
           </li>
+          <li id="railEmpty" hidden><span class="nm">افتح النسخة التجريبية عشان تشوف اللي بيطلع</span></li>
         </ul>
         <div class="steps">
           <div class="st"><i>1</i> اكتب البيانات، أو دوس «بيانات وهمية» وتعالى على طول</div>
@@ -393,9 +398,8 @@
       <h1>The complete safety library, <span class="accent" id="heroAccent">in your company name and project code</span></h1>
       <p>Enter the details once and the program generates <b id="heroCount">263</b> print-ready documents, with the index, the preview and the result in one ZIP file that downloads to your machine.</p>
       <div class="spec">
-        <span><b id="specDocs">263</b> documents producing <b id="specFiles" title="262 Word + 263 PDF + 3 Excel + 17 text">545</b> files</span><i>·</i>
-        <span><b id="specPages">634</b> pages in the library</span><i>·</i>
-        <span><b id="specFolders">16</b> folders</span>
+        <span><b id="specDocs">263</b> documents in <b id="specFolders">16</b> folders</span><i>·</i>
+        <span><b id="specEditions">6</b> editions</span>
       </div>
     </div>
   </section>
@@ -614,12 +618,17 @@
           </li>
           <li>
             <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-            <span class="nm">Index + preview + result + report</span><b>4</b>
+            <span class="nm">Result + report</span><b id="flGen">2</b>
+          </li>
+          <li>
+            <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span>
+            <span class="nm">Total ZIP entries</span><b id="flTotal">—</b>
           </li>
           <li class="total">
             <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><path d="M2 3h20v5H2z"/><path d="M10 12h4"/></svg></span>
-            <span class="nm">One ZIP file</span><b id="zipSize">—</b>
+            <span class="nm">One ZIP file with every document for your project</span><b id="zipSize">—</b>
           </li>
+          <li id="railEmpty" hidden><span class="nm">Open the demo copy to see what comes out</span></li>
         </ul>
         <div class="steps">
           <div class="st"><i>1</i> Fill the details, or press "Sample data" and go straight on</div>
