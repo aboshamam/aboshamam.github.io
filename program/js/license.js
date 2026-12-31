@@ -53,6 +53,29 @@ MCowBQYDK2VwAyEATQwENg5IHCEuui4SaQIWaXckLg66vsAd+iYQ6DMj28Q=
     try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); cached = o && o.payload ? o.payload : null; } catch (e) { cached = null; }
     return cached;
   }
+  /* الجهاز اللي الكود اتربط بيه — لو الكود فيه dev ولجهاز تاني، الكود مش صالح هنا */
+  function deviceId() {
+    try { return (root.SF_DEVICE && root.SF_DEVICE.id) ? root.SF_DEVICE.id() : ''; } catch (e) { return ''; }
+  }
+  function deviceOk() {
+    var p = load();
+    if (!p) return { ok: false, reason: 'no-license' };
+    if (!p.dev) return { ok: true };                       /* كود قديم من غير ربط جهاز */
+    if (p.dev === deviceId()) return { ok: true };
+    return { ok: false, reason: 'device-mismatch', dev: p.dev };
+  }
+  /* علم Word: لازم يكون في الكود نفسه، ولنفس الإصدار المدفوع */
+  function wordOk(edition) {
+    var p = load();
+    if (!p) return false;
+    if (p.exp && isAfter(new Date(p.exp + 'T23:59:59'))) return false;
+    var d = deviceOk();
+    if (!d.ok) return false;
+    var flags = p.flags || {};
+    if (!(flags.word === true || (p.features || []).indexOf('word') >= 0)) return false;
+    if (edition && p.editions && p.editions.length && p.editions.indexOf(edition) < 0) return false;
+    return true;
+  }
   function tier() {
     var p = load();
     if (!p) return 'free';
@@ -65,5 +88,5 @@ MCowBQYDK2VwAyEATQwENg5IHCEuui4SaQIWaXckLg66vsAd+iYQ6DMj28Q=
     if (feature === 'prices' || feature === 'premium_categories') return true;
     return (p.features || []).indexOf(feature) >= 0;
   }
-  root.SF_LICENSE = { verify: verify, save: save, load: load, tier: tier, has: has, clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} cached = null; } };
+  root.SF_LICENSE = { verify: verify, save: save, load: load, tier: tier, has: has, deviceOk: deviceOk, wordOk: wordOk, deviceId: deviceId, clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} cached = null; } };
 })(typeof window !== 'undefined' ? window : this);
