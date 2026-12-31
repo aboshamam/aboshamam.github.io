@@ -1,3 +1,32 @@
+  /* تصنيفات مكتبة الأنشطة بالإنجليزي (١٥ تصنيفًا) — النص العربي مايتغيّرش في الوضع العربي */
+var FIELD_EN = {
+  '15 · أعمال عامة': '15 · General works',
+  'أعمال عامة': 'General works',
+  'عامة': 'General works',
+  '1 · الحفر والأساسات': '1 · Excavation & foundations',
+  '2 · النجارة والحديد': '2 · Carpentry & steel',
+  '3 · الخرسانة': '3 · Concrete',
+  '4 · المباني والمحارة': '4 · Masonry & plaster',
+  '5 · التشطيبات': '5 · Finishes',
+  '6 · العزل': '6 · Waterproofing & insulation',
+  '7 · الكهرباء': '7 · Electrical',
+  '8 · الصحي والميكانيكا': '8 · Plumbing & mechanical',
+  '9 · الطرق': '9 · Roads',
+  '10 · الهدم والنقل': '10 · Demolition & haulage',
+  '11 · السقالات والوصول': '11 · Scaffolding & access',
+  '12 · الأعمال المعدنية واللحام': '12 · Metalwork & welding',
+  '13 · الواجهات والزجاج': '13 · Facades & glazing',
+  '14 · الأماكن المغلقة والمصانع': '14 · Confined spaces & plants',
+  '15 · الأعمال البحرية': '15 · Marine works'
+};
+
+/* اسم المجلد في الوضع الإنجليزي: الجزء اللاتيني من اسم المكتبة (المجلدات مسمّاة عربي-لاتيني) */
+function __sfFolderEn(f) {
+  var m = String(f).match(/^[\d]+[-_\s]+[^A-Za-z]*(?:[-_\s]+)([A-Za-z].*)$/);
+  if (m) return m[1].replace(/[-_]+/g, ' ').trim();
+  return String(f).replace(/[\u0600-\u06FF]+/g, '').replace(/^[-_\s]+|[-_\s]+$/g, '').trim() || f;
+}
+
 var __SF_UI = {
   ar: function () {
 (function () {
@@ -257,6 +286,7 @@ var __SF_UI = {
   }
 
   /* ---------- الحقول ---------- */
+
   /* ---------- بطاقة البيانات: مبنية من فهرس الحقول المحسوب من الأرشيف ---------- */
   function jsonOf(id) { try { return JSON.parse($(id).textContent || '[]'); } catch (e) { return []; } }
   var CATALOG = jsonOf('fieldsJson');
@@ -516,6 +546,7 @@ var __SF_UI = {
   function saveScope() {
     try { localStorage.setItem('sf-scope-v1', JSON.stringify(scopeState)); } catch (e) {}
   }
+  /* واجهة النطاق للتفتيش — لازم تتعرف في النسختين (عربي/إنجليزي) */
   window.__sfScopeApi = {
     requiredCodes: function () { var fams = requiredFams(); return DOCS.filter(function (d) { return inScope(d, fams); }).map(function (d) { return d.c; }); },
     rows: function () { return (state && state.result && state.result.rows) || null; },
@@ -608,8 +639,13 @@ var __SF_UI = {
       var fds = [];
       DOCS.forEach(function (d) { if (d.f && fds.indexOf(d.f) < 0) fds.push(d.f); });
       fds.sort();
-      $('fltFolder').innerHTML = '<option value="">كل المجلدات</option>' +
-        fds.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join('');
+      var _enF = !!(window.SF_EN && window.SF_EN());
+      var _fname = function (f) {
+        if (!_enF) return f;
+        return __sfFolderEn(f);
+      };
+      $('fltFolder').innerHTML = '<option value="">' + (_enF ? 'All folders' : 'كل المجلدات') + '</option>' +
+        fds.map(function (f) { return '<option value="' + esc(f) + '">' + esc(_fname(f)) + '</option>'; }).join('');
       $('fltFolder').onchange = applyFilter;
     }
     $('fltField').onchange = applyFilter;
@@ -1706,6 +1742,12 @@ var warn = $('codeWarn');
   function saveScope() {
     try { localStorage.setItem('sf-scope-v1', JSON.stringify(scopeState)); } catch (e) {}
   }
+  /* واجهة النطاق للتفتيش — لازم تتعرف في النسختين (عربي/إنجليزي) */
+  window.__sfScopeApi = {
+    requiredCodes: function () { var fams = requiredFams(); return DOCS.filter(function (d) { return inScope(d, fams); }).map(function (d) { return d.c; }); },
+    rows: function () { return (state && state.result && state.result.rows) || null; },
+    fmt: fmt, fieldEl: function (k) { return document.getElementById('f_' + k); }
+  };
   function loadScope() {
     try {
       var s = JSON.parse(localStorage.getItem('sf-scope-v1') || 'null');
@@ -1794,7 +1836,7 @@ var warn = $('codeWarn');
       var fds = [];
       DOCS.forEach(function (d) { if (d.f && fds.indexOf(d.f) < 0) fds.push(d.f); });
       fds.sort();
-      $('fltFolder').innerHTML = '<option value="">All folders</option>' + fds.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join('');
+      $('fltFolder').innerHTML = '<option value="">All folders</option>' + fds.map(function (f) { return '<option value="' + esc(f) + '">' + esc(__sfFolderEn(f)) + '</option>'; }).join('');
       $('fltFolder').onchange = applyFilter;
     }
     applyFilter();
@@ -2511,11 +2553,15 @@ var warn = $('codeWarn');
       if (d[k]) el.textContent = d[k];
     });
     var b = $('calcLangBtn');
-    if (b) b.textContent = LANG === 'ar' ? 'EN' : 'عربي';
+    if (b) { b.textContent = LANG === 'ar' ? 'EN' : 'AR'; b.title = LANG === 'ar' ? 'Switch to English' : 'Switch to Arabic';
+      b.setAttribute('aria-label', LANG === 'ar' ? 'Switch to English' : 'Switch to Arabic'); }
     if ($('opTypeMsg')) $('opTypeMsg').textContent = d.opTypeMsg || '';
     if ($('calcSrc')) $('calcSrc').textContent = d.src;
     if ($('calcSource')) $('calcSource').textContent = 'Rev04 · ' + DATA.activities.length + (LANG === 'ar' ? ' نشاط' : ' activities') + ' · ' + PROFS + (LANG === 'ar' ? ' مهنة' : ' trades');
-    if (ACT) { $('qtyUnit').textContent = window.SF_UNIT ? window.SF_UNIT(ACT.unit) : (ACT.unit || '—'); $('actDoc').textContent = (ACT.doc || '') + (ACT.crewText ? ' · ' + ACT.crewText : ''); }
+    if (ACT) { $('qtyUnit').textContent = window.SF_UNIT ? window.SF_UNIT(ACT.unit) : (ACT.unit || '—');
+      var _crewTxt = ACT.crewText || '';
+      if (window.SF_EN && window.SF_EN() && ACT.crew && ACT.crew.length) _crewTxt = ACT.crew.map(function (c) { return c.en || ''; }).filter(Boolean).join(', ');
+      $('actDoc').textContent = (ACT.doc || '') + (_crewTxt ? ' · ' + _crewTxt : ''); }
     render();
   }
 
@@ -2527,17 +2573,18 @@ var warn = $('codeWarn');
     opt.textContent = T[LANG].pick;
     sel.appendChild(opt);
     var groups = {};
+    var _enPick = (LANG === 'en');
     DATA.activities.forEach(function (a) {
       var g = a.field || '—';
       if (!groups[g]) {
         var og = document.createElement('optgroup');
-        og.label = g;
+        og.label = _enPick ? (FIELD_EN[g] || g.replace(/^\d+\s*·\s*/, '')) : g;
         groups[g] = og;
         sel.appendChild(og);
       }
       var o = document.createElement('option');
       o.value = a.code;
-      o.textContent = a.code + ' · ' + a.ar;
+      o.textContent = a.code + ' · ' + (_enPick ? (a.en || '') : a.ar);
       groups[g].appendChild(o);
     });
   }
@@ -2551,7 +2598,8 @@ var warn = $('codeWarn');
       var pid = (window.SF_PRICES && window.SF_PRICES.labourId) ? window.SF_PRICES.labourId(c.code) : null;
       if (pid) tr.setAttribute('data-pid', pid);
       var ovr = pid && window.SF_PRICES ? window.SF_PRICES.overrides()[pid] : null;
-      tr.innerHTML = '<td class="nm">' + c.ar + '<div class="u">' + c.code + (c.en ? ' · ' + c.en : '') + '</div></td>' +
+      var _en2 = !!(window.SF_EN && window.SF_EN());
+      tr.innerHTML = '<td class="nm">' + (_en2 ? (c.en || c.ar) : c.ar) + '<div class="u">' + c.code + (!_en2 && c.en ? ' · ' + c.en : '') + '</div></td>' +
         '<td><input type="number" min="0" step="1" data-k="num" placeholder="—"></td>' +
         '<td><input type="number" min="0" step="any" data-k="rate" placeholder="—"' + (ovr ? ' value="' + ovr + '"' : '') + '><div class="bm" data-bm></div></td>' +
         '<td class="num md">—</td><td class="num cost">—</td>';
@@ -2588,7 +2636,7 @@ var warn = $('codeWarn');
     } else {
       ACT.equipment.forEach(function (e) {
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td class="nm">' + e.ar + '<div class="u">' + e.code + '</div></td>' +
+        tr.innerHTML = '<td class="nm">' + ((window.SF_EN && window.SF_EN() && e.en) ? e.en : e.ar) + '<div class="u">' + e.code + '</div></td>' +
           '<td><input type="number" min="0" step="1" data-k="num" placeholder="—"></td>' +
           '<td><input type="number" min="0" step="any" data-k="rate" placeholder="—"></td>' +
           '<td class="num ed">—</td><td class="num cost">—</td>';
@@ -2597,8 +2645,10 @@ var warn = $('codeWarn');
     }
     $('eqCount').textContent = ACT.equipment.length ? ACT.equipment.length + (LANG === 'ar' ? ' معدة' : ' items') : '';
     $('qtyUnit').textContent = window.SF_UNIT ? window.SF_UNIT(ACT.unit) : (ACT.unit || '—');
-    $('actDoc').textContent = (ACT.doc || '') + (ACT.crewText ? ' · ' + ACT.crewText : '');
-    if ($('actField')) { $('actField').textContent = ACT.field || ''; $('actField').style.display = ACT.field ? '' : 'none'; }
+    var _ct = ACT.crewText || '';
+    if (window.SF_EN && window.SF_EN() && ACT.crew && ACT.crew.length) _ct = ACT.crew.map(function (c) { return c.en || ''; }).filter(Boolean).join(', ');
+    $('actDoc').textContent = (ACT.doc || '') + (_ct ? ' · ' + _ct : '');
+    if ($('actField')) { var _f = ACT.field || ''; if (window.SF_EN && window.SF_EN()) _f = FIELD_EN[_f] || _f.replace(/^\d+\s*·\s*/, ''); $('actField').textContent = _f; $('actField').style.display = _f ? '' : 'none'; }
   }
 
   var OP_TYPE = null, OP_DEFAULT = null;
@@ -2641,7 +2691,14 @@ var warn = $('codeWarn');
           if (e.price_date) txt += ' · ' + e.price_date;
         }
         box.innerHTML = txt;
-        box.title = (e.note_ar || '') + (e.sources && e.sources[0] ? '\nالمصدر: ' + e.sources[0].name + ' — ' + (e.sources[0].url || '') : '');
+        var _note = ENb ? (e.note_en || '') : (e.note_ar || '');
+        var _src = '';
+        if (e.sources && e.sources[0]) {
+          var _nm = ENb ? (e.sources[0].name_en || '') : (e.sources[0].name || '');
+          var _u = e.sources[0].url || '';
+          _src = ((ENb ? 'Source: ' : 'المصدر: ') + [_nm, _u].filter(Boolean).join(' — ')).replace(/\s+$/, '');
+        }
+        box.title = [_note, _src].filter(Boolean).join('\n');
       });
     }).catch(function (e) { console.warn('prices', e); });
   }
@@ -3059,7 +3116,8 @@ function __SF_MOUNT_ONE(mod, lang) {
     if (f) f.setAttribute('aria-label', (lang === 'en') ? 'Filter by field' : 'فلتر الحقل');
     if (q) q.placeholder = (lang === 'en') ? 'Search name or code' : 'بحث بالاسم أو الكود';
     var lb = document.getElementById('langBtn');
-  if (lb) lb.onclick = function () { __sfSetLang(lang === 'en' ? 'ar' : 'en'); };
+  if (lb) { lb.onclick = function () { __sfSetLang(lang === 'en' ? 'ar' : 'en'); };
+    lb.title = (lang === 'en') ? 'Switch to Arabic' : 'التبديل للإنجليزية'; }
   document.querySelectorAll('.ab-tabs button').forEach(function (b) {
       b.querySelectorAll('.ab-ar').forEach(function (s) { s.style.display = (lang === 'en') ? 'none' : ''; });
       b.querySelectorAll('.ab-en').forEach(function (s) { s.style.display = (lang === 'en') ? '' : 'none'; });
@@ -3078,7 +3136,7 @@ function __SF_MOUNT_ONE(mod, lang) {
   if (pb) pb.style.display = (mod === 'safety') ? '' : 'none';
   try { localStorage.setItem('sf-mod', mod); } catch (e) {}
   window.__sfBooted = false;   // كل تركيب جديد لازم يقلع من جديد (التبديل بين التابين)
-  if (mod === 'calc') { window.__SF_CALC(lang); }
+  if (mod === 'calc') { window.__SF_CALC(lang); if (window.SF_PRICING_UI && SF_PRICING_UI.paint) SF_PRICING_UI.paint(); }
   else if (mod === 'project') { var PU = (lang === 'en' && window.__SF_PM_UI_EN) ? window.__SF_PM_UI_EN : window.__SF_PM_UI; if (PU) PU(lang); }
   else if (mod === 'inspect') { var IN = (lang === 'en' && window.SF_INSPECT_EN) ? window.SF_INSPECT_EN : window.SF_INSPECT; if (IN) IN.init(lang); }
   else if (mod === 'ask') { if (window.SF_ASK) window.SF_ASK.init(lang); }
