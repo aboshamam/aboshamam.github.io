@@ -61,7 +61,8 @@
     };
     document.getElementById('licClose').onclick = close;
     document.getElementById('licOk').onclick = function () {
-      var code = (document.getElementById('licCode').value || '').trim();
+      var _lc = document.getElementById('licCode');
+      var code = ((_lc && _lc.value) || '').trim();
       if (!code) { msg.className = 'lic-msg bad'; msg.textContent = 'الصق الكود الأول.'; return; }
       msg.className = 'lic-msg';
       msg.textContent = 'جارٍ التحقق…';
