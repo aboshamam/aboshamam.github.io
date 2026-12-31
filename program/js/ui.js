@@ -186,7 +186,7 @@ var __SF_UI = {
       var sp = document.createElement('span');
       sp.className = 'static';
       sp.innerHTML = '<i></i>';
-      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : 'مفيش إصدار'));
+      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : ((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? 'مصر' : 'مفيش إصدار')));
       box.appendChild(sp);
     } else {
       state.editions.filter(function (ed) { return (ed.docx || 0) > 0; }).forEach(function (ed) {
@@ -204,7 +204,9 @@ var __SF_UI = {
     var er = $('editionRow');
     if (er) er.hidden = false;   // صف الإصدار ظاهر دايمًا عشان «إضافة إصدار من مجلد» تبقى متاحة
     $('addEdition').hidden = !SHOW_ADD_EDITION;
-    $('pillEditions').textContent = cur ? ('إصدار ' + edLabel(cur.name) + ' · ' + fmt((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || cur.docx) + ' مستند') : 'مفيش إصدار';
+    var _stD = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
+    $('pillEditions').textContent = cur ? ('إصدار ' + edLabel(cur.name) + ' · ' + fmt(_stD || cur.docx) + ' مستند')
+      : (_stD ? ('إصدار مصر · ' + fmt(_stD) + ' مستند') : 'مفيش إصدار');
     updateCounts();
   }
 
@@ -221,9 +223,9 @@ var __SF_UI = {
     $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
     /* المخرجات المولّدة: العدد من قايمة المخرجات نفسها، مش رقم مكتوب */
     if ($('flGen')) $('flGen').textContent = fmt(SF_GEN_ARTIFACTS.length);
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : '0';
-    if ($('specFiles')) $('specFiles').textContent = cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0';
-    if ($('specFolders')) $('specFolders').textContent = cur ? fmt(cur.folders) : '0';
+    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD ? fmt(_stD) : '0');
+    if ($('specFiles')) $('specFiles').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.files) ? fmt(window.SF_ARCHIVE_STATS.files) : (cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0');
+    if ($('specFolders')) $('specFolders').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.folders) ? fmt(window.SF_ARCHIVE_STATS.folders) : (cur ? fmt(cur.folders) : '0');
     /* سطر توضيحي: كل رقم مقيس من الحزمة وقت البناء — مفيش رقم مكتوب بالإيد */
     if ($('specNote')) {
       var stt = window.SF_ARCHIVE_STATS || {};
@@ -1439,7 +1441,7 @@ var warn = $('codeWarn');
       var sp = document.createElement('span');
       sp.className = 'static';
       sp.innerHTML = '<i></i>';
-      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : 'No edition'));
+      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : ((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? 'Egypt' : 'No edition')));
       box.appendChild(sp);
     } else {
       state.editions.forEach(function (ed) {
@@ -1457,7 +1459,9 @@ var warn = $('codeWarn');
     var er = $('editionRow');
     if (er) er.hidden = false;   // صف الإصدار ظاهر دايمًا عشان «إضافة إصدار من مجلد» تبقى متاحة
     $('addEdition').hidden = !SHOW_ADD_EDITION;
-    $('pillEditions').textContent = cur ? ('Edition ' + edLabel(cur.name) + ' · ' + fmt((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || cur.docx) + ' documents') : 'No edition';
+    var _stD = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
+    $('pillEditions').textContent = cur ? ('Edition ' + edLabel(cur.name) + ' · ' + fmt(_stD || cur.docx) + ' documents')
+      : (_stD ? ('Edition Egypt · ' + fmt(_stD) + ' documents') : 'No edition');
     updateCounts();
   }
 
@@ -1468,9 +1472,9 @@ var warn = $('codeWarn');
     $('heroCount').textContent = fmt(nAll);
     $('flDocx').textContent = fmt(n);
     $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : '0';
-    if ($('specFiles')) $('specFiles').textContent = cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0';
-    if ($('specFolders')) $('specFolders').textContent = cur ? fmt(cur.folders) : '0';
+    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD ? fmt(_stD) : '0');
+    if ($('specFiles')) $('specFiles').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.files) ? fmt(window.SF_ARCHIVE_STATS.files) : (cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0');
+    if ($('specFolders')) $('specFolders').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.folders) ? fmt(window.SF_ARCHIVE_STATS.folders) : (cur ? fmt(cur.folders) : '0');
     if ($('specNote')) {
       var st2 = window.SF_ARCHIVE_STATS || {};
       $('specNote').textContent = (st2.docs && st2.files && st2.pdf)
