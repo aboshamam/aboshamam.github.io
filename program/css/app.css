@@ -882,3 +882,22 @@ html[dir=ltr] .sel{background-position:calc(100% - 18px) 55%,calc(100% - 23px) 5
 .exp-more{margin:10px auto 4px; display:block}
 .pm-more{width:100%; padding:8px; border:1px dashed var(--line,#E6DECD); background:#FBF8F1; color:#3D4B58; font:inherit; font-size:12px; border-radius:8px; cursor:pointer}
 .pm-more-row td{padding:6px}
+
+/* جداول الحاسبة على شاشة ضيقة: تمرير أفقي بدل ما تتقص */
+@media (max-width:560px){
+  .calc-tables, .calc-card, .calc-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch }
+  .calc-tables #crewTable, .calc-tables #eqTable, .calc-tables #matTable, .calc-wrap #scenTable { min-width:420px }
+}
+
+/* شاشة الحاسبة على ٣٦٠px: حقول بعرض الشاشة بدل ما تخرج برّه */
+@media (max-width:560px){
+  .calc-pick .calc-grid, .calc-grid { grid-template-columns:1fr !important }
+  #c_activity, #c_optype, #c_qty, #c_prod, #c_fixed, #c_mat, .calc-pick select, .calc-pick input { width:100% !important; min-width:0 !important; box-sizing:border-box }
+}
+@media (max-width:560px){
+  main.card, .card, .card-inner { width:100% !important; max-width:100% !important; box-sizing:border-box !important }
+}
+/* عناصر الشبكة تسمح بالانكماش: بدون كده محتواها بيفرض عرض أكبر من الشاشة */
+.layout > * { min-width: 0 }
+/* زرار لغة واحد بس في الشاشة: اللي في الشريط العلوي — نشيل نسخة الهيرو */
+#langBtn { display: none !important }
