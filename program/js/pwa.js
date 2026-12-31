@@ -25,14 +25,19 @@
   }
   function hide(name) { if (rows[name]) { rows[name].remove(); delete rows[name]; } }
 
+  /* إعادة بناء الشريط باللغة الحالية — الشريط بيتبني مرة واحدة وقت الإقلاع قبل ما اللغة تتطبق */
+  root.SF_PWA_RELANG = function () {
+    try { hide('data'); dataRow(); } catch (e) {}
+  };
+
   /* ---------- شريط الجهاز + النسخة الاحتياطية ---------- */
   function dataRow() {
     var r = row('data');
-    r.appendChild(el('span', 'sfpb-txt', 'بياناتك على الجهاز ده — اعمل نسخة احتياطية قبل ما تغيّر جهاز.'));
-    r.appendChild(btn('نسخة احتياطية', function () {
+    r.appendChild(el('span', 'sfpb-txt', (window.SF_T2 ? SF_T2('بياناتك على الجهاز ده — اعمل نسخة احتياطية قبل ما تغيّر جهاز.', 'Your data lives on this device — take a backup before you change devices.') : 'بياناتك على الجهاز ده — اعمل نسخة احتياطية قبل ما تغيّر جهاز.')));
+    r.appendChild(btn((window.SF_T2 ? SF_T2('نسخة احتياطية', 'Backup') : 'نسخة احتياطية'), function () {
       var res = root.SF_BACKUP.exportFile('manual');
       r.querySelector('.sfpb-note') && r.querySelector('.sfpb-note').remove();
-      var n = el('span', 'sfpb-note ok', 'نزل ملف: ' + res.file + ' (' + res.keys + ' مفتاح)');
+      var n = el('span', 'sfpb-note ok', (window.SF_T2 ? SF_T2('نزل ملف: ', 'Downloaded: ') : 'نزل ملف: ') + res.file + ' (' + res.keys + (window.SF_T2 ? SF_T2(' مفتاح)', ' keys)') : ' مفتاح)'));
       r.appendChild(n);
     }));
     var fileIn = el('input'); fileIn.type = 'file'; fileIn.accept = '.json,application/json'; fileIn.style.display = 'none';
@@ -44,18 +49,20 @@
         if (!p.ok) { alert(p.reason); fileIn.value = ''; return; }
         var keys = Object.keys(p.data.keys).length;
         var when = (p.data.created_at || '').slice(0, 16).replace('T', ' ');
-        if (!confirm('استيراد نسخة احتياطية فيها ' + keys + ' مفتاح (اتعملت ' + when + ').\nهيتم استبدال البيانات الحالية على الجهاز ده. تكمل؟')) { fileIn.value = ''; return; }
+        var _q = window.SF_T2 ? SF_T2('استيراد نسخة احتياطية فيها ' + keys + ' مفتاح (اتعملت ' + when + ').\nهيتم استبدال البيانات الحالية على الجهاز.',
+          'Import a backup with ' + keys + ' keys (created ' + when + ').\nThis replaces the data on this device.') : 'Import backup';
+        if (!confirm(_q)) { fileIn.value = ''; return; }
         var n = root.SF_BACKUP.restore(p.data, 'replace');
-        alert('تم استيراد ' + n + ' مفتاح. هيعيد التحميل.');
+        alert((window.SF_T2 ? SF_T2('تم استيراد ', 'Imported ') : 'تم استيراد ') + n + (window.SF_T2 ? SF_T2(' مفتاح. هيعيد التحميل.', ' keys. The page will reload.') : ' مفتاح. هيعيد التحميل.'));
         location.reload();
       };
       fr.readAsText(f);
     };
     r.appendChild(fileIn);
-    r.appendChild(btn('استيراد', function () { fileIn.click(); }, 'ghost'));
+    r.appendChild(btn((window.SF_T2 ? SF_T2('استيراد', 'Import') : 'استيراد'), function () { fileIn.click(); }, 'ghost'));
     if (!root.SF_BACKUP.hasData()) {
       var m = el('div', 'sfpb-row sub');
-      m.appendChild(el('span', 'sfpb-txt', 'مفيش بيانات مشاريع على الجهاز ده. لو كنت بتستخدم نسخة الإكستنشن، صدّر منها بـ«نسخة احتياطية» واستورد الملف هنا.'));
+      m.appendChild(el('span', 'sfpb-txt', (window.SF_T2 ? SF_T2('مفيش بيانات مشاريع على الجهاز ده. لو كنت بتستخدم نسخة الإكستنشن، صدّر منها بـ«نسخة احتياطية» واستورد الملف هنا.', 'No project data on this device. If you use the extension, export a backup there and import the file here.') : 'مفيش بيانات مشاريع على الجهاز ده. لو كنت بتستخدم نسخة الإكستنشن، صدّر منها بـ«نسخة احتياطية» واستورد الملف هنا.')));
       ensureBar().appendChild(m);
       rows.migrate = m;
     }
