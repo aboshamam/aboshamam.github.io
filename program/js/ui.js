@@ -22,8 +22,10 @@ var FIELD_EN = {
 
 /* اسم المجلد في الوضع الإنجليزي: الجزء اللاتيني من اسم المكتبة (المجلدات مسمّاة عربي-لاتيني) */
 function __sfFolderEn(f) {
-  var m = String(f).match(/^[\d]+[-_\s]+[^A-Za-z]*(?:[-_\s]+)([A-Za-z].*)$/);
-  if (m) return m[1].replace(/[-_]+/g, ' ').trim();
+  /* بنسيب رقم المجلد زي ما هو: العربي بيوريه (00-…) والإنجليزي كان بيشيله —
+     فالرقم كان بيختلف بين اللغتين من غير أي سبب حقيقي */
+  var m = String(f).match(/^(\d+)[-_\s]+[^A-Za-z]*(?:[-_\s]+)([A-Za-z].*)$/);
+  if (m) return m[1] + ' · ' + m[2].replace(/[-_]+/g, ' ').trim();
   return String(f).replace(/[\u0600-\u06FF]+/g, '').replace(/^[-_\s]+|[-_\s]+$/g, '').trim() || f;
 }
 
@@ -637,6 +639,11 @@ var __SF_UI = {
       if ($('fltToggle')) $('fltToggle').textContent = _le ? 'Show documents' : 'اعرض المستندات';
       return;
     }
+    /* في وضع الديمو كل عدّاد بيتحسب من مستندات الأرشيف المحمّل، مش من مكتبة البرنامج */
+    var _ac = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var _nA = _ac ? Object.keys(_ac).length : 0;
+    var _partA = !!(_nA && window.__sfLibSize && _nA < window.__sfLibSize);
+    var BASE = _partA ? DOCS.filter(function (d) { return _ac[d.c]; }) : DOCS;
     var fk = $('fltField').value;
     var fd = $('fltFolder') ? $('fltFolder').value : '';
     var q = ($('fltSearch').value || '').trim();
@@ -652,6 +659,9 @@ var __SF_UI = {
       why.push('حقل «' + lab + '»');
     } else {
       var act = filledEkeys();
+      if (_partA) act = [];   /* ديمو: مفيش فلتر تلقائي */
+      /* في وضع الديمو مفيش فلتر تلقائي: كل مستندات النسخة التجريبية */
+      if (_partA) act = [];
       if (act.length) {
         parts.push(function (d) { return d.k.some(function (k) { return act.indexOf(k) >= 0; }); });
         why.push('هتتأثر بالبيانات اللي كتبتها');
@@ -665,11 +675,6 @@ var __SF_UI = {
       });
       why.push('بحث في النص «' + q + '»');
     }
-    /* في وضع الديمو كل عدّاد بيتحسب من مستندات الأرشيف المحمّل، مش من مكتبة البرنامج */
-    var _ac = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
-    var _nA = _ac ? Object.keys(_ac).length : 0;
-    var _partA = !!(_nA && window.__sfLibSize && _nA < window.__sfLibSize);
-    var BASE = _partA ? DOCS.filter(function (d) { return _ac[d.c]; }) : DOCS;
     var pool = parts.length ? BASE.filter(function (d) { return parts.every(function (f) { return f(d); }); }) : BASE;
     var stat = $('fltStat');
     if (stat) { var _acS=(window.__sfArchiveCodes?window.__sfArchiveCodes():null); var _nS=_acS?Object.keys(_acS).length:0; var _partS=!!(_nS && window.__sfLibSize && _nS < window.__sfLibSize); var _totS=_partS?_nS:DOCS.length; var _poolS=_partS?pool.filter(function(d){return _acS[d.c];}).length:pool.length; stat.innerHTML = '<b>' + fmt(_poolS) + '</b> من ' + fmt(_totS) + ' مستند — ' + (why.length ? why.join(' + ') : (_partS ? 'كل مستندات النسخة التجريبية' : 'كل مستندات الإصدار')); };
@@ -1135,7 +1140,7 @@ var __SF_UI = {
     }
     var canWorker = (typeof Worker !== 'undefined') && (window.SF_USE_WORKER !== false);
     if (!canWorker) {
-      return SFEngine.run({ archive: archive, edition: edition, values: values, labelMap: labelMap,
+      return SFEngine.run({ archive: archive, edition: edition, values: values, labelMap: labelMap, footerLang: (window.__SF_LANG === 'en') ? 'en' : 'ar', editionEn: edLabel(edition),
         extraDocs: extraDocs, fieldLabels: labelByEk, onProgress: onProgress });
     }
     return new Promise(function (resolve, reject) {
@@ -1183,6 +1188,9 @@ var __SF_UI = {
       var logo = (window.SF_ENGINE_LOGO || null);
       if (logo) payload.logo = logo;
       payload.band = makeBand(values);
+      /* المستند الإنجليزي: تسميات التوقيع في الفوتر بالإنجليزي */
+      payload.footerLang = (window.__SF_LANG === 'en') ? 'en' : 'ar';
+      payload.editionEn = edLabel(edition);
       /* Word مقفول = الحزمة PDF بس */
       try {
         payload.pdfOnly = !(window.SF_LICENSE && SF_LICENSE.wordOk && SF_LICENSE.wordOk(edition));
@@ -1729,7 +1737,10 @@ var warn = $('codeWarn');
     if (er) er.hidden = false;   // صف الإصدار ظاهر دايمًا عشان «إضافة إصدار من مجلد» تبقى متاحة
     $('addEdition').hidden = !SHOW_ADD_EDITION;
     var _stD = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
-    $('pillEditions').textContent = cur ? ('Edition ' + edLabel(cur.name) + ' · ' + fmt(_stD || cur.docx) + ' documents')
+    var _acPe = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var _nPe = _acPe ? Object.keys(_acPe).length : 0;
+    var _partPe = !!(_nPe && window.__sfLibSize && _nPe < window.__sfLibSize);
+    $('pillEditions').textContent = cur ? ('Edition ' + edLabel(cur.name) + ' · ' + fmt(_partPe ? _nPe : (_stD || cur.docx)) + ' documents')
       : (_stD ? ('Edition Egypt · ' + fmt(_stD) + ' documents') : 'No edition');
     updateCounts();
   }
@@ -1748,12 +1759,14 @@ var warn = $('codeWarn');
       if ($('flTotal')) $('flTotal').textContent = fmt(a.docx + a.xlsx + 2);
       if ($('flOther')) $('flOther').textContent = '0';
       if ($('railEmpty')) $('railEmpty').hidden = true;
+      if ($('rowOther')) $('rowOther').hidden = true;
     } else {
       if ($('flDocx')) $('flDocx').textContent = '—';
       if ($('flXlsx')) $('flXlsx').textContent = '—';
       if ($('flGen')) $('flGen').textContent = '—';
       if ($('flTotal')) $('flTotal').textContent = '—';
       if ($('railEmpty')) $('railEmpty').hidden = false;
+      if ($('rowOther')) $('rowOther').hidden = true;
     }
     var _stD2 = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
     /* سطر المنتج ثابت: ٢٦٣ مستندًا في ١٦ مجلدًا · ٦ إصدارات — مش بيتحسب من الأرشيف المحمّل */
@@ -1929,9 +1942,12 @@ var warn = $('codeWarn');
   }
   // A RAMS document belongs to two families: its topic and risk assessments
   function famsOf(code) {
+    /* لازم يطابق نسخة العربي بالحرف: RAMS = عائلة «تقييم مخاطر» بس.
+       النسخة الإنجليزية كانت بترجّع [famOf, 'RA'] فالشرائح بتتحسب في عائلة تانية
+       وشريحة «تقييم مخاطر» كانت بتختفي من الواجهة الإنجليزية. */
     var up = String(code || '').toUpperCase();
-    var f = famOf(up);
-    return up.indexOf('RAMS-') === 0 ? [f, 'RA'] : [f];
+    if (up.indexOf('RAMS-') === 0) return ['RA'];
+    return [famOf(up)];
   }
   function inScope(d, fams) {
     var ff = famsOf(d.c);
@@ -2006,8 +2022,13 @@ var warn = $('codeWarn');
     var _acE = archiveCodes();
     $('scopeStat').innerHTML = 'Required for your project: <b>' + fmt(req.length) + '</b> of ' + fmt(_acE ? Object.keys(_acE).length : DOCS.length) + ' documents' +
       (known ? ' · ready <b>' + fmt(done) + '</b> (' + (req.length ? Math.round(done / req.length * 100) : 0) + '%)' : ' · counted after you enter the project details');
+    var _cntE = {};
+    req.forEach(function (d) {
+      var f = famsOf(d.c)[0];
+      if (f) _cntE[f] = (_cntE[f] || 0) + 1;
+    });
     $('scopeFams').innerHTML = fams.map(function (f) {
-      var n = DOCS.filter(function (d) { return famsOf(d.c).indexOf(f) >= 0; }).length;
+      var n = _cntE[f] || 0;
       return n ? '<span class="fm">' + (FAM_LABEL[f] || f) + ' <b>' + n + '</b></span>' : '';
     }).join('');
     var list = $('scopeList');
@@ -2060,6 +2081,11 @@ var warn = $('codeWarn');
       if ($('fltToggle')) $('fltToggle').textContent = _le ? 'Show documents' : 'اعرض المستندات';
       return;
     }
+    /* في وضع الديمو كل عدّاد بيتحسب من مستندات الأرشيف المحمّل، مش من مكتبة البرنامج */
+    var _ac = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var _nA = _ac ? Object.keys(_ac).length : 0;
+    var _partA = !!(_nA && window.__sfLibSize && _nA < window.__sfLibSize);
+    var BASE = _partA ? DOCS.filter(function (d) { return _ac[d.c]; }) : DOCS;
     var fk = $('fltField').value;
     var fd = $('fltFolder') ? $('fltFolder').value : '';
     var q = ($('fltSearch').value || '').trim();
@@ -2072,6 +2098,7 @@ var warn = $('codeWarn');
       why.push('field “' + lab + '”');
     } else {
       var act = filledEkeys();
+      if (_partA) act = [];   /* ديمو: مفيش فلتر تلقائي */
       if (act.length) {
         parts.push(function (d) { return d.k.some(function (k) { return act.indexOf(k) >= 0; }); });
         why.push('affected by the data you entered');
@@ -3374,6 +3401,8 @@ var warn = $('codeWarn');
                  paint:'دهانات', pipes:'مواسير', electrical:'كهرباء', fuel:'وقود', labour:'عمالة' };
   var UNIT_AR = { tonne:'طن', cubic_metre:'م³', thousand_pieces:'ألف قطعة', kg:'كجم', gallon_3_75l:'جالون 3.75ل',
                   linear_metre:'متر طولي', roll_100m:'لفة 100م', litre:'لتر', day:'يومية' };
+  var CAT_EN = { steel:'Steel', cement:'Cement', aggregate:'Aggregate', masonry:'Bricks and blocks', concrete:'Concrete',
+                 paint:'Paint', pipes:'Pipes', electrical:'Electrical', fuel:'Fuel', labour:'Labour' };
   function fmtD(d) { return d ? d : '—'; }
   function renderMaterials() {
     if (!window.SF_PRICES) return;
@@ -3387,35 +3416,38 @@ var warn = $('codeWarn');
         host.className = 'rail-card light matpanel';
         wrap.appendChild(host);
       }
-      /* اللوحة دي لسه عربي بالكامل — في الوضع الإنجليزي بتتشال بدل ما تخلط لغتين */
-      if (window.SF_EN && window.SF_EN()) {
-        host.hidden = true;
-        host.style.display = 'none';
-        var noteEl = document.createElement('div');
-        noteEl.className = 'matnote';
-        noteEl.setAttribute('style', 'background:#FBF6EA;color:#41556b;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:11.5px;line-height:1.5;font-weight:600');
-        noteEl.textContent = 'Materials and labour prices are shown in the Arabic interface for now.';
-        wrap.appendChild(noteEl);
-        return;
-      }
+      /* عربي وإنجليزي: العناوين والفئات بالإنجليزي، وأسماء البنود والمصادر عربي زي ما هي
+         لأنها بتغذّي حساب السعر — ترجمتها بتفتح باب مصطلح غلط */
+      var _en = !!(window.SF_EN && window.SF_EN());
+      var T = function (ar, en) { return _en ? en : ar; };
       var cats = {};
       Object.keys(c.items).forEach(function (id) { var it = c.items[id]; (cats[it.category] = cats[it.category] || []).push(id); });
       var pol = window.SF_PRICES.policy() || {};
       var mode = window.SF_PRICES.projectBasis();
-      var html = '<div class="rail-head"><div class="t"><i></i> أسعار الخامات والعمالة (قاعدة <bdi dir="ltr">' +
-        (c.release ? c.release.version : '') + '</bdi>)</div><div class="h">استرشادي — القاعدة مش بديل عن عرض سعر</div></div>';
+      var html = '<div class="rail-head"><div class="t"><i></i> ' + T('أسعار الخامات والعمالة (قاعدة ', 'Material and labour prices (base ') + '<bdi dir="ltr">' +
+        (c.release ? c.release.version : '') + '</bdi>)</div><div class="h">' + T('استرشادي — القاعدة مش بديل عن عرض سعر', 'Indicative — the base is not a substitute for a quotation') + '</div></div>';
+      if (_en) html += '<div class="matnote" style="background:#FBF6EA;color:#41556b;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:11.5px;line-height:1.5;font-weight:600">Prices are for the Egyptian market. Item names and source notes are kept in Arabic so the price calculation stays unchanged.</div>';
       var lic = (window.SF_LICENSE && window.SF_LICENSE.load()) || null;
       var licTier = window.SF_LICENSE ? window.SF_LICENSE.tier() : 'free';
-      html += '<div class="licbar">الترخيص: <b>' + (licTier === 'premium' ? 'مميز' + (lic && lic.name ? ' — ' + lic.name : '') + (lic && lic.exp ? ' · ينتهي ' + lic.exp : '') : 'مجاني') +
-        '</b><span id="licBox"></span> <button type="button" id="licBtn">' + (licTier === 'premium' ? 'تغيير الكود' : 'أدخل كود الترخيص') + '</button></div>';
-      html += '<div class="basissw">سعر الحساب: ' +
-        '<button type="button" data-basis="market" class="' + (mode === 'market' ? 'on' : '') + '">متوسط السوق</button>' +
-        '<button type="button" data-basis="official" class="' + (mode === 'official' ? 'on' : '') + '">النشرة الرسمية</button>' +
-        '<span class="bhint">الاتنين معروضين بتاريخهم — التبديل بيتحفظ للمشروع</span></div>';
-      html += '<div class="matnote">الفئات المفتوحة: ' + (pol.open_categories || []).join(' · ') +
-        ' — تقدر تعدّلها بمصدر وتاريخ. الفئات المقفولة منشورات رسمية.</div>';
+      html += '<div class="licbar">' + T('الترخيص: ', 'Licence: ') + '<b>' + (licTier === 'premium' ? T('مميز', 'Premium') + (lic && lic.name ? ' — ' + lic.name : '') + (lic && lic.exp ? ' · ' + T('ينتهي ', 'expires ') + lic.exp : '') : T('مجاني', 'Free')) +
+        '</b><span id="licBox"></span> <button type="button" id="licBtn">' + (licTier === 'premium' ? T('تغيير الكود', 'Change code') : T('أدخل كود الترخيص', 'Enter licence code')) + '</button></div>';
+      html += '<div class="basissw">' + T('سعر الحساب: ', 'Price basis: ') +
+        '<button type="button" data-basis="market" class="' + (mode === 'market' ? 'on' : '') + '">' + T('متوسط السوق', 'Market average') + '</button>' +
+        '<button type="button" data-basis="official" class="' + (mode === 'official' ? 'on' : '') + '">' + T('النشرة الرسمية', 'Official bulletin') + '</button>' +
+        '<span class="bhint">' + T('الاتنين معروضين بتاريخهم — التبديل بيتحفظ للمشروع', 'Both are shown with their dates — the choice is saved with the project') + '</span></div>';
+      html += '<div class="matnote">' + T('الفئات المفتوحة: ', 'Open categories: ') + (pol.open_categories || []).map(function (x) { return _en ? (CAT_EN[x] || x) : x; }).join(' · ') +
+        T(' — تقدر تعدّلها بمصدر وتاريخ. الفئات المقفولة منشورات رسمية.', ' — you can edit them with a source and date. Locked categories are official bulletins.') + '</div>';
+      var _licensed = !!(window.SF_LICENSE && window.SF_LICENSE.has('prices'));
       Object.keys(cats).forEach(function (cat) {
-        html += '<div class="matgrp">' + (CAT_AR[cat] || cat) + '</div>';
+        html += '<div class="matgrp">' + ((_en ? CAT_EN[cat] : CAT_AR[cat]) || cat) + '</div>';
+        var _hasLocked = !_licensed && cats[cat].some(function (id) {
+          var _e = window.SF_PRICES.effective('EG', id);
+          return _e && _e.premium;
+        });
+        if (_hasLocked) {
+          html += '<div class="locked catnote">🔒 ' + T('فئة منشورة رسميًا — التعديل مقفول. عدّل هامشك بدل السعر. (الاشتراك المميز بيفتح تعديل أسعار الخامات بكود ترخيص)',
+            'Officially published category — prices are locked. Adjust your margin instead of the price. (The premium licence unlocks editing the material prices.)') + '</div>';
+        }
         cats[cat].forEach(function (id) {
           var e = window.SF_PRICES.effective('EG', id);
           if (!e) return;
@@ -3468,17 +3500,18 @@ var warn = $('codeWarn');
               '<input type="date" data-mdate="' + id + '" title="تاريخ السعر (مطلوب)">' +
               '<button data-msave="' + id + '">حفظ</button></div>';
           } else if (e.premium) {
-            var licensed = !!(window.SF_LICENSE && window.SF_LICENSE.has('prices'));
-            edit = '<div class="locked">فئة منشورة رسميًا — التعديل مقفول. عدّل هامشك بدل السعر.' +
-              (licensed ? '' : ' (الاشتراك المميز بيفتح تعديل أسعار الخامات بكود ترخيص)') + '</div>';
-            if (licensed) {
+            /* الشرح بيتكتب مرة تحت عنوان الفئة — هنا علامة صغيرة بس */
+            edit = '<div class="locked"><span class="lk" title="' + T('فئة منشورة رسميًا — السعر مقفول', 'Officially published category — price locked') + '">🔒</span></div>';
+            if (_licensed) {
               edit += '<div class="manrow"><input type="number" step="any" data-mval="' + id + '" placeholder="قيمتك">' +
                 '<input type="text" data-msrc="' + id + '" placeholder="المصدر (مطلوب)">' +
                 '<input type="date" data-mdate="' + id + '" title="تاريخ السعر (مطلوب)">' +
                 '<button data-msave="' + id + '">حفظ</button></div>';
             }
           }
-          html += '<div class="matrow"><div class="mn">' + e.name_ar + ' <span class="u">' + (UNIT_AR[e.unit] || e.unit) + '</span></div>' +
+          /* الصف كله عربي (اسم البند + المصدر) — بنعزله RTL عشان في الواجهة الإنجليزية
+             الأرقام والعملة ما تتقلبش حوالين النص العربي */
+          html += '<div class="matrow" dir="rtl"><div class="mn">' + e.name_ar + ' <span class="u">' + (UNIT_AR[e.unit] || e.unit) + '</span></div>' +
             '<div class="mp">' + priceCell + edit + '</div></div>';
         });
       });
@@ -3674,7 +3707,7 @@ function __SF_MOUNT_ONE(mod, lang) {
     if (mod === 'safety' && window.__sfPaintPkgLabels) try { window.__sfPaintPkgLabels(); } catch (e) {}
   }
 }
-var __SF_EN_OK = ['safety', 'calc', 'ask', 'compare', 'inspect', 'expiry'];
+var __SF_EN_OK = ['safety', 'calc', 'ask', 'compare', 'inspect', 'expiry', 'project'];
 function __sfMount(mod, lang) {
   if (lang === 'en' && __SF_EN_OK.indexOf(mod) < 0) mod = 'safety';   // شاشة مش مترجمة بالكامل متتفتحش مكسورة
   __SF_MOUNT_ONE(mod, lang);
@@ -3764,17 +3797,21 @@ function __sfCalcIndicators() {
       }
     } catch (err) {}
     var costRes = window.SF_IND.costDeviation(null, null);
-    /* المؤشرات لسه عربي بالكامل — بتتشال في الوضع الإنجليزي بدل ما تخلط لغتين */
-    if (window.SF_EN && window.SF_EN()) {
-      panel.innerHTML = '<div style="font-size:11px;color:#41556b;font-weight:600">Quick indicators are shown in the Arabic interface for now.</div>';
-      return;
-    }
-    panel.innerHTML = '<div style="font-size:11px;color:#41556b;margin-bottom:6px;font-weight:600">مؤشرات سريعة</div>' +
+    /* المؤشرات بالعربي والإنجليزي: نفس الحدود ونفس الألوان، والنص بيتغيّر بس */
+    var _enI = !!(window.SF_EN && window.SF_EN());
+    var _chip = function (r) {
+      if (!_enI) return window.SF_IND.chip(r);
+      if (!r || !r.level) return '<span class="ind ind-none" title="' + ((r && r.why) || '') + '">—</span>';
+      var icon = r.level === 'green' ? '●' : (r.level === 'amber' ? '▲' : '▼');
+      var txt = r.level === 'green' ? 'Safe' : (r.level === 'amber' ? 'Near the limit' : 'Below the limit');
+      return '<span class="ind ind-' + r.level + '" title="' + (r.why || '') + '"><b>' + icon + '</b> ' + txt + '</span>';
+    };
+    panel.innerHTML = '<div style="font-size:11px;color:#41556b;margin-bottom:6px;font-weight:600">' + (_enI ? 'Quick indicators' : 'مؤشرات سريعة') + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '<span style="font-size:10.5px;color:#64758A">الهامش:</span>' + window.SF_IND.chip(marginRes) +
-      '<span style="font-size:10.5px;color:#64758A">السعر مقابل السوق:</span>' + window.SF_IND.chip(devRes) +
-      '<span style="font-size:10.5px;color:#64758A">انحراف التكلفة:</span>' + window.SF_IND.chip(costRes) +
-      '</div><div class="ind-legend">● آمن · ▲ قريب من الحد · ▼ تحت الحد أو بعيد · الحدود مشتقة من سياسة قاعدة الأسعار</div>';
+      '<span style="font-size:10.5px;color:#64758A">' + (_enI ? 'Margin:' : 'الهامش:') + '</span>' + _chip(marginRes) +
+      '<span style="font-size:10.5px;color:#64758A">' + (_enI ? 'Price vs market:' : 'السعر مقابل السوق:') + '</span>' + _chip(devRes) +
+      '<span style="font-size:10.5px;color:#64758A">' + (_enI ? 'Cost variance:' : 'انحراف التكلفة:') + '</span>' + _chip(costRes) +
+      '</div><div class="ind-legend">' + (_enI ? '● Safe · ▲ Near the limit · ▼ Below the limit or far · Limits derived from the price-base policy' : '● آمن · ▲ قريب من الحد · ▼ تحت الحد أو بعيد · الحدود مشتقة من سياسة قاعدة الأسعار') + '</div>';
   }
   document.getElementById('c_margin').addEventListener('input', paint);
   /* مستمع واحد على مستوى الصفحة: يتشال قبل ما نضيف واحد جديد، وبيشيل نفسه أول ما التاب يختفي.
