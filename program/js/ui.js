@@ -267,8 +267,8 @@ var __SF_UI = {
       var okAll = dN && fN && pN;
       $('specNote').textContent = okAll
         ? (window.__SF_LANG === 'en'
-            ? (fmt(dN) + ' documents · ' + fmt(fN) + ' files (Word, Excel and text) — plus ' + fmt(pN) + ' print-ready PDFs in the full package.')
-            : ('\u2068' + fmt(dN) + '\u2069 مستندًا · \u2068' + fmt(fN) + '\u2069 ملفًا (وورد وإكسل ونصوص) — و\u2068' + fmt(pN) + '\u2069 نسخة طباعة جاهزة في الحزمة الكاملة.'))
+            ? (fmt(dN) + ' documents · ' + fmt(fN) + ' files in the library (Word, Excel and text) — plus ' + fmt(pN) + ' print-ready PDFs in the full package. The export adds the result and report files, so the package has ' + fmt(fN + 2) + ' entries.')
+            : ('\u2068' + fmt(dN) + '\u2069 مستندًا · \u2068' + fmt(fN) + '\u2069 ملفًا في المكتبة (وورد وإكسل ونصوص) — و\u2068' + fmt(pN) + '\u2069 نسخة طباعة جاهزة في الحزمة الكاملة. التصدير بيضيف النتيجة والتقرير، فالحزمة بتطلع \u2068' + fmt(fN + 2) + '\u2069 مدخل.'))
         : '';
     }
     if ($('zipSize') && state.bytes && state.bytes.length) {
@@ -1110,6 +1110,8 @@ var __SF_UI = {
     state.result = res;
     state.busy = false;
     $('btnRun').disabled = false;
+    /* نروح لشاشة النتيجة فورًا: لو أي خطوة تانية وقعت، المستخدم لازم يلاقي زرار التنزيل */
+    try { show('done'); } catch (e) {}
     var s = res.stats;
     countUp($('stDocs'), s.docx);
     countUp($('stFilled'), s.filled);
@@ -1145,9 +1147,9 @@ var warn = $('codeWarn');
       d.appendChild(b);
       tags.appendChild(d);
     });
-    $('leftTags').closest('.ll').hidden = !shown.length;
-    renderDash(res.rows || []);
-    renderScope();
+    try { $('leftTags').closest('.ll').hidden = !shown.length; } catch (e) {}
+    try { renderDash(res.rows || []); } catch (e) { console.warn('dash', e); }
+    try { renderScope(); } catch (e) { console.warn('scope', e); }
     show('done');
     setProgress(100, '', '');
     toast('خلصت التعبئة — الملف جاهز للتنزيل.');
@@ -1524,7 +1526,7 @@ var warn = $('codeWarn');
     if ($('specNote')) {
       var st2 = window.SF_ARCHIVE_STATS || {};
       $('specNote').textContent = (st2.docs && st2.files && st2.pdf)
-        ? (fmt(st2.docs) + ' documents · ' + fmt(st2.files) + ' files (Word, Excel and text) — plus ' + fmt(st2.pdf) + ' print-ready PDFs in the full package.')
+        ? (fmt(st2.docs) + ' documents · ' + fmt(st2.files) + ' files in the library (Word, Excel and text) — plus ' + fmt(st2.pdf) + ' print-ready PDFs in the full package.')
         : '';
     }
     if ($('zipSize') && state.bytes && state.bytes.length) {
@@ -2275,6 +2277,8 @@ var warn = $('codeWarn');
     state.result = res;
     state.busy = false;
     $('btnRun').disabled = false;
+    /* نروح لشاشة النتيجة فورًا: لو أي خطوة تانية وقعت، المستخدم لازم يلاقي زرار التنزيل */
+    try { show('done'); } catch (e) {}
     var s = res.stats;
     countUp($('stDocs'), s.docx);
     countUp($('stFilled'), s.filled);
