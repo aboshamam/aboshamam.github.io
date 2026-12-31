@@ -28,11 +28,14 @@
       b.appendChild(el('span', 'pm-note', 'The numbers below are calculated from the selected activities only, and do not represent the whole project.'));
     }
   }
+  var PM_PAGE = 25, pmShown = PM_PAGE;   /* الرسم على دفعات: أول ٤٠ صف والباقي بزر — نفس الأعمدة والترتيب */
   function renderTable() {
     var host = document.getElementById('pmTblBody');
     if (!host) return;
     var h = [];
-    readActs().forEach(function (a) {
+    var _allActs = readActs();
+    var _acts = _allActs.slice(0, pmShown);
+    _acts.forEach(function (a) {
       var rec = (P.activities || {})[a.code] || {};
       var dur = (rec.dur === null || rec.dur === undefined) ? '' : rec.dur;
       var src = rec.dur_source === 'manual' ? 'Manual' : (rec.dur_source === 'suggested' ? 'Suggested' : 'Not set');
@@ -47,6 +50,13 @@
         '</tr>');
     });
     host.innerHTML = h.join('');
+    if (_allActs.length > pmShown) {
+      var _tr = document.createElement('tr');
+      _tr.className = 'pm-more-row';
+      _tr.innerHTML = '<td colspan="6"><button type="button" class="pm-more">Show more (' + (_allActs.length - pmShown) + ')</button></td>';
+      host.appendChild(_tr);
+      _tr.querySelector('.pm-more').onclick = function () { pmShown += PM_PAGE; renderTable(); };
+    }
     host.querySelectorAll('[data-dur]').forEach(function (inp) {
       inp.onchange = function () {
         var c = inp.getAttribute('data-dur');
