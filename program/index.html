@@ -375,7 +375,7 @@
       </div>
     </div>
     <div class="badges">
-      <button class="langbtn" id="langBtn" type="button" title="التبديل للعربية">AR</button>
+      <button class="langbtn" id="langBtn" type="button" title="Switch to Arabic">AR</button>
       <span class="pill glass"><i class="dot"></i> Works offline — no internet</span>
       <span class="pill" id="pillLic">Licensed copy</span>
       <span class="pill" id="pillEditions">Edition Egypt · 263 documents</span>
@@ -750,6 +750,18 @@
             </tr></thead>
             <tbody></tbody>
           </table>
+          <h3 class="t-h" id="matHead"><span data-i18n="matTitle">الخامات</span> <small id="matCount"></small></h3>
+          <table class="tbl" id="matTable">
+            <thead><tr>
+              <th data-i18n="matItem">الخامة</th>
+              <th data-i18n="matQty">الكمية لكل وحدة</th>
+              <th data-i18n="matWaste">الفقد %</th>
+              <th data-i18n="matCost">التكلفة</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+          <button class="btn ghost" id="matAdd" type="button"><span data-i18n="matAdd">أضف خامة من قاعدة الأسعار</span></button>
+          <em class="msg" id="matNote" data-i18n="matHint">السعر من قاعدة الأسعار بتاريخه. البند غير المتسعّر بيظهر «محتاج سعر» ومش بيتحسب صفر.</em>
         </div>
 
         <div class="actions">
@@ -775,6 +787,7 @@
           <div class="krow"><span data-i18n="rEq">إجمالي يوم-معدة</span><b id="r_eq">—</b></div>
           <div class="krow"><span data-i18n="rLab">تكلفة العمالة</span><b id="r_lab">—</b></div>
           <div class="krow"><span data-i18n="rEqc">تكلفة المعدات</span><b id="r_eqc">—</b></div>
+          <div class="krow"><span data-i18n="rMat">الخامات</span><b id="r_mat">—</b></div>
           <div class="krow"><span data-i18n="rFix">التكاليف الثابتة</span><b id="r_fix">—</b></div>
           <div class="krow"><span data-i18n="rDirect">التكلفة المباشرة</span><b id="r_direct">—</b></div>
           <div class="krow"><span data-i18n="rOh">إداريات</span><b id="r_oh">—</b></div>
@@ -787,6 +800,19 @@
           <div class="krow"><span data-i18n="rProfitCost">الربح % من التكلفة</span><b id="r_profit_pct_cost">—</b></div>
         </div>
         <div class="krow" id="calcMissing" style="display:none;padding:10px 2px 0;font-size:12.5px;line-height:1.7;color:#F0C9A8"></div>
+      </div>
+      <div class="rail-card light">
+        <div class="rail-head"><div class="t"><i></i> <span data-i18n="scenTitle">سيناريوهات السعر</span></div></div>
+        <table class="tbl" id="scenTable">
+          <thead><tr>
+            <th data-i18n="scenOp">نوع العملية</th>
+            <th data-i18n="scenMargin">الهامش %</th>
+            <th data-i18n="scenPrice">السعر</th>
+            <th data-i18n="scenProfit">الربح</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <em class="msg" id="scenNote" data-i18n="scenHint">الهوامش من سياسة الأسعار المقفولة — مش أرقام مكتوبة في البرنامج.</em>
       </div>
       <div class="rail-card light">
         <div class="rail-head"><div class="t"><i></i> <span data-i18n="howTitle">إزاي بيحسب</span></div></div>
@@ -836,7 +862,7 @@
     <input id="askQ" placeholder="Example: what documents are needed before pouring concrete?" autocomplete="off">
     <button type="button" id="askGo">Search</button>
   </div>
-  <div class="ask-ex">Try: <b data-q="المستندات المطلوبة قبل صب الخرسانة">قبل صب الخرسانة</b> · <b data-q="تصريح حفر">تصريح حفر</b> · <b data-q="الاستقطاعات والغرامات">الغرامات</b> · <b data-q="تفتيش الموقع">تفتيش الموقع</b></div>
+  <div class="ask-ex">Try: <b data-q="المستندات المطلوبة قبل صب الخرسانة">before a concrete pour</b> · <b data-q="تصريح حفر">excavation permit</b> · <b data-q="الاستقطاعات والغرامات">penalties</b> · <b data-q="تفتيش الموقع">site inspection</b></div>
   <div id="askOut"></div>
 </div>
 </script>
