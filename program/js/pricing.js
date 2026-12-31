@@ -49,6 +49,15 @@
     var out = { item: item ? item.id : null, name: item ? (item.name_ar || item.id) : null, unit: item ? item.unit : null,
                 qty: qty, unit_price: p, lines: [], total: null, status: 'ok', notes: [] };
 
+    /* الفئات المميزة بتفتح بكود الترخيص بس — قبل أي حساب */
+    var polCats = (opts.policy || {});
+    var prem = polCats.premium_categories || [];
+    var tier = (root.SF_LICENSE && root.SF_LICENSE.tier) ? root.SF_LICENSE.tier() : 'free';
+    if (item && prem.indexOf(item.category) >= 0 && tier !== 'premium') {
+      out.status = 'locked';
+      out.notes.push('الفئة دي بتفتح بكود الترخيص — السعر مش بيتحسب.');
+      return out;
+    }
     if (p.value == null) { out.status = 'unverified'; out.notes.push('السعر غير موثّق في القاعدة — مش صفر.'); return out; }
     if (qty == null || qty <= 0) { out.status = 'no_qty'; out.notes.push('الكمية مش مدخلة.'); return out; }
 
