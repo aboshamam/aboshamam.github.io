@@ -765,3 +765,19 @@ html[dir=ltr] .sel{background-position:calc(100% - 18px) 55%,calc(100% - 23px) 5
 #prCard .lead{font-size:12px;color:#5A6A7A;line-height:1.65;margin:0 0 12px}
 #prCard button{width:100%;height:44px;border-radius:12px;border:1px solid #0A1F33;background:linear-gradient(180deg,#0F2B45,#0A1F33);color:#F3E8CE;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #prCard .pr-none b{color:#8A4B12}
+
+
+/* ---------- سطر سعر البند (محلي/عالمي/قديم/الفرق) ---------- */
+.pr-price{margin:2px 0 12px;border:1px solid #E3DAC8;border-radius:12px;background:#FBF8F1;padding:8px 10px;font-size:12px;color:#12263A}
+.pr-price:empty{display:none}
+.pr-prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0}
+.pr-lab{color:#64758A;min-width:52px}
+.pr-pval{font-weight:700;font-variant-numeric:tabular-nums}
+.pr-date{color:#64758A;font-size:11.5px}
+.pr-src{color:#41556b;font-size:11.5px}
+.pr-tag{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+.pr-tag.stale{background:#FDECEA;color:#B34A3C;border:1px solid #F3C6BF}
+.pr-tag.need{background:#FFF4D6;color:#8A5A00;border:1px solid #F0DCA6}
+.pr-tag.up{background:#FDECEA;color:#B34A3C}
+.pr-tag.down{background:#E4F2E7;color:#22683A}
+.pr-srcrow{padding-top:4px;border-top:1px dashed #E3DAC8;margin-top:4px}
