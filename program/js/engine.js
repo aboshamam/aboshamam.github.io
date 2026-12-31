@@ -909,7 +909,7 @@
     const isoStamp = new Date().toISOString().slice(0, 10) + ' ' + new Date().toTimeString().slice(0, 5);
     const safeCode = String(values.code).replace(/[\\/:*?"<>|]/g, '-');
     const prefix = edition + '/';
-    const only = (typeof window !== 'undefined' && window.SF_ONLY_CODES) || null;   // حزمة مشروع: المطلوبة بس
+    const only = root.SF_ONLY_CODES || null;   // حزمة مشروع: المطلوبة بس (root = window في الصفحة و self في الـworker)
     const files = archive.filter(f => f.path.startsWith(prefix)).map(f => ({ ...f, rel: f.path.slice(prefix.length) }));
     if (only && only.length) {
       const keep = new Set(only);
