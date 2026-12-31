@@ -4,11 +4,18 @@
   var CACHE = {}, POLICY = null, MANIFEST = null;
   var DB = 'sf-prices';
 
-  function get(url) {
+  function fetchJson(url) {
     return fetch(url, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error(url + ' ' + r.status);
       return r.json();
     });
+  }
+  /* لو فيه حزمة مشفّرة مفتوحة بالترخيص، الأسعار بتتقرأ منها — مش من الشبكة */
+  function get(url) {
+    if (root.SF_PAYLOAD && root.SF_PAYLOAD.json) {
+      return root.SF_PAYLOAD.json(url, function () { return fetchJson(url); });
+    }
+    return fetchJson(url);
   }
   function base() { return document.documentElement.getAttribute('data-prices-base') || 'prices/'; }
 
