@@ -382,6 +382,47 @@
   }
 
   /* -------------------------- تشغيل مستند -------------------------- */
+
+  /* ---------- هوية الشركة في ترويسة كل مستند ---------- */
+  /* الاسم · المشروع · كود المشروع — نص واحد في أول الترويسة، مقاس 8pt رمادي.
+     مفيش أي قيمة بتتكتب بالإيد: كلها من مدخلات المشروع. */
+  function identityText(values) {
+    const v = values || {};
+    return [v.company_ar, v.project_name, v.code]
+      .map(x => String(x == null ? '' : x).trim()).filter(Boolean).join(' · ');
+  }
+  function prependIdentity(xml, values) {
+    const txt = identityText(values);
+    if (!txt || !xml) return xml;
+    const esc = escapeXml(txt);
+    if (xml.indexOf(esc) >= 0) return xml;
+    const rpr = '<w:rPr><w:rFonts w:cs="Arial"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:color w:val="44546A"/></w:rPr>';
+    const para = '<w:p><w:pPr><w:bidi/><w:spacing w:after="0"/><w:jc w:val="right"/>' + rpr + '</w:pPr>'
+      + '<w:r>' + rpr + '<w:t xml:space="preserve">' + esc + '</w:t></w:r></w:p>';
+    const m = xml.match(/<w:(?:hdr|ftr)\b[^>]*>/);
+    if (!m) return xml;
+    const at = m.index + m[0].length;
+    return xml.slice(0, at) + para + xml.slice(at);
+  }
+  /* الترويسة: الهوية سطر مستقل فوق سطر المستند — رانز + فاصل سطر جوه أول فقرة،
+     عشان الترتيب والمحاذاة يفضلوا زي سطر المستند نفسه مهما كان اتجاه الصفحة. */
+  function inlineIdentity(xml, values) {
+    const txt = identityText(values);
+    if (!txt || !xml) return xml;
+    const esc = escapeXml(txt);
+    if (xml.indexOf(esc) >= 0) return xml;
+    const rpr = '<w:rPr><w:rFonts w:cs="Arial"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:color w:val="44546A"/></w:rPr>';
+    const runs = '<w:r>' + rpr + '<w:t xml:space="preserve">' + esc + '</w:t></w:r><w:r><w:br/></w:r>';
+    const m = xml.match(/<w:p\b[^>]*>/);
+    if (!m) return prependIdentity(xml, values);
+    const at = m.index + m[0].length;
+    const rest = xml.slice(at);
+    const ppr = rest.match(/^<w:pPr>[\s\S]*?<\/w:pPr>/);
+    const ins = ppr ? ppr[0].length : 0;
+    return xml.slice(0, at + ins) + runs + xml.slice(at + ins);
+  }
+
+
   async function processDocx(srcBytes, map, values, code, ownCode) {
     const entries = await unzip(srcBytes);
     const outEntries = [];
@@ -412,6 +453,12 @@
         const res2 = applyRules(xml, [{ find: 'PRJCODE', replace: code }]);
         xml = res2.xml;
         codes += res2.count;
+      }
+      if (isHF && /^word\/header\d*\.xml$/.test(e.name)) {
+        xml = inlineIdentity(xml, values);
+      }
+      if (isHF && /^word\/footer\d*\.xml$/.test(e.name)) {
+        xml = prependIdentity(xml, values);
       }
       if (isHF && ownCode) {
         // كود المستند في الترويسة/التذييل لازم يطابق كود اسم الملف (EG-HSE-FRM-001 مش HSE-FRM-001)
@@ -614,9 +661,12 @@
     docs.forEach(d => { byCode[d.code] = d; });
     for (const r of idxRows) {
       const d = byCode[r.code];
-      s += '<div class="doc" data-k="' + escapeXml(d ? (d.fields || []).join(' ') : '') + '">';
-      s += '<div class="docbar"><span class="t">' + escapeXml(r.title) + '</span><span class="m code" dir="ltr">' + escapeXml(r.code) + '</span><span class="m">· ' + escapeXml(r.folder) + '</span></div>';
-      if (d) s += '<div class="paper">' + d.glimpse + '</div>';
+      const demoLocked = !!(window.SF_DEMO && window.SF_DEMO.real_codes && window.SF_DEMO.real_codes.indexOf(r.code) < 0);
+      s += '<div class="doc' + (demoLocked ? ' demo-locked' : '') + '" data-k="' + escapeXml(d ? (d.fields || []).join(' ') : '') + '">';
+      s += '<div class="docbar"><span class="t">' + escapeXml(r.title) + '</span><span class="m code" dir="ltr">' + escapeXml(r.code) + '</span><span class="m">· ' + escapeXml(r.folder) + '</span>' +
+           (demoLocked ? '<span class="m demo-tag">نسخة تجربة</span>' : '') + '</div>';
+      if (demoLocked) s += '<div class="paper pvskip demo-lockmsg">نسخة تجربة — المستند ده مش متاح. النسخة التجريبية فيها ٥ مستندات مفتوحة.</div>';
+      else if (d) s += '<div class="paper">' + d.glimpse + '</div>';
       else {
         const why = r.type === 'Excel' ? L.skipExcel : L.skipPdf;
         s += '<div class="paper pvskip">' + why + '</div>';
@@ -739,7 +789,16 @@
     const isoStamp = new Date().toISOString().slice(0, 10) + ' ' + new Date().toTimeString().slice(0, 5);
     const safeCode = String(values.code).replace(/[\\/:*?"<>|]/g, '-');
     const prefix = edition + '/';
+    const only = (typeof window !== 'undefined' && window.SF_ONLY_CODES) || null;   // حزمة مشروع: المطلوبة بس
     const files = archive.filter(f => f.path.startsWith(prefix)).map(f => ({ ...f, rel: f.path.slice(prefix.length) }));
+    if (only && only.length) {
+      const keep = new Set(only);
+      for (let i = files.length - 1; i >= 0; i--) {
+        const nm = files[i].rel.slice(files[i].rel.lastIndexOf('/') + 1);
+        const cd = docMeta(nm).docCode;
+        if (!keep.has(cd)) files.splice(i, 1);
+      }
+    }
     files.sort((a, b) => a.rel.localeCompare(b.rel));
 
     const map = new Map();
@@ -760,6 +819,14 @@
       const meta = docMeta(name);
       if (/\.docx$/i.test(name)) {
         docxCount++;
+        if (!f.data || f.data.length === 0) {
+          // نسخة تجربة: المستند موجود بالاسم والكود لكن محتواه مش في الملف
+          seq++;
+          rows.push([seq, meta.docCode, meta.title, meta.rev, folder, 'Word', 0, 0, 'نسخة تجربة — مقفول']);
+          idxRows.push({ seq, code: meta.docCode, title: meta.title, folder, type: 'Word' });
+          done++;
+          continue;
+        }
         const res = await processDocx(f.data, map, values, values.code, meta.docCode);
         totalFilled += res.filled; totalLeft += res.left;
         if (res.codes > 0) withCode++;
@@ -878,5 +945,5 @@
     };
   }
 
-  root.SFEngine = { run, unzip, zipNames, zip, fillDocument, normalizeLabel, PHRASES };
+  root.SFEngine = { run, unzip, zipNames, zip, fillDocument, normalizeLabel, PHRASES, prependIdentity, inlineIdentity, identityText };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
