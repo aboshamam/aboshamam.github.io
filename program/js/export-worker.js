@@ -31,6 +31,8 @@ self.onmessage = function (ev) {
       archive: archive,
       pdfs: pdfs,
       band: d.band || null,
+      footerLang: d.footerLang || 'ar',
+      editionEn: d.editionEn || '',
       pdfOnly: !!d.pdfOnly,   /* dataURL string — pdf-lib بيقبلها زي ما هي */
       edition: d.edition,
       values: d.values,
