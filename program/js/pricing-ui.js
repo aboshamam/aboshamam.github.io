@@ -60,7 +60,9 @@
     if (!list.length) { sel.innerHTML = '<option value="">' + L('مفيش بنود في القاعدة', 'No items in the base') + '</option>'; return; }
     sel.innerHTML = list.map(function (it) {
       var ok = it.benchmark && typeof it.benchmark.value === 'number';
-      return '<option value="' + it.id + '">' + (EN() && it.name_en ? it.name_en : (it.name_ar || it.id)) + ' — ' + (window.SF_UNIT ? window.SF_UNIT(it.unit) : it.unit) + (ok ? '' : L(' (غير موثّق)', ' (undocumented)')) + '</option>';
+      var locked = ((POL && POL.premium_categories) || []).indexOf(it.category) >= 0 && (!window.SF_LICENSE || window.SF_LICENSE.tier() !== 'premium');
+      return '<option value="' + it.id + '">' + (EN() && it.name_en ? it.name_en : (it.name_ar || it.id)) + ' — ' + (window.SF_UNIT ? window.SF_UNIT(it.unit) : it.unit) +
+        (locked ? L(' (بالترخيص)', ' (license only)') : (ok ? '' : L(' (غير موثّق)', ' (undocumented)'))) + '</option>';
     }).join('');
   }
 
