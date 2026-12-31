@@ -186,7 +186,7 @@ var __SF_UI = {
       var sp = document.createElement('span');
       sp.className = 'static';
       sp.innerHTML = '<i></i>';
-      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : ((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? 'مصر' : 'مفيش إصدار')));
+      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : ((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? ('إصدار مصر · ' + fmt(window.SF_ARCHIVE_STATS.docs) + ' مستند') : 'مفيش إصدار')));
       box.appendChild(sp);
     } else {
       state.editions.filter(function (ed) { return (ed.docx || 0) > 0; }).forEach(function (ed) {
@@ -223,9 +223,13 @@ var __SF_UI = {
     $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
     /* المخرجات المولّدة: العدد من قايمة المخرجات نفسها، مش رقم مكتوب */
     if ($('flGen')) $('flGen').textContent = fmt(SF_GEN_ARTIFACTS.length);
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD ? fmt(_stD) : '0');
+    /* مفيش إصدار محمّل = مفيش مشروع؛ الكارت بيتخفي بدل ما يعرض أصفار */
+    if ($('railFiles')) $('railFiles').hidden = !cur;
+    var _stD2 = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
+    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD2 ? fmt(_stD2) : '0');
     if ($('specFiles')) $('specFiles').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.files) ? fmt(window.SF_ARCHIVE_STATS.files) : (cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0');
     if ($('specFolders')) $('specFolders').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.folders) ? fmt(window.SF_ARCHIVE_STATS.folders) : (cur ? fmt(cur.folders) : '0');
+    if ($('specPages')) { var _p = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.pages) ? window.SF_ARCHIVE_STATS.pages : 0; $('specPages').textContent = _p ? fmt(_p) : '—'; }
     /* سطر توضيحي: كل رقم مقيس من الحزمة وقت البناء — مفيش رقم مكتوب بالإيد */
     if ($('specNote')) {
       var stt = window.SF_ARCHIVE_STATS || {};
@@ -1441,7 +1445,7 @@ var warn = $('codeWarn');
       var sp = document.createElement('span');
       sp.className = 'static';
       sp.innerHTML = '<i></i>';
-      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : ((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? 'Egypt' : 'No edition')));
+      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : ((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? ('Edition Egypt · ' + fmt(window.SF_ARCHIVE_STATS.docs) + ' documents') : 'No edition')));
       box.appendChild(sp);
     } else {
       state.editions.forEach(function (ed) {
@@ -1472,9 +1476,11 @@ var warn = $('codeWarn');
     $('heroCount').textContent = fmt(nAll);
     $('flDocx').textContent = fmt(n);
     $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD ? fmt(_stD) : '0');
+    var _stD2 = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
+    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD2 ? fmt(_stD2) : '0');
     if ($('specFiles')) $('specFiles').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.files) ? fmt(window.SF_ARCHIVE_STATS.files) : (cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0');
     if ($('specFolders')) $('specFolders').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.folders) ? fmt(window.SF_ARCHIVE_STATS.folders) : (cur ? fmt(cur.folders) : '0');
+    if ($('specPages')) { var _p = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.pages) ? window.SF_ARCHIVE_STATS.pages : 0; $('specPages').textContent = _p ? fmt(_p) : '—'; }
     if ($('specNote')) {
       var st2 = window.SF_ARCHIVE_STATS || {};
       $('specNote').textContent = (st2.docs && st2.files && st2.pdf)
@@ -3189,6 +3195,7 @@ function __sfProjectUI() {
   function paintReady() {
     var box = $('readyBox'); if (!box) return;
     var req = requiredCodes();
+    if (!window.SF_PROJ || !window.SF_PROJ.readiness) { box.hidden = true; return; }
     var r = window.SF_PROJ.readiness(req, rowsNow());
     box.hidden = false;
     if (!r.total) { box.innerHTML = 'مفيش قايمة مستندات للنشاط ده — <b>الجاهزية مش متاحة</b>.'; return; }
@@ -3245,7 +3252,7 @@ function __sfProjectUI() {
       if (!run.disabled) { clearInterval(t); window.SF_ONLY_CODES = null; paintReady(); }
     }, 900);
   };
-  if ($('btnCompany')) $('btnCompany').onclick = function () {
+  if ($('btnCompany') && window.SF_PROJ && window.SF_PROJ.company) $('btnCompany').onclick = function () {
     var c = window.SF_PROJ.company();
     var labels = { company: 'اسم الشركة', address: 'العنوان', ceo: 'المدير العام', safety_manager: 'مدير السلامة', safety_officer: 'مسؤول السلامة', project_manager: 'مدير المشروع', quality_manager: 'مدير الجودة', client: 'العميل الافتراضي', site: 'الموقع الافتراضي', insurance_no: 'رقم التأمين', permit_no: 'رقم التصريح' };
     var html = '<div id="coModal" style="position:fixed;inset:0;z-index:120;background:rgba(6,15,26,.72);display:flex;align-items:center;justify-content:center;padding:16px">' +
@@ -3275,7 +3282,7 @@ function __sfProjectUI() {
     };
   };
   // تعبئة أوتوماتيك من ملف الشركة لو الفورم فاضي
-  var co = window.SF_PROJ.company();
+  var co = (window.SF_PROJ && window.SF_PROJ.company) ? window.SF_PROJ.company() : {};
   Object.keys(co).forEach(function (k) {
     if (k === 'saved_at') return;
     var el = (window.__sfScopeApi && window.__sfScopeApi.fieldEl(k)) || document.getElementById('f_' + k);
