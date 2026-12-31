@@ -911,3 +911,6 @@ html[dir=ltr] .sel{background-position:calc(100% - 18px) 55%,calc(100% - 23px) 5
 .lic-devhint{margin-top:6px; font-size:10.5px; color:#8C9AAC; line-height:1.6}
 .lic-word{font-size:12px; color:#41556b; margin:0 0 10px}
 .lic-word b{color:#8E2F22}
+
+.demo-badge{margin:10px 0 0;padding:8px 12px;border:1px solid #C8A24A;border-radius:10px;background:#FBF3E2;color:#5A4517;font-size:11.5px;line-height:1.7}
+.btn:disabled,.link-btn:disabled{opacity:.55;cursor:not-allowed}
