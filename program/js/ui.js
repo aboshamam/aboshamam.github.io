@@ -3381,17 +3381,16 @@ function __SF_MOUNT_ONE(mod, lang) {
   var _root = document.getElementById('sfroot');
   var _key = mod + ':' + lang;
   window.__SF_VIEWS = window.__SF_VIEWS || {};
-  var _wrap = window.__SF_VIEWS[_key];
-  var _reuse = !!_wrap && window.SF_NO_CACHE !== true;
+  var _nodes = window.__SF_VIEWS[_key];
+  var _reuse = !!(_nodes && _nodes.length) && window.SF_NO_CACHE !== true;
   if (!_reuse) {
-    _wrap = document.createElement('div');
-    _wrap.className = 'sf-view';
-    _wrap.innerHTML = tpl.innerHTML;
-    window.__SF_VIEWS[_key] = _wrap;
-  }
-  if (_root.firstChild !== _wrap) {
+    /* أول زيارة: نبني زي الأول بالظبط، وبعدين نحتفظ بالعُقد نفسها — من غير حاوية زيادة
+       (الحاوية الزيادة كانت بتكسر قواعد #sfroot > … وتخلي الشاشة أعرض من الشاشة) */
+    _root.innerHTML = tpl.innerHTML;
+    window.__SF_VIEWS[_key] = Array.prototype.slice.call(_root.childNodes);
+  } else {
     while (_root.firstChild) _root.removeChild(_root.firstChild);
-    _root.appendChild(_wrap);
+    for (var _i = 0; _i < _nodes.length; _i++) _root.appendChild(_nodes[_i]);
   }
   var __reusedView = _reuse;
   if (mod === 'project' || mod === 'calc' || mod === 'inspect' || mod === 'ask' || mod === 'compare' || mod === 'expiry') {
@@ -3410,6 +3409,14 @@ function __SF_MOUNT_ONE(mod, lang) {
     var lb = document.getElementById('langBtn');
   if (lb) { lb.onclick = function () { __sfSetLang(lang === 'en' ? 'ar' : 'en'); };
     lb.title = (lang === 'en') ? 'Switch to Arabic' : 'التبديل للإنجليزية'; }
+  /* زرار اللغة في الشريط العلوي — موجود في كل الشاشات، مش في شاشة ملف السلامة بس */
+  var lbt = document.getElementById('langBtnTop');
+  if (lbt) {
+    lbt.textContent = (lang === 'en') ? 'ع' : 'EN';
+    lbt.title = (lang === 'en') ? 'Switch to Arabic' : 'التبديل للإنجليزية';
+    lbt.setAttribute('aria-label', (lang === 'en') ? 'Switch to Arabic' : 'Switch to English');
+    lbt.onclick = function () { __sfSetLang(lang === 'en' ? 'ar' : 'en'); };
+  }
   document.querySelectorAll('.ab-tabs button').forEach(function (b) {
       b.querySelectorAll('.ab-ar').forEach(function (s) { s.style.display = (lang === 'en') ? 'none' : ''; });
       b.querySelectorAll('.ab-en').forEach(function (s) { s.style.display = (lang === 'en') ? '' : 'none'; });
