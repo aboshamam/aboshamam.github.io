@@ -901,3 +901,12 @@ html[dir=ltr] .sel{background-position:calc(100% - 18px) 55%,calc(100% - 23px) 5
 .layout > * { min-width: 0 }
 /* زرار لغة واحد بس في الشاشة: اللي في الشريط العلوي — نشيل نسخة الهيرو */
 #langBtn { display: none !important }
+
+/* نافذة الترخيص: كود الجهاز وحالة Word */
+.lic-dev{margin:10px 0 8px; padding:10px 12px; border:1px solid var(--line,#E6DECD); border-radius:12px; background:#FBF8F1}
+.lic-dev .k{font-size:11px; color:#64758A; display:block; margin-bottom:4px}
+.lic-dev code{font-family:Consolas,monospace; font-size:13px; direction:ltr; letter-spacing:.5px; color:#0B1B2C}
+.lic-dev .lic-ghost.sm{margin-inline-start:8px; padding:3px 8px; font-size:11px}
+.lic-devhint{margin-top:6px; font-size:10.5px; color:#8C9AAC; line-height:1.6}
+.lic-word{font-size:12px; color:#41556b; margin:0 0 10px}
+.lic-word b{color:#8E2F22}
