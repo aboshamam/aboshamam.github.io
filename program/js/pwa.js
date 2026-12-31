@@ -113,16 +113,29 @@
       r.appendChild(go);
     }));
   }
+  /* الموقع العام مالوش بيانات محلية → يتحدّث لوحده. نسخة العميل فيها بيانات → تسأل الأول */
+  function hasLocalData() {
+    try {
+      var ks = Object.keys(localStorage);
+      for (var i = 0; i < ks.length; i++) {
+        if (/^sf-(proj|data|fields|state|vals|input)/.test(ks[i])) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
   function registerSw() {
     if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (r) {
       reg = r;
-      if (r.waiting) showUpdate({ build: 'جديد' });
+      if (r.waiting) { if (hasLocalData()) showUpdate({ build: 'جديد' }); else r.waiting.postMessage({ type: 'SKIP_WAITING' }); }
       r.addEventListener('updatefound', function () {
         var nw = r.installing;
         if (!nw) return;
         nw.addEventListener('statechange', function () {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate({ build: 'جديد' });
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            if (hasLocalData()) showUpdate({ build: 'جديد' });
+            else nw.postMessage({ type: 'SKIP_WAITING' });
+          }
         });
       });
     }).catch(function (e) { console.warn('SW', e && e.message); });
