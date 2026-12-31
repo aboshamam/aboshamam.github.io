@@ -62,8 +62,8 @@ var __SF_UI = {
     company: 'شركة الأفق للمقاولات العامة',
     code: 'PRJ-DEMO-001',
     project: 'إنشاء مبنى إداري — المرحلة الثانية',
-    site: 'العين السخنة — المنطقة الصناعية',
-    client: 'شركة سايلون للتنمية',
+    site: 'منطقة صناعية — المرحلة الثانية',
+    client: 'العميل النموذجي',
     safety: 'م. أحمد سامي',
     pm: 'م. كريم عبد الله'
   };
@@ -76,8 +76,8 @@ var __SF_UI = {
         company: { l: 'اسم الشركة', h: 'يُكتب في ترويسة كل مستند.', p: 'شركة النيل للإنشاءات' },
         code: { l: 'كود المشروع', h: 'يُكتب مكان PRJCODE في تذييل كل مستند.', p: 'PRJ-2027-014' },
         project: { l: 'اسم المشروع', h: 'اسم المشروع زي ما بيتكتب في العقد والمراسلات.', p: 'إنشاء هيكل معدني — المرحلة الثانية' },
-        site: { l: 'الموقع أو المنطقة', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'العين السخنة' },
-        client: { l: 'العميل / المقاول الرئيسي', h: 'اختياري — نفس الكلام، تفضل «تُستكمل من الموقع».', p: 'شركة سايلون مصر' },
+        site: { l: 'الموقع أو المنطقة', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'منطقة صناعية' },
+        client: { l: 'العميل / المقاول الرئيسي', h: 'اختياري — نفس الكلام، تفضل «تُستكمل من الموقع».', p: 'العميل النموذجي' },
         safety: { l: 'مسؤول السلامة', h: 'سيبها فاضية لو هتتكتب باليد على الموقع.', p: 'م. أحمد سالم' },
         pm: { l: 'مدير المشروع', h: 'اختياري.', p: 'م. كريم فؤاد' }
       },
@@ -162,12 +162,12 @@ var __SF_UI = {
         code: { l: 'كود المنشأة', h: 'يُكتب مكان PRJCODE في تذييل كل مستند.', p: 'FAC-2027-014' },
         project: { l: 'المشروع أو النشاط', h: 'اختياري — النشاط اللي الملف بيتعمل له.', p: 'التوسعة الجديدة' },
         site: { l: 'الموقع / العنوان', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'الإسكندرية' },
-        client: { l: 'العميل / الجهة', h: 'اختياري — تفضل «تُستكمل من الموقع» لو فاضية.', p: 'شركة سايلون للتنمية' },
+        client: { l: 'العميل / الجهة', h: 'اختياري — تفضل «تُستكمل من الموقع» لو فاضية.', p: 'العميل النموذجي' },
         safety: { l: 'مسؤول السلامة', h: 'سيبها فاضية لو هتتكتب باليد.', p: 'م. ياسر فؤاد' },
         pm: { l: 'مدير المنشأة', h: 'اختياري.', p: 'أ. إيمان حسن' }
       },
       preview: { code: 'كود المنشأة', site: 'الموقع', client: 'العميل', safety: 'مسؤول السلامة' },
-      dummy: { company: 'مخبز الرحمة الآلي', code: 'PRJ-DEMO-001', project: 'التوسعة الجديدة', site: 'الإسكندرية', client: 'شركة سايلون للتنمية', safety: 'م. ياسر فؤاد', pm: 'أ. إيمان حسن' }
+      dummy: { company: 'مخبز الرحمة الآلي', code: 'PRJ-DEMO-001', project: 'التوسعة الجديدة', site: 'الإسكندرية', client: 'العميل النموذجي', safety: 'م. ياسر فؤاد', pm: 'أ. إيمان حسن' }
     }
   };
   var TYPE_ORDER = ['project', 'factory', 'hospital', 'school', 'hotel', 'office', 'other'];
@@ -1561,8 +1561,8 @@ var warn = $('codeWarn');
     company: 'Horizon General Contracting',
     code: 'PRJ-DEMO-001',
     project: 'Administrative building — Phase 2',
-    site: 'Ain Sokhna Industrial Zone',
-    client: 'Silone Development',
+    site: 'Industrial zone — phase two',
+    client: 'Sample client',
     safety: 'Ahmed Sami',
     hse: 'Sara Hassan',
     pm: 'Karim Abdallah'
@@ -1576,8 +1576,8 @@ var warn = $('codeWarn');
         company: { l: 'Company name', h: 'Written into the header of every document.', p: 'Nile Construction Co.' },
         code: { l: 'Project code', h: 'Replaces PRJCODE in the footer of every document.', p: 'PRJ-2027-014' },
         project: { l: 'Project name', h: 'As written in the contract and correspondence.', p: 'Steel structure — Phase 2' },
-        site: { l: 'Location / area', h: 'Left empty, it stays "To be completed on site".', p: 'Ain Sokhna' },
-        client: { l: 'Client / main contractor', h: 'Optional — stays "To be completed on site".', p: 'Silone Egypt' },
+        site: { l: 'Location / area', h: 'Left empty, it stays "To be completed on site".', p: 'Industrial zone' },
+        client: { l: 'Client / main contractor', h: 'Optional — stays "To be completed on site".', p: 'Sample client' },
         safety: { l: 'Safety officer', h: 'Leave empty if written by hand on site.', p: 'Ahmed Salem' },
         pm: { l: 'Project manager', h: 'Optional.', p: 'Karim Fouad' }
       },
@@ -1662,12 +1662,12 @@ var warn = $('codeWarn');
         code: { l: 'Facility code', h: 'Replaces PRJCODE in the footer of every document.', p: 'FAC-2027-014' },
         project: { l: 'Project or activity', h: 'Optional — the activity this file covers.', p: 'New extension' },
         site: { l: 'Location / address', h: 'Left empty, it stays "To be completed on site".', p: 'Alexandria' },
-        client: { l: 'Client / entity', h: 'Optional — stays "To be completed on site".', p: 'Silone Development' },
+        client: { l: 'Client / entity', h: 'Optional — stays "To be completed on site".', p: 'Sample client' },
         safety: { l: 'Safety officer', h: 'Leave it empty if it will be written by hand.', p: 'Yasser Fouad' },
         pm: { l: 'Facility manager', h: 'Optional.', p: 'Eman Hassan' }
       },
       preview: { code: 'Facility code', site: 'Location', client: 'Client', safety: 'Safety officer' },
-      dummy: { company: 'Al Rahma Automated Bakery', code: 'PRJ-DEMO-001', project: 'New extension', site: 'Alexandria', client: 'Silone Development', safety: 'Yasser Fouad', hse: 'Sara Hassan', pm: 'Eman Hassan' }
+      dummy: { company: 'Al Rahma Automated Bakery', code: 'PRJ-DEMO-001', project: 'New extension', site: 'Alexandria', client: 'Sample client', safety: 'Yasser Fouad', hse: 'Sara Hassan', pm: 'Eman Hassan' }
     }
   };
   var TYPE_ORDER = ['project', 'factory', 'hospital', 'school', 'hotel', 'office', 'other'];
@@ -3851,11 +3851,23 @@ function __sfProjectUI() {
     if (!window.SF_PROJ || !window.SF_PROJ.readiness) { box.hidden = true; return; }
     var r = window.SF_PROJ.readiness(req, rowsNow());
     box.hidden = false;
-    if (!r.total) { box.innerHTML = 'مفيش قايمة مستندات للنشاط ده — <b>الجاهزية مش متاحة</b>.'; return; }
-    var miss = r.known ? (r.missing.length ? '<div class="miss">ناقص ' + fmtN(r.missing.length) + ' مستند: ' + r.missing.slice(0, 6).join('، ') + (r.missing.length > 6 ? ' …' : '') + '</div>' : '<div class="miss" style="background:#E4F2E7;color:#22683A">كل المطلوب اتولد بخاناته.</div>') : '';
-    box.innerHTML = 'درجة الجاهزية: <b>' + (r.known ? r.pct + '%' : '—') + '</b>' +
+    /* النص بيتكتب في JS مش في القالب — فلازم يتبع اللغة، مش يفضل عربي في الواجهة الإنجليزية */
+    var _en = !!(window.SF_EN && window.SF_EN());
+    if (!r.total) { box.innerHTML = _en ? 'No document list for this activity — <b>readiness is not available</b>.'
+                                        : 'مفيش قايمة مستندات للنشاط ده — <b>الجاهزية مش متاحة</b>.'; return; }
+    var miss = r.known
+      ? (r.missing.length
+        ? '<div class="miss">' + (_en ? 'Missing ' : 'ناقص ') + fmtN(r.missing.length) + (_en ? ' document(s): ' : ' مستند: ') +
+          r.missing.slice(0, 6).join(_en ? ', ' : '، ') + (r.missing.length > 6 ? ' …' : '') + '</div>'
+        : '<div class="miss" style="background:#E4F2E7;color:#22683A">' + (_en ? 'Every required document is generated with its fields.' : 'كل المطلوب اتولد بخاناته.') + '</div>')
+      : '';
+    box.innerHTML = (_en ? 'Readiness: ' : 'درجة الجاهزية: ') + '<b>' + (r.known ? r.pct + '%' : '—') + '</b>' +
       '<div class="ready-bar"><i style="width:' + (r.known ? r.pct : 0) + '%"></i></div>' +
-      '<div style="margin-top:6px">' + (r.known ? (r.done + ' من ' + r.total + ' مستند فيه خانات · من أصل ' + (r.required || r.total) + ' مستند مطلوب') : (r.total + ' مستندات مطلوبة لنشاطك — بتتحسب بعد إدخال بيانات المشروع')) + '</div>' + miss;
+      '<div style="margin-top:6px">' + (r.known
+        ? (_en ? (r.done + ' of ' + r.total + ' documents have fields · out of ' + (r.required || r.total) + ' required')
+               : (r.done + ' من ' + r.total + ' مستند فيه خانات · من أصل ' + (r.required || r.total) + ' مستند مطلوب'))
+        : (_en ? (r.total + ' documents required for your activity — counted after you enter the project details')
+               : (r.total + ' مستندات مطلوبة لنشاطك — بتتحسب بعد إدخال بيانات المشروع'))) + '</div>' + miss;
   }
   // نسخة مصغّرة من الجاهزية جوه شاشة النتيجة (لأن فورم المشروع بيتخفي بعد التوليد)
   function paintReadyMini() {
