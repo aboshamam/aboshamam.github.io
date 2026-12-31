@@ -18,6 +18,9 @@
     b.textContent = label();
     b.classList.toggle('on', state().tier === 'premium');
   }
+  function wordState() {
+    try { return !!(root.SF_LICENSE && root.SF_LICENSE.wordOk && root.SF_LICENSE.wordOk()); } catch (e) { return false; }
+  }
   function close() {
     var m = document.getElementById('licModal');
     if (m) m.remove();
@@ -31,6 +34,11 @@
     h.push('<div class="lic-state">' + (s.tier === 'premium'
       ? 'النسخة الحالية: <b>مرخّصة</b>' + (s.name ? ' — ' + esc(s.name) : '') + (s.exp ? ' · تنتهي ' + esc(s.exp) : '')
       : 'النسخة الحالية: <b>غير مرخّصة</b> — تدخل كود التفعيل اللي وصلك مع النسخة الكاملة.') + '</div>');
+    h.push('<div class="lic-dev"><span class="k">كود الجهاز</span><code id="licDev">' + esc((root.SF_DEVICE && root.SF_DEVICE.id()) || '—') + '</code>' +
+      '<button type="button" id="licDevCopy" class="lic-ghost sm">نسخ</button>' +
+      '<div class="lic-devhint">ابعت الكود ده للمطوّر عند الشراء — الترخيص بيتربط بالجهاز ده.</div></div>');
+    h.push('<div class="lic-word">التصدير إلى Word: <b>' + (wordState() ? 'مفتوح' : 'مقفول') + '</b>' +
+      (wordState() ? '' : ' — متاح بموافقة الإدارة') + '</div>');
     h.push('<label class="lic-l">كود الترخيص<input id="licCode" dir="ltr" placeholder="الصق الكود هنا" autocomplete="off"></label>');
     h.push('<div id="licMsg" class="lic-msg"></div>');
     h.push('<div class="lic-btns"><button type="button" id="licOk" class="lic-primary">تحقق وفعّل</button>' +
@@ -41,6 +49,16 @@
     host.innerHTML = h.join('');
     document.body.appendChild(host.firstChild);
     var msg = document.getElementById('licMsg');
+    var cp = document.getElementById('licDevCopy');
+    if (cp) cp.onclick = function () {
+      var t = (root.SF_DEVICE && root.SF_DEVICE.id()) || '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t);
+        else { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+        cp.textContent = 'اتنسخ';
+        setTimeout(function () { cp.textContent = 'نسخ'; }, 1500);
+      } catch (e) {}
+    };
     document.getElementById('licClose').onclick = close;
     document.getElementById('licOk').onclick = function () {
       var code = (document.getElementById('licCode').value || '').trim();
@@ -49,6 +67,12 @@
       msg.textContent = 'جارٍ التحقق…';
       root.SF_LICENSE.verify(code).then(function (r) {
         if (!r.ok) { msg.className = 'lic-msg bad'; msg.textContent = r.reason; return; }
+        var dchk = root.SF_LICENSE.deviceOk && root.SF_LICENSE.deviceOk();
+        if (dchk && dchk.ok === false && dchk.reason === 'device-mismatch') {
+          msg.className = 'lic-msg bad';
+          msg.textContent = 'الكود ده متسجّل على جهاز تاني (' + (dchk.dev || '') + '). ابعت كود الجهاز الجديد للمطوّر.';
+          return;
+        }
         root.SF_LICENSE.save(code, r.payload);
         var pl = r.payload || {};
         msg.className = 'lic-msg good';
