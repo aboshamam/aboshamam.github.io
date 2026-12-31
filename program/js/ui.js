@@ -1002,12 +1002,97 @@ var __SF_UI = {
     });
   }
 
+  /* سبب تعذّر تحميل الأرشيف — رسالة بتقول السبب الحقيقي بدل «مفيش إصدار» */
+  /* شبكة أمان: أي وعد بيفشل من غير معالجة يظهر للمستخدم، مش في الكونسول بس */
+  if (!window.__sfRejGuard) {
+    window.__sfRejGuard = true;
+    window.addEventListener('unhandledrejection', function (e) {
+      try {
+        var m = (e.reason && (e.reason.message || e.reason.code)) || e.reason || '';
+        toast((window.__SF_LANG === 'en' ? 'Something failed: ' : 'حصل خطأ: ') + String(m).slice(0, 140));
+      } catch (x) {}
+    });
+  }
+  /* رسالة الزائر: حاجة يقدر يعملها — مفيش أسماء ملفات ولا أكواد ولا سيرفر.
+     التفاصيل التقنية بتتكتب في الكونسول بس (archiveDev). */
+  function archiveWhy(lang) {
+    return (lang === 'en')
+      ? 'Export is available in the licensed edition — the full edition is available after purchase.'
+      : 'التصدير متاح في النسخة المرخَّصة — النسخة الكاملة بتتاح بعد الشراء.';
+  }
+  function archiveDev() {
+    try {
+      var e = (typeof window !== 'undefined' && window.SF_ARCHIVE_ERROR) || {};
+      console.warn('[sf] archive not usable:', e.code || 'unknown', e.detail || '');
+    } catch (x) {}
+  }
+  /* ---------- تنفيذ التصدير: worker لو متاح، وإلا الخيط الرئيسي ---------- */
+  function runExport(archive, edition, values, labelMap, extraDocs, labelByEk, onProgress) {
+    /* اللوجو بيتجهّز مرة واحدة على الخيط الرئيسي وبعدين يتبعت للـworker جاهز */
+    if (window.SF_ENGINE_LOGO === undefined && SFEngine.prepareLogo) {
+      return SFEngine.prepareLogo().then(function (l) {
+        window.SF_ENGINE_LOGO = l || null;
+        return runExport(archive, edition, values, labelMap, extraDocs, labelByEk, onProgress);
+      });
+    }
+    var canWorker = (typeof Worker !== 'undefined') && (window.SF_USE_WORKER !== false);
+    if (!canWorker) {
+      return SFEngine.run({ archive: archive, edition: edition, values: values, labelMap: labelMap,
+        extraDocs: extraDocs, fieldLabels: labelByEk, onProgress: onProgress });
+    }
+    return new Promise(function (resolve, reject) {
+      var w;
+      try { w = new Worker('js/export-worker.js'); }
+      catch (e) { return resolve(SFEngine.run({ archive: archive, edition: edition, values: values, labelMap: labelMap,
+        extraDocs: extraDocs, fieldLabels: labelByEk, onProgress: onProgress })); }
+      var settled = false;
+      w.onmessage = function (ev) {
+        var m = ev.data || {};
+        if (m.type === 'progress') { try { onProgress(m.done, m.total, m.title); } catch (e) {} return; }
+        if (m.type === 'done') {
+          settled = true;
+          resolve({
+            zipBytes: new Uint8Array(m.zipBytes), safeCode: m.safeCode, rows: m.rows,
+            docsCount: m.docsCount, stats: m.stats, topLeft: m.topLeft,
+            previewHtml: '', previewSkipped: true
+          });
+          try { w.terminate(); } catch (e) {}
+          return;
+        }
+        if (m.type === 'error') {
+          settled = true;
+          reject(new Error(m.message || 'worker error'));
+          try { w.terminate(); } catch (e) {}
+        }
+      };
+      w.onerror = function (e) {
+        if (settled) return;
+        settled = true;
+        try { w.terminate(); } catch (x) {}
+        // فشل تحميل الـworker نفسه: نكمل على الخيط الرئيسي بدل ما نقف
+        try {
+          SFEngine.run({ archive: archive, edition: edition, values: values, labelMap: labelMap,
+            extraDocs: extraDocs, fieldLabels: labelByEk, onProgress: onProgress }).then(resolve, reject);
+        } catch (err) { reject(err); }
+      };
+      var payload = {
+        type: 'run', edition: edition, values: values, labelMap: labelMap,
+        extraDocs: extraDocs, fieldLabels: labelByEk,
+        only: (typeof window !== 'undefined' && window.SF_ONLY_CODES) || null,
+        archive: archive.map(function (f) { return { path: f.path, data: f.data }; })
+      };
+      var logo = (window.SF_ENGINE_LOGO || null);
+      if (logo) payload.logo = logo;
+      w.postMessage(payload);
+    });
+  }
+
   /* ---------- التشغيل ---------- */
   $('btnRun').onclick = function () {
     if (state.busy) return;
     var v = validateAll();
     if (!v) { toast('فيه خانة إجبارية فاضية — شوف الحقول المعلّمة بالأحمر.'); return; }
-    if (!state.edition) { toast('مفيش إصدار متاح جوه الملف.'); return; }
+    if (!state.edition) { toast(archiveWhy('ar')); return; }
     if (typeof DecompressionStream === 'undefined') {
       toast('المتصفح ده قديم شوية. افتح الملف بـ Edge أو Chrome حديث.');
       return;
@@ -1040,21 +1125,15 @@ var __SF_UI = {
         $('runStage').textContent = 'كل مستند بيتفتح، بيتعبّى، وبيتقفل من جديد';
         var labelByEk = {};
         Object.keys(FIELD_META).forEach(function (k) { labelByEk[FIELD_META[k].ek] = FIELD_META[k].label; });
-        return SFEngine.run({
-          archive: archive,
-          edition: state.edition,
-          values: values,
-          labelMap: labelMap,
-          extraDocs: (function () { try { return JSON.parse($('extraDocs').textContent || '[]'); } catch (e) { return []; } })(),
-          fieldLabels: labelByEk,
-          onProgress: function (done, total, title) {
-            var elapsed = Date.now() - state.startedAt;
-            setProgress(done / total * 100, fmt(done) + ' / ' + fmt(total), title || '');
-            pushRecent(title || '');
-            if (done > 0 && done < total) $('etaText').textContent = etaText(elapsed / done * (total - done));
-            else if (done >= total) { $('etaText').textContent = 'بنجهّز الملف النهائي…'; setStage(2); }
-          }
-        });
+        var extraDocsList = (function () { try { return JSON.parse($('extraDocs').textContent || '[]'); } catch (e) { return []; } })();
+        var onProg = function (done, total, title) {
+          var elapsed = Date.now() - state.startedAt;
+          setProgress(done / total * 100, fmt(done) + ' / ' + fmt(total), title || '');
+          pushRecent(title || '');
+          if (done > 0 && done < total) $('etaText').textContent = etaText(elapsed / done * (total - done));
+          else if (done >= total) { $('etaText').textContent = 'بنجهّز الملف النهائي…'; setStage(2); }
+        };
+        return runExport(archive, state.edition, values, labelMap, extraDocsList, labelByEk, onProg);
       }).then(function (res) {
         finish(res, v);
         try { if (window.__sfPaintReady) window.__sfPaintReady(); } catch (e) {}
@@ -1158,7 +1237,12 @@ var warn = $('codeWarn');
 
   $('btnDownload').onclick = function () {
     var r = state.result;
-    if (!r) return;
+    if (!r || !r.zipBytes || !r.zipBytes.length) {
+      toast(window.SF_ARCHIVE_ERROR ? archiveWhy(window.__SF_LANG || 'ar') : (window.__SF_LANG === 'en'
+        ? 'Nothing is ready to download yet — press "Start filling" first.'
+        : 'مفيش ملف جاهز للتنزيل — اضغط «ابدأ التعبئة» الأول.'));
+      return;
+    }
     var blob = new Blob([r.zipBytes], { type: 'application/zip' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -1250,7 +1334,16 @@ var warn = $('codeWarn');
     window.__sfBooted = true;
     try {
       var t0 = Date.now();
-      var bytes = b64ToBytes($('archiveB64').textContent.replace(/\s+/g, ''));
+      var _rawB64 = ($('archiveB64') && $('archiveB64').textContent || '').replace(/\s+/g, '');
+      if (!_rawB64) {
+        var _why = archiveWhy(window.__SF_LANG || 'ar'); archiveDev();
+        window.SF_ARCHIVE_ERROR = window.SF_ARCHIVE_ERROR || { code: 'missing' };
+        var _b = document.querySelector('#boot');
+        if (_b) { var _m = _b.querySelector('.bootmsg, p, div'); if (_m) _m.textContent = _why; }
+        toast(_why);
+        return;
+      }
+      var bytes = b64ToBytes(_rawB64);
       state.bytes = bytes;
       var names = SFEngine.zipNames(bytes);
       state.archive = [];
@@ -1273,6 +1366,8 @@ var warn = $('codeWarn');
       console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
       try { performance.mark('sf-ready'); performance.measure('sf-ready', 'navigationStart', 'sf-ready'); } catch (e) {}
     } catch (err) {
+      window.SF_ARCHIVE_ERROR = { code: 'corrupt', detail: (err && err.message) || String(err) };
+      archiveDev();
       // الخطأ يبان على شاشة التحميل نفسها، مش في toast مستخبي وراها
       var boots0 = document.querySelectorAll('#boot');
       for (var k = 0; k < boots0.length; k++) {
@@ -2174,7 +2269,7 @@ var warn = $('codeWarn');
     if (state.busy) return;
     var v = validateAll();
     if (!v) { toast('A required field is empty — check the fields marked in red.'); return; }
-    if (!state.edition) { toast('No edition available inside this file.'); return; }
+    if (!state.edition) { toast(archiveWhy('en')); return; }
     if (typeof DecompressionStream === 'undefined') {
       toast('This browser is a bit old. Open the file in a recent Edge or Chrome.');
       return;
@@ -2325,7 +2420,12 @@ var warn = $('codeWarn');
 
   $('btnDownload').onclick = function () {
     var r = state.result;
-    if (!r) return;
+    if (!r || !r.zipBytes || !r.zipBytes.length) {
+      toast(window.SF_ARCHIVE_ERROR ? archiveWhy(window.__SF_LANG || 'ar') : (window.__SF_LANG === 'en'
+        ? 'Nothing is ready to download yet — press "Start filling" first.'
+        : 'مفيش ملف جاهز للتنزيل — اضغط «ابدأ التعبئة» الأول.'));
+      return;
+    }
     var blob = new Blob([r.zipBytes], { type: 'application/zip' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -2414,7 +2514,16 @@ var warn = $('codeWarn');
   function boot() {
     try {
       var t0 = Date.now();
-      var bytes = b64ToBytes($('archiveB64').textContent.replace(/\s+/g, ''));
+      var _rawB64 = ($('archiveB64') && $('archiveB64').textContent || '').replace(/\s+/g, '');
+      if (!_rawB64) {
+        var _why = archiveWhy(window.__SF_LANG || 'ar'); archiveDev();
+        window.SF_ARCHIVE_ERROR = window.SF_ARCHIVE_ERROR || { code: 'missing' };
+        var _b = document.querySelector('#boot');
+        if (_b) { var _m = _b.querySelector('.bootmsg, p, div'); if (_m) _m.textContent = _why; }
+        toast(_why);
+        return;
+      }
+      var bytes = b64ToBytes(_rawB64);
       state.bytes = bytes;
       var names = SFEngine.zipNames(bytes);
       state.archive = [];
@@ -2436,7 +2545,11 @@ var warn = $('codeWarn');
       console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
       try { performance.mark('sf-ready'); performance.measure('sf-ready', 'navigationStart', 'sf-ready'); } catch (e) {}
     } catch (err) {
-      toast('Cannot open the embedded archive. Download the file again and retry.');
+      window.SF_ARCHIVE_ERROR = { code: 'corrupt', detail: (err && err.message) || String(err) };
+      archiveDev();
+      var _b2 = document.querySelector('#boot');
+      if (_b2) { var _m2 = _b2.querySelector('.bootmsg, p, div'); if (_m2) _m2.textContent = archiveWhy('en'); }
+      toast(archiveWhy('en'));
       console.error(err);
     }
     var b = $('boot');
@@ -3263,7 +3376,24 @@ function __SF_MOUNT_ONE(mod, lang) {
     || document.getElementById('tpl-' + mod + '-ar')     // قوالب محايدة اللغة (التفتيش/المقارنة/السؤال)
     || document.getElementById('tpl-' + mod)
     || document.getElementById('tpl-safety-ar');
-  document.getElementById('sfroot').innerHTML = tpl.innerHTML;
+  /* الشاشة بتتبني مرة واحدة وتتخزن؛ الرجوع ليها بيلزقها تاني بدل ما يهدمها ويعيد بناءها.
+     السبب: innerHTML + init من جديد كان بياخد 327 مللي في تاب إدارة المشروع. */
+  var _root = document.getElementById('sfroot');
+  var _key = mod + ':' + lang;
+  window.__SF_VIEWS = window.__SF_VIEWS || {};
+  var _wrap = window.__SF_VIEWS[_key];
+  var _reuse = !!_wrap && window.SF_NO_CACHE !== true;
+  if (!_reuse) {
+    _wrap = document.createElement('div');
+    _wrap.className = 'sf-view';
+    _wrap.innerHTML = tpl.innerHTML;
+    window.__SF_VIEWS[_key] = _wrap;
+  }
+  if (_root.firstChild !== _wrap) {
+    while (_root.firstChild) _root.removeChild(_root.firstChild);
+    _root.appendChild(_wrap);
+  }
+  var __reusedView = _reuse;
   if (mod === 'project' || mod === 'calc' || mod === 'inspect' || mod === 'ask' || mod === 'compare' || mod === 'expiry') {
     var b0 = document.getElementById('boot');
     if (b0) { b0.classList.add('gone'); setTimeout(function () { if (b0 && b0.parentNode) b0.parentNode.removeChild(b0); }, 500); }
@@ -3299,15 +3429,22 @@ function __SF_MOUNT_ONE(mod, lang) {
   try { localStorage.setItem('sf-mod', mod); } catch (e) {}
   window.__sfBooted = false;   // كل تركيب جديد لازم يقلع من جديد (التبديل بين التابين)
   if (window.SF_PWA_RELANG) { try { window.SF_PWA_RELANG(); } catch (e) {} }
-  if (mod === 'calc') { window.__SF_CALC(lang); if (window.SF_PRICING_UI && SF_PRICING_UI.paint) SF_PRICING_UI.paint(); }
-  else if (mod === 'project') { var PU = (lang === 'en' && window.__SF_PM_UI_EN) ? window.__SF_PM_UI_EN : window.__SF_PM_UI; if (PU) PU(lang); }
-  else if (mod === 'inspect') { var IN = (lang === 'en' && window.SF_INSPECT_EN) ? window.SF_INSPECT_EN : window.SF_INSPECT; if (IN) IN.init(lang); }
-  else if (mod === 'ask') { if (window.SF_ASK) window.SF_ASK.init(lang); }
-  else if (mod === 'compare') { if (window.SF_DIFF) window.SF_DIFF.init(lang); }
-  else if (mod === 'expiry') { if (window.SF_EXPIRY) window.SF_EXPIRY.init(lang); }
-  else { __SF_UI[lang](); }
-  if (mod === 'safety') setTimeout(function () { if (window.__sfProjectUI) window.__sfProjectUI(); }, 120);
-  if (mod === 'calc') setTimeout(function () { if (window.__sfCalcIndicators) window.__sfCalcIndicators(); }, 900);
+  if (!__reusedView) {
+    if (mod === 'calc') { window.__SF_CALC(lang); if (window.SF_PRICING_UI && SF_PRICING_UI.paint) SF_PRICING_UI.paint(); }
+    else if (mod === 'project') { var PU = (lang === 'en' && window.__SF_PM_UI_EN) ? window.__SF_PM_UI_EN : window.__SF_PM_UI; if (PU) PU(lang); }
+    else if (mod === 'inspect') { var IN = (lang === 'en' && window.SF_INSPECT_EN) ? window.SF_INSPECT_EN : window.SF_INSPECT; if (IN) IN.init(lang); }
+    else if (mod === 'ask') { if (window.SF_ASK) window.SF_ASK.init(lang); }
+    else if (mod === 'compare') { if (window.SF_DIFF) window.SF_DIFF.init(lang); }
+    else if (mod === 'expiry') { if (window.SF_EXPIRY) window.SF_EXPIRY.init(lang); }
+    else { __SF_UI[lang](); }
+    if (mod === 'safety') setTimeout(function () { if (window.__sfProjectUI) window.__sfProjectUI(); }, 120);
+    if (mod === 'calc') setTimeout(function () { if (window.__sfCalcIndicators) window.__sfCalcIndicators(); }, 900);
+  } else {
+    /* رجوع لشاشة موجودة: تحديث رخيص بس (أسعار/مؤشرات) — مفيش إعادة بناء */
+    if (mod === 'calc') { if (window.SF_PRICING_UI && SF_PRICING_UI.paint) SF_PRICING_UI.paint(); }
+    if (mod === 'expiry' && window.SF_EXPIRY && SF_EXPIRY.refresh) SF_EXPIRY.refresh(lang);
+    if (mod === 'safety') { try { if (window.__sfProjectUI) window.__sfProjectUI(); } catch (e) {} }
+  }
 }
 var __SF_EN_OK = ['safety', 'calc', 'ask', 'compare', 'inspect', 'expiry'];
 function __sfMount(mod, lang) {
