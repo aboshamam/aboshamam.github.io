@@ -1,3295 +1,783 @@
-var __SF_UI = {
-  ar: function () {
-(function () {
-  'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var toastEl = $('toast'), toastTimer = null;
-
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 4400);
-  }
-  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  // أسماء الملفات النازلة: كروم بيرمي الاسم العربي ويحط "download" بدون امتداد
-  function asciiName(s, fallback) {
-    var t = String(s == null ? '' : s).replace(/[^\x20-\x7E]/g, '').replace(/[\\/:*?"<>|]/g, '-')
-      .replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
-    return t || (fallback || 'safety-file');
-  }
-  window.__sfAsciiName = asciiName;
-  window.addEventListener('error', function (e) {
-    toast('حصل خطأ غير متوقع: ' + (e.message || 'مش معروف') + ' — جرّب تحديث الصفحة.');
-  });
-
-  var DUMMY = {
-    company: 'شركة الأفق للمقاولات العامة',
-    code: 'PRJ-DEMO-001',
-    project: 'إنشاء مبنى إداري — المرحلة الثانية',
-    site: 'العين السخنة — المنطقة الصناعية',
-    client: 'شركة سايلون للتنمية',
-    safety: 'م. أحمد سامي',
-    pm: 'م. كريم عبد الله'
-  };
-
-  var TYPES = {
-    project: {
-      name: 'مشروع / مقاولات', title: 'بيانات المشروع', hero: 'باسم شركتك وكود مشروعك',
-      req: ['company', 'code', 'project'], hidden: [],
-      fields: {
-        company: { l: 'اسم الشركة', h: 'يُكتب في ترويسة كل مستند.', p: 'شركة النيل للإنشاءات' },
-        code: { l: 'كود المشروع', h: 'يُكتب مكان PRJCODE في تذييل كل مستند.', p: 'PRJ-2027-014' },
-        project: { l: 'اسم المشروع', h: 'اسم المشروع زي ما بيتكتب في العقد والمراسلات.', p: 'إنشاء هيكل معدني — المرحلة الثانية' },
-        site: { l: 'الموقع أو المنطقة', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'العين السخنة' },
-        client: { l: 'العميل / المقاول الرئيسي', h: 'اختياري — نفس الكلام، تفضل «تُستكمل من الموقع».', p: 'شركة سايلون مصر' },
-        safety: { l: 'مسؤول السلامة', h: 'سيبها فاضية لو هتتكتب باليد على الموقع.', p: 'م. أحمد سالم' },
-        pm: { l: 'مدير المشروع', h: 'اختياري.', p: 'م. كريم فؤاد' }
-      },
-      preview: { code: 'كود المشروع', site: 'الموقع', client: 'العميل', safety: 'مسؤول السلامة' },
-      dummy: DUMMY
-    },
-    factory: {
-      name: 'مصنع', title: 'بيانات المصنع', hero: 'باسم مصنعك وكود المنشأة',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'اسم المصنع', h: 'يُكتب في ترويسة كل مستند.', p: 'مصنع الدلتا للصناعات الغذائية' },
-        code: { l: 'كود المصنع', h: 'يُكتب مكان PRJCODE في تذييل كل مستند.', p: 'FAC-2027-006' },
-        project: { l: 'خط الإنتاج أو المبنى', h: 'اختياري — لو الملف للمصنع كله سيبه فاضي.', p: 'خط التعبئة رقم 2' },
-        site: { l: 'الموقع / العنوان', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'العاشر من رمضان — الشرقية' },
-        safety: { l: 'مسؤول السلامة', h: 'سيبها فاضية لو هتتكتب باليد.', p: 'م. طارق سعيد' },
-        pm: { l: 'مدير المصنع', h: 'اختياري.', p: 'م. وليد عبد الحميد' }
-      },
-      preview: { code: 'كود المصنع', site: 'الموقع', client: 'العميل', safety: 'مسؤول السلامة' },
-      dummy: { company: 'مصنع الدلتا للصناعات الغذائية', code: 'PRJ-DEMO-001', project: 'خط التعبئة رقم 2', site: 'العاشر من رمضان — الشرقية', safety: 'م. طارق سعيد', pm: 'م. وليد عبد الحميد' }
-    },
-    hospital: {
-      name: 'مستشفى', title: 'بيانات المنشأة', hero: 'باسم منشأتك وكودها',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'اسم المنشأة', h: 'اسم المستشفى زي ما هو في الترخيص.', p: 'مستشفى الأمل التخصصي' },
-        code: { l: 'كود المنشأة', h: 'يُكتب مكان PRJCODE في تذييل كل مستند.', p: 'HSP-2027-011' },
-        project: { l: 'القسم أو الوحدة', h: 'اختياري — لو الملف للمستشفى كله سيبه فاضي.', p: 'قسم الطوارئ' },
-        site: { l: 'العنوان', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'المعادي — القاهرة' },
-        safety: { l: 'مسؤول السلامة والصحة المهنية', h: 'سيبها فاضية لو هتتكتب باليد.', p: 'د. هالة منير' },
-        pm: { l: 'مدير المنشأة', h: 'اختياري.', p: 'د. شريف عادل' }
-      },
-      preview: { code: 'كود المنشأة', site: 'العنوان', client: 'العميل', safety: 'مسؤول السلامة' },
-      dummy: { company: 'مستشفى الأمل التخصصي', code: 'PRJ-DEMO-001', project: 'قسم الطوارئ', site: 'المعادي — القاهرة', safety: 'د. هالة منير', pm: 'د. شريف عادل' }
-    },
-    school: {
-      name: 'مدرسة', title: 'بيانات المدرسة', hero: 'باسم مدرستك وكودها',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'اسم المدرسة', h: 'يُكتب في ترويسة كل مستند.', p: 'مدرسة النور الدولية' },
-        code: { l: 'كود المدرسة', h: 'يُكتب مكان PRJCODE في تذييل كل مستند.', p: 'SCH-2027-003' },
-        project: { l: 'المبنى أو المرحلة', h: 'اختياري — لو الملف للمدرسة كلها سيبه فاضي.', p: 'مبنى المرحلة الإعدادية' },
-        site: { l: 'العنوان', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'الشيخ زايد — الجيزة' },
-        safety: { l: 'مسؤول السلامة', h: 'سيبها فاضية لو هتتكتب باليد.', p: 'أ. منى فتحي' },
-        pm: { l: 'مدير المدرسة', h: 'اختياري.', p: 'أ. خالد رمضان' }
-      },
-      preview: { code: 'كود المدرسة', site: 'العنوان', client: 'العميل', safety: 'مسؤول السلامة' },
-      dummy: { company: 'مدرسة النور الدولية', code: 'PRJ-DEMO-001', project: 'مبنى المرحلة الإعدادية', site: 'الشيخ زايد — الجيزة', safety: 'أ. منى فتحي', pm: 'أ. خالد رمضان' }
-    },
-    hotel: {
-      name: 'فندق', title: 'بيانات الفندق', hero: 'باسم فندقك وكود المنشأة',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'اسم الفندق', h: 'يُكتب في ترويسة كل مستند.', p: 'فندق كورال بيتش' },
-        code: { l: 'كود الفندق', h: 'يُكتب مكان PRJCODE في تذييل كل مستند.', p: 'HTL-2027-009' },
-        project: { l: 'المبنى أو الجناح', h: 'اختياري — لو الملف للفندق كله سيبه فاضي.', p: 'جناح البحر — الدور الثالث' },
-        site: { l: 'العنوان', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'شرم الشيخ — جنوب سيناء' },
-        safety: { l: 'مسؤول السلامة', h: 'سيبها فاضية لو هتتكتب باليد.', p: 'م. عمرو لطفي' },
-        pm: { l: 'مدير الفندق', h: 'اختياري.', p: 'أ. سامح جمال' }
-      },
-      preview: { code: 'كود الفندق', site: 'العنوان', client: 'العميل', safety: 'مسؤول السلامة' },
-      dummy: { company: 'فندق كورال بيتش', code: 'PRJ-DEMO-001', project: 'جناح البحر — الدور الثالث', site: 'شرم الشيخ — جنوب سيناء', safety: 'م. عمرو لطفي', pm: 'أ. سامح جمال' }
-    },
-    office: {
-      name: 'مبنى إداري', title: 'بيانات المبنى', hero: 'باسم مبنى إدارتك وكوده',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'اسم المبنى أو الشركة', h: 'يُكتب في ترويسة كل مستند.', p: 'برج النيل الإداري' },
-        code: { l: 'كود المبنى', h: 'يُكتب مكان PRJCODE في تذييل كل مستند.', p: 'BLD-2027-002' },
-        project: { l: 'المبنى أو الطابق', h: 'اختياري — لو الملف للمبنى كله سيبه فاضي.', p: 'الدور الثاني عشر' },
-        site: { l: 'العنوان', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'وسط البلد — القاهرة' },
-        safety: { l: 'مسؤول السلامة', h: 'سيبها فاضية لو هتتكتب باليد.', p: 'م. هشام أنور' },
-        pm: { l: 'مدير المبنى', h: 'اختياري.', p: 'أ. داليا سامي' }
-      },
-      preview: { code: 'كود المبنى', site: 'العنوان', client: 'العميل', safety: 'مسؤول السلامة' },
-      dummy: { company: 'برج النيل الإداري', code: 'PRJ-DEMO-001', project: 'الدور الثاني عشر', site: 'وسط البلد — القاهرة', safety: 'م. هشام أنور', pm: 'أ. داليا سامي' }
-    },
-    other: {
-      name: 'أخرى', title: 'بيانات المنشأة', hero: 'باسم منشأتك وكودها',
-      req: ['company', 'code'], hidden: [],
-      fields: {
-        company: { l: 'اسم المنشأة', h: 'يُكتب في ترويسة كل مستند.', p: 'مخبز الرحمة الآلي' },
-        code: { l: 'كود المنشأة', h: 'يُكتب مكان PRJCODE في تذييل كل مستند.', p: 'FAC-2027-014' },
-        project: { l: 'المشروع أو النشاط', h: 'اختياري — النشاط اللي الملف بيتعمل له.', p: 'التوسعة الجديدة' },
-        site: { l: 'الموقع / العنوان', h: 'لو سبتها فاضية تفضل «تُستكمل من الموقع».', p: 'الإسكندرية' },
-        client: { l: 'العميل / الجهة', h: 'اختياري — تفضل «تُستكمل من الموقع» لو فاضية.', p: 'شركة سايلون للتنمية' },
-        safety: { l: 'مسؤول السلامة', h: 'سيبها فاضية لو هتتكتب باليد.', p: 'م. ياسر فؤاد' },
-        pm: { l: 'مدير المنشأة', h: 'اختياري.', p: 'أ. إيمان حسن' }
-      },
-      preview: { code: 'كود المنشأة', site: 'الموقع', client: 'العميل', safety: 'مسؤول السلامة' },
-      dummy: { company: 'مخبز الرحمة الآلي', code: 'PRJ-DEMO-001', project: 'التوسعة الجديدة', site: 'الإسكندرية', client: 'شركة سايلون للتنمية', safety: 'م. ياسر فؤاد', pm: 'أ. إيمان حسن' }
-    }
-  };
-  var TYPE_ORDER = ['project', 'factory', 'hospital', 'school', 'hotel', 'office', 'other'];
-
-  var state = { editions: [], edition: null, archive: null, bytes: null, result: null, busy: false, startedAt: 0, type: 'project' };
-  var SHOW_ADD_EDITION = true;
-  var EDITION_LABEL = 'مصر';
-  function edLabel(n) { return EDITION_LABEL || n; }
-
-  /* ---------- فك الأرشيف المدمج ---------- */
-  function b64ToBytes(b64) {
-    var bin = atob(b64), n = bin.length, out = new Uint8Array(n);
-    for (var i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-
-  function setEditions(names) {
-    var counts = {};
-    names.forEach(function (n) {
-      var e = n.split('/')[0];
-      if (!e) return;
-      counts[e] = counts[e] || { all: 0, docx: 0, xlsx: 0, folders: {} };
-      counts[e].all++;
-      if (/\.docx$/i.test(n)) counts[e].docx++;
-      if (/\.xlsx$/i.test(n)) counts[e].xlsx++;
-      var parts = n.split('/');
-      if (parts.length > 2) counts[e].folders[parts[1]] = 1;
-    });
-    state.editions = Object.keys(counts).map(function (k) {
-      return {
-        name: k, docx: counts[k].docx, all: counts[k].all, xlsx: counts[k].xlsx,
-        folders: Object.keys(counts[k].folders).length
-      };
-    }).sort(function (a, b) { return b.docx - a.docx; });
-    if (!state.edition || !counts[state.edition]) state.edition = state.editions.length ? state.editions[0].name : null;
-    renderEditions();
-  }
-
-  function currentEdition() {
-    return state.editions.filter(function (e) { return e.name === state.edition; })[0] || null;
-  }
-
-  function renderEditions() {
-    var box = $('editionChips');
-    box.innerHTML = '';
-    var cur = currentEdition();
-    if (state.editions.length <= 1) {
-      var sp = document.createElement('span');
-      sp.className = 'static';
-      sp.innerHTML = '<i></i>';
-      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : ((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? ('إصدار مصر · ' + fmt(window.SF_ARCHIVE_STATS.docs) + ' مستند') : 'مفيش إصدار')));
-      box.appendChild(sp);
-    } else {
-      state.editions.filter(function (ed) { return (ed.docx || 0) > 0; }).forEach(function (ed) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'chip' + (ed.name === state.edition ? ' active' : '');
-        b.appendChild(document.createTextNode(edLabel(ed.name)));
-        var s = document.createElement('span');
-        s.textContent = ed.docx + ' مستند';
-        b.appendChild(s);
-        b.onclick = function () { state.edition = ed.name; renderEditions(); };
-        box.appendChild(b);
-      });
-    }
-    var er = $('editionRow');
-    if (er) er.hidden = false;   // صف الإصدار ظاهر دايمًا عشان «إضافة إصدار من مجلد» تبقى متاحة
-    $('addEdition').hidden = !SHOW_ADD_EDITION;
-    var _stD = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
-    $('pillEditions').textContent = cur ? ('إصدار ' + edLabel(cur.name) + ' · ' + fmt(_stD || cur.docx) + ' مستند')
-      : (_stD ? ('إصدار مصر · ' + fmt(_stD) + ' مستند') : 'مفيش إصدار');
-    updateCounts();
-  }
-
-  // مستندات PDF بس (ملاحق قوانين) بتتسلّم مع الإصدار — بتتعد في كل عدّاد
-  var EXTRA_N = (function () {
-    try { return (JSON.parse(($('extraDocs') && $('extraDocs').textContent) || '[]') || []).length; } catch (e) { return 0; }
-  })();
-  function updateCounts() {
-    var cur = currentEdition();
-    var n = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);
-    var nAll = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);   // المستندات = Word بس · ملفات Excel مساعدة مش مستندات
-    $('heroCount').textContent = fmt(nAll);
-    $('flDocx').textContent = fmt(n);
-    $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
-    /* المخرجات المولّدة: العدد من قايمة المخرجات نفسها، مش رقم مكتوب */
-    if ($('flGen')) $('flGen').textContent = fmt(SF_GEN_ARTIFACTS.length);
-    /* مفيش إصدار محمّل = مفيش مشروع؛ الكارت بيتخفي بدل ما يعرض أصفار */
-    if ($('railFiles')) $('railFiles').hidden = !cur;
-    var _stD2 = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD2 ? fmt(_stD2) : '0');
-    if ($('specFiles')) $('specFiles').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.files) ? fmt(window.SF_ARCHIVE_STATS.files) : (cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0');
-    if ($('specFolders')) $('specFolders').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.folders) ? fmt(window.SF_ARCHIVE_STATS.folders) : (cur ? fmt(cur.folders) : '0');
-    if ($('specPages')) { var _p = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.pages) ? window.SF_ARCHIVE_STATS.pages : 0; $('specPages').textContent = _p ? fmt(_p) : '—'; }
-    /* سطر توضيحي: كل رقم مقيس من الحزمة وقت البناء — مفيش رقم مكتوب بالإيد */
-    if ($('specNote')) {
-      var stt = window.SF_ARCHIVE_STATS || {};
-      var dN = stt.docs, fN = stt.files, pN = stt.pdf;
-      var okAll = dN && fN && pN;
-      $('specNote').textContent = okAll
-        ? (window.__SF_LANG === 'en'
-            ? (fmt(dN) + ' documents · ' + fmt(fN) + ' files (Word, Excel and text) — plus ' + fmt(pN) + ' print-ready PDFs in the full package.')
-            : ('\u2068' + fmt(dN) + '\u2069 مستندًا · \u2068' + fmt(fN) + '\u2069 ملفًا (وورد وإكسل ونصوص) — و\u2068' + fmt(pN) + '\u2069 نسخة طباعة جاهزة في الحزمة الكاملة.'))
-        : '';
-    }
-    if ($('zipSize') && state.bytes && state.bytes.length) {
-      $('zipSize').textContent = '~' + (state.bytes.length / 1048576 * 0.97).toFixed(1) + ' ' + (document.documentElement.lang === 'en' ? 'MB' : 'ميجا');
-    }
-    // سطر الملفات الأخرى: يقفل مجموع البانل على عدد ملفات الـZIP بالظبط
-    if ($('flOther') && cur) {
-      var zipN = window.SF_FILES_OVERRIDE || cur.all;
-      var other = Math.max(0, zipN - cur.docx - cur.xlsx - 4);
-      $('flOther').textContent = fmt(other);
-      var rowO = $('rowOther');
-      if (rowO) rowO.hidden = other <= 0;
-      if ($('zipFiles')) $('zipFiles').textContent = fmt(zipN);
-    }
-  }
-
-  /* ---------- الحقول ---------- */
-  /* ---------- بطاقة البيانات: مبنية من فهرس الحقول المحسوب من الأرشيف ---------- */
-  function jsonOf(id) { try { return JSON.parse($(id).textContent || '[]'); } catch (e) { return []; } }
-  var CATALOG = jsonOf('fieldsJson');
-  var DOCS = jsonOf('docsJson');
-  // مستندات PDF بس (ملاحق قوانين محلية) بتيجي في extraDocs — بتتضم للفهرس
-  // عشان كل عدّاد في الصفحة يقيس على نفس القايمة
-  (function () {
-    var ex = [];
-    try { ex = JSON.parse(($('extraDocs') && $('extraDocs').textContent) || '[]'); } catch (e) { ex = []; }
-    (ex || []).forEach(function (d) {
-      var code = d.code || d.c || '';
-      if (!code) return;
-      for (var i = 0; i < DOCS.length; i++) if (DOCS[i].c === code) return;
-      DOCS.push({ c: code, t: d.title || d.t || code, f: d.folder || d.f || '', k: [], x: '' });
-    });
-    DOCS.sort(function (a, b) { return (a.f || '').localeCompare(b.f || '') || (a.c || '').localeCompare(b.c || ''); });
-  })();
-  var GEO = (function () { try { return JSON.parse($('geoJson').textContent || '{}'); } catch (e) { return {}; } })();
-  var EDITION = ($('meta') && $('meta').getAttribute('data-edition')) || '';
-  var ED2COUNTRY = { EG: 'مصر', KSA: 'السعودية', UAE: 'الإمارات', QAT: 'قطر', KWT: 'الكويت', OMN: 'عمان' };
-  var PRIMARY = ['company', 'code', 'project', 'site', 'client', 'safety', 'pm'];
-  var VALUE_KEY = {
-    company: 'company_ar', code: 'code', project: 'project_name', site: 'site',
-    client: 'client', safety: 'safety_officer', pm: 'project_manager'
-  };
-  var CAT2CARD = { company_ar: 'company', project_name: 'project', safety_officer: 'safety', project_manager: 'pm' };
-  var FIELD_DOCS = {};       // مفتاح البطاقة → عدد المستندات
-  var FIELDS = [];           // [{key, input, wrap, ek}]
-  var FIELD_META = {};       // مفتاح البطاقة → {label, group, docs}
-
-  (function () {
-    CATALOG.forEach(function (f) {
-      var key = CAT2CARD[f.key] || f.key;
-      FIELD_META[key] = { label: f.label, group: f.group, docs: f.docs, ek: f.key };
-      FIELD_DOCS[key] = f.docs;
-    });
-    // كود المشروع مش تسمية في المستندات — بيتحسب من عدد المستندات اللي فيها PRJCODE (الكل)
-    FIELD_META.code = { label: 'كود المشروع', group: 'المشروع والجهة', docs: DOCS.length, ek: 'code' };
-    FIELD_DOCS.code = DOCS.length;
-  })();
-  function isReq(k) { return (TYPES[state.type].req || []).indexOf(k) >= 0; }
-  var PREVIEW = {
-    company: 'pvCompany', project: 'pvProject', code: 'pvCode',
-    site: 'pvSite', client: 'pvClient', safety: 'pvSafety'
-  };
-
-  /* ---------- بناء البطاقة ---------- */
-  var ICONS = {
-    company: '<path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M15 9h4a2 2 0 0 1 2 2v10"/><path d="M9 7h2M9 11h2M9 15h2"/>',
-    code: '<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>',
-    project: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
-    site: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
-    client: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
-    safety: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
-    pm: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-    person: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
-  };
-  function iconFor(key) {
-    var d = ICONS[key] || ICONS.person;
-    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
-  }
-  function fieldOrder() {
-    var order = [];
-    CATALOG.forEach(function (f) {
-      var k = CAT2CARD[f.key] || f.key;
-      if (order.indexOf(k) < 0) order.push(k);
-    });
-    var i = order.indexOf('company');
-    order.splice(i < 0 ? 0 : i + 1, 0, 'code');
-    PRIMARY.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
-    return order;
-  }
-  function buildCard() {
-    var box = $('fieldsGrid');
-    box.innerHTML = '';
-    FIELDS = [];
-    var lastGroup = '';
-    fieldOrder().forEach(function (key) {
-      var meta = FIELD_META[key] || { label: key, group: '', docs: 0, ek: key };
-      if (meta.group && meta.group !== lastGroup && meta.docs > 0) {
-        lastGroup = meta.group;
-        var g = document.createElement('div');
-        g.className = 'grp';
-        g.textContent = meta.group;
-        box.appendChild(g);
-      }
-      var lab = document.createElement('label');
-      lab.className = 'field' + (key === 'project' ? ' full' : '');
-      lab.id = 'w_' + key;
-      var html = '<span class="lab">' + iconFor(key) + '<span class="lt">' + esc(meta.label || key) + '</span> <b class="req">★</b></span>' +
-        '<span class="wrap"><input id="f_' + key + '" autocomplete="off" spellcheck="false">' +
-        '<span class="mark-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span></span>';
-      if (key === 'site') {
-        html += '<span class="cascade">' +
-          '<select id="geoCountry" aria-label="الدولة"></select>' +
-          '<select id="geoRegion" aria-label="المحافظة أو المنطقة"></select>' +
-          '<select id="geoCity" aria-label="المدينة"></select>' +
-          '</span>';
-      }
-      html += '<em class="msg"></em>';
-      if (meta.docs) html += '<span class="use">يُستخدم في <b>' + meta.docs + '</b> مستند</span>';
-      lab.innerHTML = html;
-      box.appendChild(lab);
-      FIELDS.push({ key: key, input: 'f_' + key, wrap: 'w_' + key, ek: meta.ek || key });
-      bindField(FIELDS[FIELDS.length - 1]);
-    });
-  }
-
-  /* ---------- الموقع: دولة ← محافظة/منطقة ← مدينة ---------- */
-  function fillSelect(sel, items, keep, ph) {
-    var cur = keep || sel.value;
-    sel.innerHTML = '';
-    if (ph) {
-      var o0 = document.createElement('option');
-      o0.value = ''; o0.textContent = ph;
-      sel.appendChild(o0);
-    }
-    items.forEach(function (t) {
-      var o = document.createElement('option');
-      o.value = t; o.textContent = t;
-      sel.appendChild(o);
-    });
-    if (cur && items.indexOf(cur) >= 0) sel.value = cur;
-  }
-  function regionsOf(c) { return Object.keys(GEO[c] || {}); }
-  function citiesOf(c, r) { return ((GEO[c] || {})[r] || []).slice(); }
-  function composeSite() {
-    var c = $('geoCountry') ? $('geoCountry').value : '';
-    var r = $('geoRegion') ? $('geoRegion').value : '';
-    var t = $('geoCity') ? $('geoCity').value : '';
-    if (!t) return;
-    var v = [t, r].filter(Boolean).join(' — ');
-    if (c && c !== 'مصر') v += '، ' + c;
-    var el = $('f_site');
-    if (!el) return;
-    el.value = v;
-    paintField({ key: 'site', input: 'f_site', wrap: 'w_site' }, true);
-    paintPreview();
-    paintRing();
-    applyFilter();
-  }
-  function initGeo() {
-    if (!$('geoCountry')) return;
-    var countries = Object.keys(GEO);
-    if (!countries.length) return;
-    var pref = ED2COUNTRY[EDITION] || countries[0];
-    fillSelect($('geoCountry'), countries, pref);
-    fillSelect($('geoRegion'), regionsOf($('geoCountry').value), '', '— المحافظة / المنطقة —');
-    fillSelect($('geoCity'), citiesOf($('geoCountry').value, $('geoRegion').value), '', '— المدينة —');
-    $('geoCountry').onchange = function () {
-      fillSelect($('geoRegion'), regionsOf(this.value), '', '— المحافظة / المنطقة —');
-      fillSelect($('geoCity'), citiesOf(this.value, $('geoRegion').value), '', '— المدينة —');
-      composeSite();
-    };
-    $('geoRegion').onchange = function () {
-      fillSelect($('geoCity'), citiesOf($('geoCountry').value, this.value), '', '— المدينة —');
-      composeSite();
-    };
-    $('geoCity').onchange = composeSite;
-  }
-
-  /* ---------- إيه اللي ينطبق على مشروعك ---------- */
-  var FAM_LABEL = {
-    POL: 'سياسات', PRC: 'إجراءات', RA: 'تقييم مخاطر', PTW: 'تصاريح عمل', CHK: 'قوائم فحص',
-    REG: 'سجلات', PLN: 'خطط', TRN: 'تدريب', ENV: 'بيئة', OH: 'صحة مهنية', KPI: 'مؤشرات',
-    AUD: 'تدقيق', DOC: 'ضبط وثائق', IDX: 'فهارس', XRF: 'مراجع', PREQ: 'تأهيل', FS: 'أوراق سلامة',
-    LOC: 'ملاحق محلية', MLF: 'نماذج إحصاء', JSA: 'تحليل سلامة عمل', ERP: 'طوارئ وإخلاء', HSE: 'عام',
-    FIR: 'حريق', ELE: 'سلامة كهربائية', SEC: 'أمن ودخول', EXC: 'حفر وردم', TBT: 'توعية يومية',
-    QMS: 'جودة وفحص', INC: 'حوادث وإخطار', FSF: 'أوراق سلامة ميدانية', MFG: 'تشغيل المصنع',
-    DWG: 'مخططات', CLO: 'إغلاق وتسليم', REF: 'مواصفات مرجعية', ORG: 'تنظيم ومهام',
-    SUB: 'مقاولون فرعيون', CTL: 'تراخيص ونطاق', INS: 'تأمين وتراخيص', SGN: 'لافتات',
-    LP: 'خطة رفع', TMP: 'تنظيم مرور', BLK: 'مباني وبلوك', CS: 'أماكن مغلقة', DEM: 'هدم',
-    FAC: 'واجهات وارتفاع', LFT: 'رفع أحمال', MEC: 'ميكانيكا', MEP: 'كهروميكانيكا',
-    RC: 'خرسانة', RD: 'طرق وأسفلت', RF: 'عزل وأسطح', SCF: 'سقالات', STL: 'حديد وإنشاء',
-    WLD: 'لحام', NCR: 'عدم مطابقة', OBS: 'ملاحظات سلوك', PPE: 'وقاية شخصية',
-    WST: 'مخلفات', WEL: 'مرافق وسكن', MRV: 'مراجعة إدارة', RPT: 'تقارير',
-    MOD: 'وحدات مضافة', FRM: 'نماذج', OFF: 'مكتبي', PIL: 'أساسات', OBJ: 'أهداف'
-  };
-  // الطبقات: أساسي لكل مشروع · تشغيلي للمتوسط والكبير · متقدم للكبير فقط
-  var TIER = {
-    core: ['POL', 'PRC', 'RA', 'REG', 'CHK'],
-    mid: ['PTW', 'TRN', 'PLN', 'AUD', 'KPI', 'ERP', 'JSA'],
-    big: ['ENV', 'OH', 'DOC', 'IDX', 'XRF', 'PREQ', 'LOC', 'MLF', 'FS']
-  };
-  // النشاط بيزوّد عائلات على الأساس
-  var ACTIVITY = {
-    construction: { name: 'إنشاءات ومقاولات', add: ['PTW', 'CHK', 'JSA', 'FS'] },
-    critical: { name: 'المنشآت الحيوية العامة', add: ['ERP', 'FIR', 'ELE', 'OH', 'ENV', 'SEC'] },
-    industry: { name: 'مصنع / صناعة', add: ['ENV', 'OH', 'MLF'] },
-    health: { name: 'منشأة صحية', add: ['OH', 'MLF', 'FS'] },
-    education: { name: 'مدرسة / تعليم', add: ['FS', 'ERP'] },
-    hospitality: { name: 'فندق / ضيافة', add: ['FS', 'ENV'] },
-    infra: { name: 'بنية تحتية', add: ['PTW', 'ENV', 'JSA'] },
-    other: { name: 'أخرى', add: [] }
-  };
-  var SIZE = { small: { name: 'صغير', tiers: ['core'] }, medium: { name: 'متوسط', tiers: ['core', 'mid'] }, large: { name: 'كبير', tiers: ['core', 'mid', 'big'] } };
-  var scopeState = { act: 'construction', size: 'large' };
-
-  function famOf(code) {
-    var m = String(code || '').toUpperCase().match(/^[A-Z]{2,6}-([A-Z0-9]{2,8})-/);
-    return m ? m[1] : 'HSE';
-  }
-  // مستند تقييم المخاطر (RAMS-…) بيتحسب في «تقييم مخاطر» بس.
-  // حروف موضوعه (زي PRC في RAMS-PRC-001) بتتقري غلط كأنها عائلة نوع المستند،
-  // فكان المستند بيتعد مرتين: مرة إجراءات ومرة تقييم مخاطر.
-  function famsOf(code) {
-    var up = String(code || '').toUpperCase();
-    if (up.indexOf('RAMS-') === 0) return ['RA'];
-    return [famOf(up)];
-  }
-  function inScope(d, fams) {
-    var ff = famsOf(d.c);
-    for (var i = 0; i < ff.length; i++) if (fams.indexOf(ff[i]) >= 0) return true;
-    return false;
-  }
-  function requiredFams() {
-    var fams = [];
-    SIZE[scopeState.size].tiers.forEach(function (t) { TIER[t].forEach(function (f) { if (fams.indexOf(f) < 0) fams.push(f); }); });
-    (ACTIVITY[scopeState.act].add || []).forEach(function (f) { if (fams.indexOf(f) < 0) fams.push(f); });
-    return fams;
-  }
-  function renderScope() {
-    if (!$('scope')) return;
-    var fams = requiredFams();
-    var req = DOCS.filter(function (d) { return inScope(d, fams); });
-    var done = 0, known = false;
-    if (state.result && state.result.rows) {
-      known = true;
-      var byCode = {};
-      state.result.rows.slice(1).forEach(function (r) { byCode[r[1]] = r; });
-      req.forEach(function (d) {
-        var r = byCode[d.c];
-        if (r && (r[7] | 0) === 0 && (r[6] | 0) > 0) done++;
-      });
-    }
-    $('scopeStat').innerHTML = 'المطلوب لمشروعك: <b>' + fmt(req.length) + '</b> من ' + fmt(DOCS.length) + ' مستند' +
-      (known ? ' · جاهز <b>' + fmt(done) + '</b> (' + (req.length ? Math.round(done / req.length * 100) : 0) + '%)' : ' · شغّل التعبئة عشان تشوف نسبة الجاهزية');
-    // عائلة بعدد صفر متعرضش (زي قاعدة بيانات الكارت: أي حقل بصفر مش بيظهر)
-    /* كل مستند بيتحسب في فئة واحدة بس (أول فئة ليه) — عشان مجموع الشرائح يساوي الرقم الكبير بالظبط */
-    var cnt = {};
-    req.forEach(function (d) {
-      var f = famsOf(d.c)[0];
-      if (f) cnt[f] = (cnt[f] || 0) + 1;
-    });
-    $('scopeFams').innerHTML = fams.map(function (f) {
-      var n = cnt[f] || 0;
-      return n ? '<span class="fm">' + (FAM_LABEL[f] || f) + ' <b>' + n + '</b></span>' : '';
-    }).join('');
-    var list = $('scopeList');
-    if (list && !list.hidden) {
-      list.innerHTML = req.slice(0, 400).map(function (d) {
-        return '<div class="fr"><b class="code" dir="ltr">' + esc(d.c) + '</b><span>' + esc(d.t) + '</span><i>' + esc(d.f) + '</i></div>';
-      }).join('') || '<div class="fr"><span>مفيش مستندات في النطاق ده.</span></div>';
-    }
-    if ($('scToggle')) $('scToggle').textContent = (list && list.hidden ? 'اعرض' : 'اخفي') + ' المستندات المطلوبة (' + fmt(req.length) + ')';
-  }
-  function saveScope() {
-    try { localStorage.setItem('sf-scope-v1', JSON.stringify(scopeState)); } catch (e) {}
-  }
-  window.__sfScopeApi = {
-    requiredCodes: function () { var fams = requiredFams(); return DOCS.filter(function (d) { return inScope(d, fams); }).map(function (d) { return d.c; }); },
-    rows: function () { return (state && state.result && state.result.rows) || null; },
-    fmt: fmt, fieldEl: function (k) { return document.getElementById('f_' + k); }
-  };
-  function loadScope() {
-    try {
-      var s = JSON.parse(localStorage.getItem('sf-scope-v1') || 'null');
-      if (s && ACTIVITY[s.act]) scopeState.act = s.act;
-      if (s && SIZE[s.size]) scopeState.size = s.size;
-    } catch (e) {}
-  }
-  function initScope() {
-    if (!$('scope')) return;
-    $('scActivity').innerHTML = Object.keys(ACTIVITY).map(function (k) { return '<option value="' + k + '">' + ACTIVITY[k].name + '</option>'; }).join('');
-    $('scSize').innerHTML = Object.keys(SIZE).map(function (k) { return '<option value="' + k + '">' + SIZE[k].name + '</option>'; }).join('');
-    $('scActivity').value = scopeState.act;
-    $('scSize').value = scopeState.size;
-    $('scActivity').onchange = function () { scopeState.act = this.value; renderScope(); saveScope(); };
-    $('scSize').onchange = function () { scopeState.size = this.value; renderScope(); saveScope(); };
-    $('scToggle').onclick = function () { $('scopeList').hidden = !$('scopeList').hidden; renderScope(); };
-    renderScope();
-  }
-
-  /* ---------- فلتر المستندات ---------- */
-  function visibleFields() {
-    return FIELDS.filter(function (f) { return !$(f.wrap).hidden; });
-  }
-  function filledEkeys() {
-    return visibleFields().filter(function (f) {
-      return f.key !== 'code' && ($(f.input).value || '').trim();
-    }).map(function (f) { return f.ek; });
-  }
-  function applyFilter() {
-    if (!$('fltField')) return;
-    var fk = $('fltField').value;
-    var fd = $('fltFolder') ? $('fltFolder').value : '';
-    var q = ($('fltSearch').value || '').trim();
-    var parts = [], why = [];
-    if (fd) {
-      parts.push(function (d) { return d.f === fd; });
-      why.push('مجلد «' + fd.replace(/^\d+-/, '').replace(/-/g, ' ') + '»');
-    }
-    if (fk) {
-      parts.push(function (d) { return d.k.indexOf(fk) >= 0; });
-      var lab = '';
-      Object.keys(FIELD_META).forEach(function (k) { if (FIELD_META[k].ek === fk) lab = FIELD_META[k].label; });
-      why.push('حقل «' + lab + '»');
-    } else {
-      var act = filledEkeys();
-      if (act.length) {
-        parts.push(function (d) { return d.k.some(function (k) { return act.indexOf(k) >= 0; }); });
-        why.push('هتتأثر بالبيانات اللي كتبتها');
-      }
-    }
-    var ql = q.toLowerCase();
-    if (q) {
-      parts.push(function (d) {
-        return (d.t + ' ' + d.c + ' ' + d.f).toLowerCase().indexOf(ql) >= 0 ||
-               (d.x || '').toLowerCase().indexOf(ql) >= 0;
-      });
-      why.push('بحث في النص «' + q + '»');
-    }
-    var pool = parts.length ? DOCS.filter(function (d) { return parts.every(function (f) { return f(d); }); }) : DOCS;
-    var stat = $('fltStat');
-    if (stat) stat.innerHTML = '<b>' + fmt(pool.length) + '</b> من ' + fmt(DOCS.length) + ' مستند — ' + (why.length ? why.join(' + ') : 'كل مستندات الإصدار');
-    var list = $('fltList');
-    if (list && !list.hidden) {
-      list.innerHTML = pool.slice(0, 400).map(function (d) {
-        var snip = '';
-        if (ql && (d.x || '').toLowerCase().indexOf(ql) >= 0) {
-          var i = (d.x || '').toLowerCase().indexOf(ql);
-          var a = Math.max(0, i - 45), b = Math.min(d.x.length, i + ql.length + 75);
-          snip = '<u>' + esc(d.x.slice(a, b)) + '</u>';
-        }
-        return '<div class="fr"><b class="code" dir="ltr">' + esc(d.c) + '</b><span>' + esc(d.t) +
-          (snip ? '<em class="snip">…' + snip + '…</em>' : '') + '</span><i>' + esc(d.f) + '</i></div>';
-      }).join('') || '<div class="fr empty">مفيش مستند بالفلتر ده.</div>';
-    }
-    if ($('fltToggle')) $('fltToggle').textContent = (list && list.hidden ? 'اعرض' : 'اخفي') + ' المستندات (' + fmt(pool.length) + ')';
-  }
-  function initFilters() {
-    if (!$('fltField')) return;
-    var opts = '<option value="">كل الحقول</option>';
-    CATALOG.forEach(function (f) {
-      opts += '<option value="' + esc(f.key) + '">' + esc(f.label) + ' — ' + f.docs + ' مستند</option>';
-    });
-    $('fltField').innerHTML = opts;
-    if ($('fltFolder')) {
-      var fds = [];
-      DOCS.forEach(function (d) { if (d.f && fds.indexOf(d.f) < 0) fds.push(d.f); });
-      fds.sort();
-      $('fltFolder').innerHTML = '<option value="">كل المجلدات</option>' +
-        fds.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join('');
-      $('fltFolder').onchange = applyFilter;
-    }
-    $('fltField').onchange = applyFilter;
-    $('fltSearch').oninput = applyFilter;
-    $('fltClear').onclick = function () {
-      $('fltField').value = ''; $('fltSearch').value = '';
-      if ($('fltFolder')) $('fltFolder').value = '';
-      applyFilter();
-    };
-    $('fltToggle').onclick = function () {
-      $('fltList').hidden = !$('fltList').hidden;
-      applyFilter();
-    };
-    $('fltStat').onclick = $('fltToggle').onclick;
-    applyFilter();
-  }
-
-  /* ---------- حفظ واسترجاع البطاقة ---------- */
-  function cardData() {
-    return {
-      kind: 'safety-file-card', version: 1,
-      edition: EDITION, type: state.type,
-      country: $('geoCountry') ? $('geoCountry').value : '',
-      region: $('geoRegion') ? $('geoRegion').value : '',
-      city: $('geoCity') ? $('geoCity').value : '',
-      values: readFields(),
-      savedAt: new Date().toISOString()
-    };
-  }
-  function loadCard(data) {
-    if (!data || data.kind !== 'safety-file-card' || !data.values) { toast('الملف ده مش بطاقة بيانات للبرنامج.'); return; }
-    if (data.type && TYPES[data.type]) applyType(data.type);
-    if (data.country && $('geoCountry') && GEO[data.country]) {
-      $('geoCountry').value = data.country;
-      fillSelect($('geoRegion'), regionsOf(data.country), data.region, '— المحافظة / المنطقة —');
-      fillSelect($('geoCity'), citiesOf(data.country, $('geoRegion').value), data.city, '— المدينة —');
-    }
-    Object.keys(data.values).forEach(function (k) {
-      var el = $('f_' + k);
-      if (el) el.value = data.values[k] || '';
-    });
-    paintAll(false);
-    applyFilter();
-    toast('اترسترت البطاقة' + (data.savedAt ? ' — محفوظة ' + data.savedAt.slice(0, 10) : '') + '.');
-  }
-
-  /* ---------- حفظ تلقائي لبيانات البطاقة (localStorage) ---------- */
-  var DRAFT_KEY = 'sf-draft-v1', draftTimer = null;
-  function saveDraft() {
-    clearTimeout(draftTimer);
-    draftTimer = setTimeout(function () {
-      try {
-        var d = cardData();
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
-      } catch (e) {}
-    }, 400);
-  }
-  function restoreDraft() {
-    var raw = null;
-    try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) { raw = null; }
-    if (!raw) return false;
-    var d = null;
-    try { d = JSON.parse(raw); } catch (e) { return false; }
-    if (!d || d.kind !== 'safety-file-card' || !d.values) return false;
-    var any = Object.keys(d.values).some(function (k) { return (d.values[k] || '').trim(); });
-    if (!any) return false;
-    if (d.type && TYPES[d.type]) applyType(d.type);
-    if (d.country && $('geoCountry') && GEO[d.country]) {
-      $('geoCountry').value = d.country;
-      fillSelect($('geoRegion'), regionsOf(d.country), d.region, '— المحافظة / المنطقة —');
-      fillSelect($('geoCity'), citiesOf(d.country, $('geoRegion').value), d.city, '— المدينة —');
-    }
-    Object.keys(d.values).forEach(function (k) {
-      var el = $('f_' + k);
-      if (el && !$(FIELDS.filter(function (f) { return f.key === k; }).map(function (f) { return f.wrap; })[0] || '').hidden) el.value = d.values[k] || '';
-    });
-    paintAll(false);
-    applyFilter();
-    return true;
-  }
-  function clearDraft() {
-    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
-  }
-  function readFields() {
-    var v = {};
-    FIELDS.forEach(function (f) {
-      v[f.key] = $(f.wrap).hidden ? '' : ($(f.input).value || '').trim();
-    });
-    return v;
-  }
-  function isBadCode(v) { return v && v.toUpperCase() === 'PRJ-2027-014'; }
-
-  var MSG_DEFAULT = {};
-  function paintField(f, touched) {
-    var el = $(f.input), wrap = $(f.wrap);
-    if (wrap.hidden) { wrap.classList.remove('ok', 'err'); return; }
-    var v = (el.value || '').trim();
-    var invalid = (isReq(f.key) && (!v || (f.key === 'code' && isBadCode(v))));
-    var msg = wrap.querySelector('.msg');
-    if (msg) {
-      if (!MSG_DEFAULT[f.key]) MSG_DEFAULT[f.key] = msg.textContent;
-      msg.textContent = (invalid && touched) ? 'الحقل ده مطلوب — اكتبه قبل التشغيل.' : MSG_DEFAULT[f.key];
-    }
-    wrap.classList.toggle('ok', !!v && !invalid);
-    wrap.classList.toggle('err', !!invalid && !!touched);
-  }
-  // النجمة تظهر على الحقول الإجبارية بس — مش على كل حقل
-  function paintStars() {
-    FIELDS.forEach(function (f) {
-      var w = $(f.wrap); if (!w) return;
-      var b = w.querySelector('.req'); if (!b) return;
-      b.style.display = (isReq(f.key) && !w.hidden) ? '' : 'none';
-    });
-  }
-  function paintAll(touched) {
-    FIELDS.forEach(function (f) { paintField(f, touched); });
-    paintStars();
-    paintPreview();
-    paintRing();
-  }
-
-  var PREVIEW_EMPTY = {
-    company: 'لسه فاضية', project: 'اسم المشروع هيظهر هنا',
-    code: '—', site: '—', client: '—', safety: '—'
-  };
-  function paintPreview() {
-    var v = readFields();
-    FIELDS.forEach(function (f) {
-      var el = $(PREVIEW[f.key]);
-      if (!el) return;
-      var val = v[f.key];
-      el.textContent = val || PREVIEW_EMPTY[f.key];
-      el.classList.toggle('empty', !val);
-    });
-    var ch = $('pvRowClient');
-    if (ch) ch.hidden = (TYPES[state.type].hidden || []).indexOf('client') >= 0;
-  }
-
-  function paintRing() {
-    var req = FIELDS.filter(function (f) { return isReq(f.key) && !$(f.wrap).hidden; });
-    var done = req.filter(function (f) {
-      var v = ($(f.input).value || '').trim();
-      return v && !(f.key === 'code' && isBadCode(v));
-    }).length;
-    var C = 97.4;
-    $('ringFill').style.strokeDashoffset = String(C - (C * done / Math.max(1, req.length)));
-    $('reqDone').textContent = done;
-    if ($('reqTotal')) $('reqTotal').textContent = req.length;
-  }
-
-  function validateAll() {
-    var v = readFields(), bad = null;
-    FIELDS.forEach(function (f) {
-      if ($(f.wrap).hidden) return;
-      paintField(f, true);
-      var el = $(f.input);
-      var empty = !v[f.key] || (f.key === 'code' && isBadCode(v[f.key]));
-      if (isReq(f.key) && empty && !bad) bad = el;
-    });
-    if (bad) {
-      bad.focus();
-      try { bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { bad.scrollIntoView(); }
-      return null;
-    }
-    return v;
-  }
-
-  /* ---------- نوع الجهة ---------- */
-  function renderTypes() {
-    var box = $('typeChips');
-    if (!box) return;
-    box.innerHTML = '';
-    TYPE_ORDER.forEach(function (k) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip' + (k === state.type ? ' active' : '');
-      b.appendChild(document.createTextNode(TYPES[k].name));
-      b.onclick = function () { applyType(k); };
-      box.appendChild(b);
-    });
-  }
-
-  function applyType(k) {
-    if (!TYPES[k]) return;
-    state.type = k;
-    var T = TYPES[k];
-    FIELDS.forEach(function (f) {
-      var cfg = T.fields[f.key];
-      var wrap = $(f.wrap);
-      if (cfg) {
-        var lt = wrap.querySelector('.lt');
-        if (lt) lt.textContent = cfg.l;
-        var el = $(f.input);
-        if (cfg.p) el.placeholder = cfg.p;
-        var msg = wrap.querySelector('.msg');
-        if (msg && cfg.h != null) { msg.textContent = cfg.h; MSG_DEFAULT[f.key] = cfg.h; }
-      }
-      var hide = (T.hidden || []).indexOf(f.key) >= 0;
-      wrap.hidden = hide;
-      if (hide) { $(f.input).value = ''; wrap.classList.remove('ok', 'err'); }
-    });
-    if ($('formTitleTxt')) $('formTitleTxt').textContent = T.title;
-    if ($('heroAccent')) $('heroAccent').textContent = T.hero;
-    var pv = T.preview || {};
-    if ($('pvLblCode') && pv.code) $('pvLblCode').textContent = pv.code;
-    if ($('pvLblSite') && pv.site) $('pvLblSite').textContent = pv.site;
-    if ($('pvLblClient') && pv.client) $('pvLblClient').textContent = pv.client;
-    if ($('pvLblSafety') && pv.safety) $('pvLblSafety').textContent = pv.safety;
-    PREVIEW_EMPTY.project = (k === 'project') ? 'اسم المشروع هيظهر هنا' : 'اختياري — لو الملف للمنشأة كلها';
-    renderTypes();
-    paintAll(false);
-    $('demoBanner').hidden = true;
-  }
-
-  function bindField(f) {
-    var el = $(f.input);
-    if (!el) return;
-    el.addEventListener('input', function () { paintField(f, true); paintPreview(); paintRing(); applyFilter(); saveDraft(); });
-    el.addEventListener('blur', function () { paintField(f, true); });
-    el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); if (!state.busy) $('btnRun').click(); }
-    });
-  }
-
-  /* ---------- بيانات وهمية ---------- */
-  $('btnDummy').onclick = function () {
-    var map = { company: 'f_company', code: 'f_code', project: 'f_project', site: 'f_site', client: 'f_client', safety: 'f_safety', pm: 'f_pm' };
-    var d = TYPES[state.type].dummy;
-    Object.keys(d).forEach(function (k) {
-      if (!map[k]) return;
-      var el = $(map[k]);
-      var field = el.closest('.field');
-      if (field && field.hidden) return;
-      el.value = d[k];
-    });
-    paintAll(false);
-    saveDraft();
-    $('demoBanner').hidden = false;
-    toast('اتملّت ببيانات تجريبية — اضغط «ابدأ التعبئة» وشوف النتيجة.');
-  };
-  $('demoClose').onclick = function () { $('demoBanner').hidden = true; };
-  if ($('btnClearDraft')) $('btnClearDraft').onclick = function () {
-    clearDraft();
-    FIELDS.forEach(function (f) { var el = $(f.input); if (el) el.value = ''; });
-    paintAll(false); applyFilter();
-    toast('اتمسحت البيانات المحفوظة على الجهاز.');
-  };
-
-  /* ---------- إضافة إصدار من مجلد ---------- */
-  $('addEdition').onclick = function () { $('editionInput').click(); };
-  $('editionInput').addEventListener('change', function (ev) {
-    var files = Array.prototype.slice.call(ev.target.files || []);
-    if (!files.length) return;
-    var added = 0, skipped = 0;
-    files.forEach(function (f) {
-      var rel = f.webkitRelativePath || '';
-      var parts = rel.split('/');
-      if (parts.length > 1 && /أرشيف|archive/i.test(parts[0])) rel = parts.slice(1).join('/');
-      if (rel.split('/').length < 2) { skipped++; return; }
-      state.pending = state.pending || [];
-      state.pending.push({ path: rel, file: f });
-      added++;
-    });
-    if (!added) { toast('اختار مجلد الإصدار نفسه (اللي جواه مجلدات المستندات) — مش الملفات لوحدها.'); return; }
-    toast('اتضاف ' + added + ' ملف من المجلد' + (skipped ? ' (واتجاهل ' + skipped + ' برّه مجلد إصدار)' : '') + '. جارٍ القراءة…');
-    readPending();
-  });
-
-  function readPending() {
-    var list = state.pending || [];
-    if (!list.length) return;
-    state.pending = [];
-    var out = [], i = 0;
-    function step() {
-      if (i >= list.length) {
-        state.archive = state.archive.concat(out);
-        setEditions(state.archive.map(function (f) { return f.path; }));
-        var eds = {};
-        out.forEach(function (f) { eds[f.path.split('/')[0]] = 1; });
-        var edName = Object.keys(eds)[0];
-        if (edName) {
-          state.added = state.added || {};
-          state.added[edName] = out;
-          state.edition = edName;
-          SF_EDITIONS.save(edName, out);
-          SF_EDITIONS.merge(state, setEditions, state.archive.map(function (f) { return f.path; }));
-        }
-        toast('اتضاف إصدار: ' + Object.keys(eds).join('، '));
-        return;
-      }
-      var item = list[i++];
-      item.file.arrayBuffer().then(function (buf) {
-        out.push({ path: item.path, data: new Uint8Array(buf) });
-        if (i % 20 === 0) setTimeout(step, 0); else step();
-      }).catch(function () { step(); });
-    }
-    step();
-  }
-
-  /* ---------- التنقل بين الشاشات ---------- */
-  function show(view) {
-    ['viewForm', 'viewRun', 'viewDone'].forEach(function (id) {
-      var el = $(id);
-      el.hidden = id !== ('view' + view.charAt(0).toUpperCase() + view.slice(1));
-      el.classList.remove('view-in');
-    });
-    var cur = $('view' + view.charAt(0).toUpperCase() + view.slice(1));
-    void cur.offsetWidth;
-    cur.classList.add('view-in');
-  }
-
-  function setStage(n) {
-    var box = $('stages');
-    if (!box) return;
-    Array.prototype.forEach.call(box.children, function (el) {
-      var i = +el.getAttribute('data-s');
-      el.classList.toggle('done', i < n);
-      el.classList.toggle('active', i === n);
-    });
-  }
-
-  function setProgress(pct, countText, docName) {
-    pct = Math.max(0, Math.min(100, pct));
-    $('barFill').style.width = pct + '%';
-    $('pct').textContent = String(Math.round(pct));
-    if (countText != null) $('runCount').textContent = countText;
-    if (docName != null && docName) $('runDoc').textContent = docName;
-  }
-
-  function etaText(ms) {
-    var s = Math.max(1, Math.round(ms / 1000));
-    if (s < 3) return 'الباقي لحظات';
-    if (s < 60) return 'الباقي ' + s + ' ثانية';
-    var m = Math.round(s / 60);
-    return 'الباقي ' + m + ' دقيقة';
-  }
-
-  var recent = [];
-  function pushRecent(title) {
-    if (!title) return;
-    if (recent[0] === title) return;
-    recent.unshift(title);
-    recent = recent.slice(0, 3);
-    var box = $('recentList');
-    box.innerHTML = '';
-    recent.slice(1).forEach(function (t) {
-      var d = document.createElement('div');
-      d.className = 'r';
-      d.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
-      var s = document.createElement('span');
-      s.textContent = t;
-      d.appendChild(s);
-      box.appendChild(d);
-    });
-  }
-
-  /* ---------- التشغيل ---------- */
-  $('btnRun').onclick = function () {
-    if (state.busy) return;
-    var v = validateAll();
-    if (!v) { toast('فيه خانة إجبارية فاضية — شوف الحقول المعلّمة بالأحمر.'); return; }
-    if (!state.edition) { toast('مفيش إصدار متاح جوه الملف.'); return; }
-    if (typeof DecompressionStream === 'undefined') {
-      toast('المتصفح ده قديم شوية. افتح الملف بـ Edge أو Chrome حديث.');
-      return;
-    }
-    state.busy = true;
-    $('btnRun').disabled = true;
-    state.startedAt = Date.now();
-    recent = [];
-    $('recentList').innerHTML = '';
-    show('run');
-    $('runTitle').textContent = 'جارٍ تجهيز المكتبة…';
-    $('runStage').textContent = 'فك الأرشيف وقراءة المستندات';
-    $('etaText').textContent = 'جارٍ التقدير…';
-    $('runDoc').textContent = 'جارٍ فتح الأرشيف…';
-    setStage(0);
-    var cur = currentEdition() || { docx: 0 };
-    setProgress(0, '0 / ' + fmt(cur.docx));
-
-    var labelMap = JSON.parse($('labelmap').textContent);
-    var values = {};
-    FIELDS.forEach(function (f) {
-      values[VALUE_KEY[f.key] || f.key] = v[f.key] || '';
-    });
-    values.code = v.code;
-
-    setTimeout(function () {
-      SF_EDITIONS.entriesFor(state, state.edition).then(function (archive) {
-        setStage(1);
-        $('runTitle').textContent = 'جارٍ تعبئة المستندات…';
-        $('runStage').textContent = 'كل مستند بيتفتح، بيتعبّى، وبيتقفل من جديد';
-        var labelByEk = {};
-        Object.keys(FIELD_META).forEach(function (k) { labelByEk[FIELD_META[k].ek] = FIELD_META[k].label; });
-        return SFEngine.run({
-          archive: archive,
-          edition: state.edition,
-          values: values,
-          labelMap: labelMap,
-          extraDocs: (function () { try { return JSON.parse($('extraDocs').textContent || '[]'); } catch (e) { return []; } })(),
-          fieldLabels: labelByEk,
-          onProgress: function (done, total, title) {
-            var elapsed = Date.now() - state.startedAt;
-            setProgress(done / total * 100, fmt(done) + ' / ' + fmt(total), title || '');
-            pushRecent(title || '');
-            if (done > 0 && done < total) $('etaText').textContent = etaText(elapsed / done * (total - done));
-            else if (done >= total) { $('etaText').textContent = 'بنجهّز الملف النهائي…'; setStage(2); }
-          }
-        });
-      }).then(function (res) {
-        finish(res, v);
-        try { if (window.__sfPaintReady) window.__sfPaintReady(); } catch (e) {}
-      }).catch(function (err) {
-        state.busy = false;
-        $('btnRun').disabled = false;
-        show('form');
-        toast('التشغيل وقف: ' + (err && err.message ? err.message : 'خطأ غير معروف') + ' — البيانات زي ما هي، جرّب تاني.');
-        console.error(err);
-      });
-    }, 60);
-  };
-
-  function countUp(el, to) {
-    var from = 0, t0 = performance.now(), dur = 760;
-    function frame(t) {
-      var p = Math.min(1, (t - t0) / dur);
-      var e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(Math.round(from + (to - from) * e));
-      if (p < 1) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  function renderDash(rows) {
-    if (!$('dash')) return;
-    var body = rows.slice(1);
-    var full = 0, part = 0, empty = 0, noField = 0, items = [];
-    body.forEach(function (r) {
-      var filled = r[6] | 0, left = r[7] | 0;
-      if (filled === 0 && left === 0) { noField++; return; }
-      if (left === 0) full++;
-      else if (filled > 0) part++;
-      else empty++;
-      if (left > 0) items.push({ code: r[1], title: r[2], left: left, filled: filled });
-    });
-    var withFields = full + part + empty;
-    var pct = withFields ? Math.round(full / withFields * 100) : 0;
-    $('dashFull').textContent = fmt(full);
-    $('dashPart').textContent = fmt(part);
-    $('dashEmpty').textContent = fmt(empty);
-    $('dashNoField').textContent = fmt(noField);
-    $('dashReady').textContent = 'الجاهزية ' + pct + '% — ' + fmt(full) + ' من ' + fmt(withFields) + ' مستند فيه حقول هوية';
-    $('dashFill').style.width = pct + '%';
-    items.sort(function (a, b) { return b.left - a.left; });
-    $('dashList').innerHTML = items.slice(0, 40).map(function (it) {
-      return '<div class="dr"><b class="code" dir="ltr">' + esc(it.code) + '</b><span>' + esc(it.title) +
-        '</span><i>' + fmt(it.filled) + ' متعبّأ</i><em>' + fmt(it.left) + ' فاضي</em></div>';
-    }).join('') || '<div class="dr"><span>كل المستندات اللي فيها حقول اتعبّأت بالكامل.</span></div>';
-  }
-
-  function finish(res, v) {
-    state.result = res;
-    state.busy = false;
-    $('btnRun').disabled = false;
-    var s = res.stats;
-    countUp($('stDocs'), s.docx);
-    countUp($('stFilled'), s.filled);
-    countUp($('stLeft'), s.left);
-    $('doneSub').innerHTML = 'إصدار ' + esc(edLabel(state.edition)) + ' · ' + esc(v.company) + ' · <bdi dir="ltr">' + esc(v.code) + '</bdi>';
-    $('doneSub2').textContent = s.withCode + ' من ' + s.docx + ' مستند فيهم كود المشروع في الفوتر · '
-      + s.xlsx + ' ملفات Excel منقولة زي ما هي · الملف ' + (res.zipBytes.length / 1048576).toFixed(1) + ' ميجا';
-    $('doneCode').textContent = res.safeCode;
-var warn = $('codeWarn');
-    if (warn) {
-      var ratio = s.docx ? (s.withCode / s.docx) : 0;
-      if (s.docx && ratio === 0) {
-        warn.hidden = false;
-        $('codeWarnTxt').textContent = 'الأرشيف ده مفيهوش خانة كود المشروع (PRJCODE) في أي مستند — يعني ' + s.docx + ' مستند هيطلعوا من غير الكود في الترويسة والتذييل. الملف ده مش جاهز للتسليم؛ رجّعه للإنتاج.';
-      } else if (s.docx && ratio < 0.5) {
-        warn.hidden = false;
-        $('codeWarnTxt').textContent = s.withCode + ' من ' + s.docx + ' مستند بس فيهم كود المشروع — المفروض يكونوا كلهم. راجع الأرشيف قبل التسليم.';
-      } else {
-        warn.hidden = true;
-      }
-    }
-        var tags = $('leftTags');
-    tags.innerHTML = '';
-    var shown = res.topLeft.filter(function (t) {
-      return t[0].indexOf('(نص حر)') < 0 && t[0].indexOf('(بدون تسمية)') < 0;
-    }).slice(0, 8);
-    shown.forEach(function (t) {
-      var d = document.createElement('span');
-      d.className = 'tag';
-      d.appendChild(document.createTextNode(t[0]));
-      var b = document.createElement('b');
-      b.textContent = t[1];
-      d.appendChild(b);
-      tags.appendChild(d);
-    });
-    $('leftTags').closest('.ll').hidden = !shown.length;
-    renderDash(res.rows || []);
-    renderScope();
-    show('done');
-    setProgress(100, '', '');
-    toast('خلصت التعبئة — الملف جاهز للتنزيل.');
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-  }
-
-  $('btnDownload').onclick = function () {
-    var r = state.result;
-    if (!r) return;
-    var blob = new Blob([r.zipBytes], { type: 'application/zip' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = asciiName(r.safeCode, 'safety-file') + '.zip';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
-    toast('بنزّل ' + r.safeCode + '.zip — فك ضغطه وشوف مجلد المستندات.');
-  };
-
-  var PV_LABEL = {};
-  function pvInit() {
-    var doc = null;
-    try { doc = $('previewFrame').contentDocument; } catch (e) { doc = null; }
-    if (!doc) return;
-    var docs = [].slice.call(doc.querySelectorAll('.doc'));
-    var keys = [];
-    docs.forEach(function (d) {
-      (d.getAttribute('data-k') || '').split(' ').forEach(function (k) { if (k && keys.indexOf(k) < 0) keys.push(k); });
-    });
-    keys.sort(function (a, b) { return (PV_LABEL[a] || a).localeCompare(PV_LABEL[b] || b, 'ar'); });
-    var sel = $('pvField');
-    var keep = sel.value;
-    sel.innerHTML = '<option value="">كل المستندات</option>' + keys.map(function (k) {
-      return '<option value="' + k + '">' + (PV_LABEL[k] || k) + '</option>';
-    }).join('');
-    if (keep && keys.indexOf(keep) >= 0) sel.value = keep;
-    pvRun();
-  }
-  function pvRun() {
-    var doc = null;
-    try { doc = $('previewFrame').contentDocument; } catch (e) { doc = null; }
-    if (!doc) return;
-    var k = $('pvField').value, q = ($('pvQ').value || '').trim().toLowerCase(), n = 0;
-    var docs = [].slice.call(doc.querySelectorAll('.doc'));
-    docs.forEach(function (d) {
-      var ok = !k || (' ' + (d.getAttribute('data-k') || '') + ' ').indexOf(' ' + k + ' ') > -1;
-      if (ok && q) ok = (d.textContent || '').toLowerCase().indexOf(q) > -1;
-      d.classList.toggle('hide', !ok);
-      if (ok) n++;
-    });
-    $('pvCount').textContent = n + ' / ' + docs.length;
-  }
-  $('pvField').onchange = pvRun;
-  $('pvQ').oninput = pvRun;
-  $('btnPreview').onclick = function () {
-    if (!state.result) return;
-    PV_LABEL = {};
-    Object.keys(FIELD_META).forEach(function (k) { PV_LABEL[FIELD_META[k].ek] = FIELD_META[k].label; });
-    $('overlay').hidden = false;
-    $('previewFrame').onload = function () { setTimeout(pvInit, 120); };
-    $('previewFrame').srcdoc = state.result.previewHtml;
-  };
-  $('overlayClose').onclick = function () { $('overlay').hidden = true; $('previewFrame').srcdoc = ''; };
-  $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) $('overlayClose').click(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('overlay').hidden) $('overlayClose').click(); });
-
-  $('btnAgain').onclick = function () {
-    show('form');
-    state.result = null;
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-  };
-
-  /* ---------- أزرار البطاقة ---------- */
-  if ($('btnSaveCard')) $('btnSaveCard').onclick = function () {
-    var blob = new Blob([JSON.stringify(cardData(), null, 1)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    var nm = (readFields().company || 'بطاقة').replace(/[\\/:*?"<>|]/g, '-');
-    a.href = url; a.download = 'safety-file-card-' + asciiName(nm, 'card') + '.json';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 3000);
-    toast('نزّلت البطاقة — استرجعها في أي وقت من نفس الزر.');
-  };
-  if ($('btnLoadCard')) $('btnLoadCard').onclick = function () { $('cardInput').click(); };
-  if ($('cardInput')) $('cardInput').addEventListener('change', function (ev) {
-    var f = (ev.target.files || [])[0];
-    if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function () { try { loadCard(JSON.parse(String(rd.result))); } catch (e) { toast('الملف مش JSON صالح.'); } };
-    rd.readAsText(f);
-    ev.target.value = '';
-  });
-
-  /* ---------- الإقلاع ---------- */
-  function boot() {
-    if (window.__sfBooted) return;   // متتنفذش مرتين
-    window.__sfBooted = true;
-    try {
-      var t0 = Date.now();
-      var bytes = b64ToBytes($('archiveB64').textContent.replace(/\s+/g, ''));
-      state.bytes = bytes;
-      var names = SFEngine.zipNames(bytes);
-      state.archive = [];
-      setEditions(names);
-      SF_EDITIONS.merge(state, setEditions, names).then(function (rows) {
-        if (rows.length && state.edition && state.added && state.added[state.edition]) { /* إصدار محفوظ مختار */ }
-      });
-      buildCard();
-      initGeo();
-      initFilters();
-      initScope();
-      loadScope();
-      initScope();
-      applyType('project');
-      paintAll(false);
-      applyFilter();
-      if (restoreDraft()) toast('استرجعنا آخر بيانات كتبتها على الجهاز.');
-      /* التوست يظهر بس لما يكون فيه أرشيف محمّل فعلًا — الزائر في النسخة الأونلاين مش بيعمل حاجة */
-      if (names.length && !state.editions.length) toast('مفيش إصدار جوه الأرشيف — الملف ممكن يكون ناقص.');
-      console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
-      try { performance.mark('sf-ready'); performance.measure('sf-ready', 'navigationStart', 'sf-ready'); } catch (e) {}
-    } catch (err) {
-      // الخطأ يبان على شاشة التحميل نفسها، مش في toast مستخبي وراها
-      var boots0 = document.querySelectorAll('#boot');
-      for (var k = 0; k < boots0.length; k++) {
-        var t = boots0[k].querySelector('.bootmsg, p, div');
-        if (t) t.textContent = 'تعذّر فتح الأرشيف المدمج: ' + ((err && err.message) || err) + ' — نزّل الملف تاني وجرّب.';
-      }
-      toast('مش قادر أفتح الأرشيف المدمج. نزّل الملف تاني وجرّب.');
-      console.error(err);
-    }
-    // فيه أكتر من نسخة واجهة في الملف الواحد (عربي/إنجليزي) وكلها فيها #boot —
-    // لازم كلها تتشال، وإلا واحدة تفضل على الشاشة
-    var boots = document.querySelectorAll('#boot');
-    for (var i = 0; i < boots.length; i++) {
-      (function (b) {
-        if (!b) return;
-        b.classList.add('gone');
-        setTimeout(function () { if (b && b.isConnected && b.parentNode) b.parentNode.removeChild(b); }, 600);
-      })(boots[i]);
-    }
-  }
-  if (typeof window.__sfWhenArchiveReady === 'function') window.__sfWhenArchiveReady(boot);
-  else if (document.readyState === 'loading') window.addEventListener('load', function () { setTimeout(boot, 40); });
-  else setTimeout(boot, 40);
-})();
-  },
-  en: function () {
-(function () {
-  'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var toastEl = $('toast'), toastTimer = null;
-
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 4400);
-  }
-  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  // أسماء الملفات النازلة: كروم بيرمي الاسم العربي ويحط "download" بدون امتداد
-  function asciiName(s, fallback) {
-    var t = String(s == null ? '' : s).replace(/[^\x20-\x7E]/g, '').replace(/[\\/:*?"<>|]/g, '-')
-      .replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
-    return t || (fallback || 'safety-file');
-  }
-  window.__sfAsciiName = asciiName;
-  window.addEventListener('error', function (e) {
-    toast('Unexpected error: ' + (e.message || 'unknown') + ' — try reloading the page.');
-  });
-
-  var DUMMY = {
-    company: 'Horizon General Contracting',
-    code: 'PRJ-DEMO-001',
-    project: 'Administrative building — Phase 2',
-    site: 'Ain Sokhna Industrial Zone',
-    client: 'Silone Development',
-    safety: 'Ahmed Sami',
-    hse: 'Sara Hassan',
-    pm: 'Karim Abdallah'
-  };
-
-  var TYPES = {
-    project: {
-      name: 'Project / Contracting', title: 'Project details', hero: 'in your company name and project code',
-      req: ['company', 'code', 'project'], hidden: [],
-      fields: {
-        company: { l: 'Company name', h: 'Written into the header of every document.', p: 'Nile Construction Co.' },
-        code: { l: 'Project code', h: 'Replaces PRJCODE in the footer of every document.', p: 'PRJ-2027-014' },
-        project: { l: 'Project name', h: 'As written in the contract and correspondence.', p: 'Steel structure — Phase 2' },
-        site: { l: 'Location / area', h: 'Left empty, it stays "To be completed on site".', p: 'Ain Sokhna' },
-        client: { l: 'Client / main contractor', h: 'Optional — stays "To be completed on site".', p: 'Silone Egypt' },
-        safety: { l: 'Safety officer', h: 'Leave empty if written by hand on site.', p: 'Ahmed Salem' },
-        pm: { l: 'Project manager', h: 'Optional.', p: 'Karim Fouad' }
-      },
-      preview: { code: 'Project code', site: 'Location', client: 'Client', safety: 'Safety officer' },
-      dummy: DUMMY
-    },
-    factory: {
-      name: 'Factory', title: 'Facility details', hero: 'in your facility name and its code',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'Factory name', h: 'Written into the header of every document.', p: 'Delta Food Industries' },
-        code: { l: 'Facility code', h: 'Replaces PRJCODE in the footer of every document.', p: 'FAC-2027-006' },
-        project: { l: 'Production line or building', h: 'Optional — empty covers the whole factory.', p: 'Packaging line 2' },
-        site: { l: 'Location / address', h: 'Left empty, it stays "To be completed on site".', p: '10th of Ramadan City' },
-        safety: { l: 'Safety officer', h: 'Leave it empty if it will be written by hand.', p: 'Tarek Said' },
-        pm: { l: 'Factory manager', h: 'Optional.', p: 'Walid Abdel Hamid' }
-      },
-      preview: { code: 'Facility code', site: 'Location', client: 'Client', safety: 'Safety officer' },
-      dummy: { company: 'Delta Food Industries', code: 'PRJ-DEMO-001', project: 'Packaging line 2', site: '10th of Ramadan City', safety: 'Tarek Said', hse: 'Sara Hassan', pm: 'Walid Abdel Hamid' }
-    },
-    hospital: {
-      name: 'Hospital', title: 'Facility details', hero: 'in your facility name and its code',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'Facility name', h: 'As written on the licence.', p: 'Al Amal Specialist Hospital' },
-        code: { l: 'Facility code', h: 'Replaces PRJCODE in the footer of every document.', p: 'HSP-2027-011' },
-        project: { l: 'Department or unit', h: 'Optional — empty covers the whole hospital.', p: 'Emergency department' },
-        site: { l: 'Address', h: 'Left empty, it stays "To be completed on site".', p: 'Maadi, Cairo' },
-        safety: { l: 'HSE officer — site', h: 'Leave it empty if it will be written by hand.', p: 'Hala Mounir' },
-        pm: { l: 'Facility manager', h: 'Optional.', p: 'Sherif Adel' }
-      },
-      preview: { code: 'Facility code', site: 'Address', client: 'Client', safety: 'HSE officer' },
-      dummy: { company: 'Al Amal Specialist Hospital', code: 'PRJ-DEMO-001', project: 'Emergency department', site: 'Maadi, Cairo', safety: 'Hala Mounir', hse: 'Sara Hassan', pm: 'Sherif Adel' }
-    },
-    school: {
-      name: 'School', title: 'School details', hero: 'in your school name and its code',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'School name', h: 'Written into the header of every document.', p: 'Al Noor International School' },
-        code: { l: 'School code', h: 'Replaces PRJCODE in the footer of every document.', p: 'SCH-2027-003' },
-        project: { l: 'Building or stage', h: 'Optional — empty covers the whole school.', p: 'Middle school building' },
-        site: { l: 'Address', h: 'Left empty, it stays "To be completed on site".', p: 'Sheikh Zayed, Giza' },
-        safety: { l: 'Safety officer', h: 'Leave it empty if it will be written by hand.', p: 'Mona Fathy' },
-        pm: { l: 'School principal', h: 'Optional.', p: 'Khaled Ramadan' }
-      },
-      preview: { code: 'School code', site: 'Address', client: 'Client', safety: 'Safety officer' },
-      dummy: { company: 'Al Noor International School', code: 'PRJ-DEMO-001', project: 'Middle school building', site: 'Sheikh Zayed, Giza', safety: 'Mona Fathy', hse: 'Sara Hassan', pm: 'Khaled Ramadan' }
-    },
-    hotel: {
-      name: 'Hotel', title: 'Hotel details', hero: 'in your hotel name and its code',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'Hotel name', h: 'Written into the header of every document.', p: 'Coral Beach Hotel' },
-        code: { l: 'Hotel code', h: 'Replaces PRJCODE in the footer of every document.', p: 'HTL-2027-009' },
-        project: { l: 'Building or wing', h: 'Optional — empty covers the whole hotel.', p: 'Sea wing — 3rd floor' },
-        site: { l: 'Address', h: 'Left empty, it stays "To be completed on site".', p: 'Sharm El Sheikh' },
-        safety: { l: 'Safety officer', h: 'Leave it empty if it will be written by hand.', p: 'Amr Lotfy' },
-        pm: { l: 'Hotel manager', h: 'Optional.', p: 'Sameh Gamal' }
-      },
-      preview: { code: 'Hotel code', site: 'Address', client: 'Client', safety: 'Safety officer' },
-      dummy: { company: 'Coral Beach Hotel', code: 'PRJ-DEMO-001', project: 'Sea wing — 3rd floor', site: 'Sharm El Sheikh', safety: 'Amr Lotfy', hse: 'Sara Hassan', pm: 'Sameh Gamal' }
-    },
-    office: {
-      name: 'Office building', title: 'Building details', hero: 'in your building name and its code',
-      req: ['company', 'code'], hidden: ['client'],
-      fields: {
-        company: { l: 'Building or company name', h: 'Written into the header of every document.', p: 'Nile Tower Offices' },
-        code: { l: 'Building code', h: 'Replaces PRJCODE in the footer of every document.', p: 'BLD-2027-002' },
-        project: { l: 'Building or floor', h: 'Optional — empty covers the whole building.', p: '12th floor' },
-        site: { l: 'Address', h: 'Left empty, it stays "To be completed on site".', p: 'Downtown Cairo' },
-        safety: { l: 'Safety officer', h: 'Leave it empty if it will be written by hand.', p: 'Hisham Anwar' },
-        pm: { l: 'Building manager', h: 'Optional.', p: 'Dalia Sami' }
-      },
-      preview: { code: 'Building code', site: 'Address', client: 'Client', safety: 'Safety officer' },
-      dummy: { company: 'Nile Tower Offices', code: 'PRJ-DEMO-001', project: '12th floor', site: 'Downtown Cairo', safety: 'Hisham Anwar', hse: 'Sara Hassan', pm: 'Dalia Sami' }
-    },
-    other: {
-      name: 'Other', title: 'Facility details', hero: 'in your facility name and its code',
-      req: ['company', 'code'], hidden: [],
-      fields: {
-        company: { l: 'Facility name', h: 'Written into the header of every document.', p: 'Al Rahma Automated Bakery' },
-        code: { l: 'Facility code', h: 'Replaces PRJCODE in the footer of every document.', p: 'FAC-2027-014' },
-        project: { l: 'Project or activity', h: 'Optional — the activity this file covers.', p: 'New extension' },
-        site: { l: 'Location / address', h: 'Left empty, it stays "To be completed on site".', p: 'Alexandria' },
-        client: { l: 'Client / entity', h: 'Optional — stays "To be completed on site".', p: 'Silone Development' },
-        safety: { l: 'Safety officer', h: 'Leave it empty if it will be written by hand.', p: 'Yasser Fouad' },
-        pm: { l: 'Facility manager', h: 'Optional.', p: 'Eman Hassan' }
-      },
-      preview: { code: 'Facility code', site: 'Location', client: 'Client', safety: 'Safety officer' },
-      dummy: { company: 'Al Rahma Automated Bakery', code: 'PRJ-DEMO-001', project: 'New extension', site: 'Alexandria', client: 'Silone Development', safety: 'Yasser Fouad', hse: 'Sara Hassan', pm: 'Eman Hassan' }
-    }
-  };
-  var TYPE_ORDER = ['project', 'factory', 'hospital', 'school', 'hotel', 'office', 'other'];
-
-  var state = { editions: [], edition: null, archive: null, bytes: null, result: null, busy: false, startedAt: 0, type: 'project' };
-  var SHOW_ADD_EDITION = true;
-  var EDITION_LABEL = 'Egypt';
-  function edLabel(n) { return EDITION_LABEL || n; }
-
-  /* ---------- فك الأرشيف المدمج ---------- */
-  function b64ToBytes(b64) {
-    var bin = atob(b64), n = bin.length, out = new Uint8Array(n);
-    for (var i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-
-  function setEditions(names) {
-    var counts = {};
-    names.forEach(function (n) {
-      var e = n.split('/')[0];
-      if (!e) return;
-      counts[e] = counts[e] || { all: 0, docx: 0, xlsx: 0, folders: {} };
-      counts[e].all++;
-      if (/\.docx$/i.test(n)) counts[e].docx++;
-      if (/\.xlsx$/i.test(n)) counts[e].xlsx++;
-      var parts = n.split('/');
-      if (parts.length > 2) counts[e].folders[parts[1]] = 1;
-    });
-    state.editions = Object.keys(counts).map(function (k) {
-      return {
-        name: k, docx: counts[k].docx, all: counts[k].all, xlsx: counts[k].xlsx,
-        folders: Object.keys(counts[k].folders).length
-      };
-    }).sort(function (a, b) { return b.docx - a.docx; });
-    if (!state.edition || !counts[state.edition]) state.edition = state.editions.length ? state.editions[0].name : null;
-    renderEditions();
-  }
-
-  function currentEdition() {
-    return state.editions.filter(function (e) { return e.name === state.edition; })[0] || null;
-  }
-
-  function renderEditions() {
-    var box = $('editionChips');
-    box.innerHTML = '';
-    var cur = currentEdition();
-    if (state.editions.length <= 1) {
-      var sp = document.createElement('span');
-      sp.className = 'static';
-      sp.innerHTML = '<i></i>';
-      sp.appendChild(document.createTextNode(cur ? edLabel(cur.name) : ((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? ('Edition Egypt · ' + fmt(window.SF_ARCHIVE_STATS.docs) + ' documents') : 'No edition')));
-      box.appendChild(sp);
-    } else {
-      state.editions.forEach(function (ed) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'chip' + (ed.name === state.edition ? ' active' : '');
-        b.appendChild(document.createTextNode(edLabel(ed.name)));
-        var s = document.createElement('span');
-        s.textContent = ed.docx + ' documents';
-        b.appendChild(s);
-        b.onclick = function () { state.edition = ed.name; renderEditions(); };
-        box.appendChild(b);
-      });
-    }
-    var er = $('editionRow');
-    if (er) er.hidden = false;   // صف الإصدار ظاهر دايمًا عشان «إضافة إصدار من مجلد» تبقى متاحة
-    $('addEdition').hidden = !SHOW_ADD_EDITION;
-    var _stD = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
-    $('pillEditions').textContent = cur ? ('Edition ' + edLabel(cur.name) + ' · ' + fmt(_stD || cur.docx) + ' documents')
-      : (_stD ? ('Edition Egypt · ' + fmt(_stD) + ' documents') : 'No edition');
-    updateCounts();
-  }
-
-  function updateCounts() {
-    var cur = currentEdition();
-    var n = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);
-    var nAll = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || (cur ? cur.docx : 0);   // المستندات = Word بس · ملفات Excel مساعدة مش مستندات
-    $('heroCount').textContent = fmt(nAll);
-    $('flDocx').textContent = fmt(n);
-    $('flXlsx').textContent = cur ? fmt(cur.xlsx) : '0';
-    var _stD2 = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
-    if ($('specDocs')) $('specDocs').textContent = cur ? fmt(cur.docx) : (_stD2 ? fmt(_stD2) : '0');
-    if ($('specFiles')) $('specFiles').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.files) ? fmt(window.SF_ARCHIVE_STATS.files) : (cur ? fmt(window.SF_FILES_OVERRIDE || cur.all) : '0');
-    if ($('specFolders')) $('specFolders').textContent = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.folders) ? fmt(window.SF_ARCHIVE_STATS.folders) : (cur ? fmt(cur.folders) : '0');
-    if ($('specPages')) { var _p = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.pages) ? window.SF_ARCHIVE_STATS.pages : 0; $('specPages').textContent = _p ? fmt(_p) : '—'; }
-    if ($('specNote')) {
-      var st2 = window.SF_ARCHIVE_STATS || {};
-      $('specNote').textContent = (st2.docs && st2.files && st2.pdf)
-        ? (fmt(st2.docs) + ' documents · ' + fmt(st2.files) + ' files (Word, Excel and text) — plus ' + fmt(st2.pdf) + ' print-ready PDFs in the full package.')
-        : '';
-    }
-    if ($('zipSize') && state.bytes && state.bytes.length) {
-      $('zipSize').textContent = '~' + (state.bytes.length / 1048576 * 0.97).toFixed(1) + ' ' + (document.documentElement.lang === 'en' ? 'MB' : 'ميجا');
-    }
-  }
-
-  /* ---------- الحقول ---------- */
-  function jsonOf(id) { try { return JSON.parse($(id).textContent || '[]'); } catch (e) { return []; } }
-  var CATALOG = jsonOf('fieldsJson');
-  var DOCS = jsonOf('docsJson');
-  var GEO = (function () { try { return JSON.parse($('geoJson').textContent || '{}'); } catch (e) { return {}; } })();
-  var EDITION = ($('meta') && $('meta').getAttribute('data-edition')) || '';
-  var ED2COUNTRY = { EG: 'مصر', KSA: 'السعودية', UAE: 'الإمارات', QAT: 'قطر', KWT: 'الكويت', OMN: 'عمان', English: 'مصر' };
-  var PRIMARY = ['company', 'code', 'project', 'site', 'client', 'safety', 'pm'];
-  var VALUE_KEY = {
-    company: 'company_ar', code: 'code', project: 'project_name', site: 'site',
-    client: 'client', safety: 'safety_officer', pm: 'project_manager'
-  };
-  var CAT2CARD = { company_ar: 'company', project_name: 'project', safety_officer: 'safety', project_manager: 'pm' };
-  var FIELD_META = {}, FIELDS = [];
-  (function () {
-    CATALOG.forEach(function (f) {
-      var key = CAT2CARD[f.key] || f.key;
-      FIELD_META[key] = { label: f.label_en || f.label, group: f.group_en || f.group, docs: f.docs, ek: f.key };
-    });
-    FIELD_META.code = { label: 'Project code', group: 'Project and party', docs: DOCS.length, ek: 'code' };
-  })();
-  function isReq(k) { return (TYPES[state.type].req || []).indexOf(k) >= 0; }
-  var PREVIEW = {
-    company: 'pvCompany', project: 'pvProject', code: 'pvCode',
-    site: 'pvSite', client: 'pvClient', safety: 'pvSafety'
-  };
-
-  /* ---------- data card (built from the archive field index) ---------- */
-  function fieldOrder() {
-    var order = [];
-    CATALOG.forEach(function (f) {
-      var k = CAT2CARD[f.key] || f.key;
-      if (order.indexOf(k) < 0) order.push(k);
-    });
-    var i = order.indexOf('company');
-    order.splice(i < 0 ? 0 : i + 1, 0, 'code');
-    PRIMARY.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
-    return order;
-  }
-  function buildCard() {
-    var box = $('fieldsGrid');
-    box.innerHTML = '';
-    FIELDS = [];
-    var lastGroup = '';
-    fieldOrder().forEach(function (key) {
-      var meta = FIELD_META[key] || { label: key, group: '', docs: 0, ek: key };
-      if (meta.group && meta.group !== lastGroup && meta.docs > 0) {
-        lastGroup = meta.group;
-        var g = document.createElement('div');
-        g.className = 'grp';
-        g.textContent = meta.group;
-        box.appendChild(g);
-      }
-      var lab = document.createElement('label');
-      lab.className = 'field' + (key === 'project' ? ' full' : '');
-      lab.id = 'w_' + key;
-      var html = '<span class="lab"><span class="lt">' + esc(meta.label || key) + '</span> <b class="req">★</b></span>' +
-        '<span class="wrap"><input id="f_' + key + '" autocomplete="off" spellcheck="false">' +
-        '<span class="mark-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span></span>';
-      // English edition: the location is typed as free text — no country/region lists
-      html += '<em class="msg"></em>';
-      if (meta.docs) html += '<span class="use">Used in <b>' + meta.docs + '</b> documents</span>';
-      lab.innerHTML = html;
-      box.appendChild(lab);
-      FIELDS.push({ key: key, input: 'f_' + key, wrap: 'w_' + key, ek: meta.ek || key });
-      bindField(FIELDS[FIELDS.length - 1]);
-    });
-  }
-  function bindField(f) {
-    var el = $(f.input);
-    if (!el) return;
-    el.addEventListener('input', function () { paintField(f, true); paintPreview(); paintRing(); applyFilter(); saveDraft(); });
-    el.addEventListener('blur', function () { paintField(f, true); });
-    el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); if (!state.busy) $('btnRun').click(); }
-    });
-  }
-
-  /* ---------- location: country → region → city ---------- */
-  function fillSelect(sel, items, keep, ph) {
-    var cur = keep || sel.value;
-    sel.innerHTML = '';
-    if (ph) { var o0 = document.createElement('option'); o0.value = ''; o0.textContent = ph; sel.appendChild(o0); }
-    items.forEach(function (t) { var o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
-    if (cur && items.indexOf(cur) >= 0) sel.value = cur;
-  }
-  function regionsOf(c) { return Object.keys(GEO[c] || {}); }
-  function citiesOf(c, r) { return ((GEO[c] || {})[r] || []).slice(); }
-  function composeSite() {
-    var c = $('geoCountry') ? $('geoCountry').value : '';
-    var r = $('geoRegion') ? $('geoRegion').value : '';
-    var t = $('geoCity') ? $('geoCity').value : '';
-    if (!t) return;
-    var v = [t, r].filter(Boolean).join(' — ');
-    if (c && c !== 'مصر') v += ', ' + c;
-    var el = $('f_site');
-    if (!el) return;
-    el.value = v;
-    paintField({ key: 'site', input: 'f_site', wrap: 'w_site' }, true);
-    paintPreview(); paintRing(); applyFilter();
-  }
-  function initGeo() {
-    if (!$('geoCountry')) return;
-    var countries = Object.keys(GEO);
-    if (!countries.length) return;
-    var pref = ED2COUNTRY[EDITION] || countries[0];
-    fillSelect($('geoCountry'), countries, pref);
-    fillSelect($('geoRegion'), regionsOf($('geoCountry').value), '', '— Governorate / region —');
-    fillSelect($('geoCity'), citiesOf($('geoCountry').value, $('geoRegion').value), '', '— City —');
-    $('geoCountry').onchange = function () {
-      fillSelect($('geoRegion'), regionsOf(this.value), '', '— Governorate / region —');
-      fillSelect($('geoCity'), citiesOf(this.value, $('geoRegion').value), '', '— City —');
-      composeSite();
-    };
-    $('geoRegion').onchange = function () {
-      fillSelect($('geoCity'), citiesOf($('geoCountry').value, this.value), '', '— City —');
-      composeSite();
-    };
-    $('geoCity').onchange = composeSite;
-  }
-
-  /* ---------- what applies to your project ---------- */
-  var FAM_LABEL = {
-    POL: 'Policies', PRC: 'Procedures', RA: 'Risk assessments', PTW: 'Work permits', CHK: 'Inspection checklists',
-    REG: 'Registers', PLN: 'Plans', TRN: 'Training', ENV: 'Environment', OH: 'Occupational health', KPI: 'KPIs',
-    AUD: 'Audits', DOC: 'Document control', IDX: 'Indexes', XRF: 'Cross-references', PREQ: 'Pre-qualification',
-    FS: 'Safety forms', LOC: 'Local annexes', MLF: 'Statistical forms', JSA: 'Job safety analysis',
-    ERP: 'Emergency & evacuation', HSE: 'General', FIR: 'Fire', ELE: 'Electrical safety', SEC: 'Security & access',
-    EXC: 'Excavation', TBT: 'Toolbox talks', QMS: 'Quality & inspection', INC: 'Incidents & notification',
-    FSF: 'Field safety forms', MFG: 'Plant operations', DWG: 'Drawings', CLO: 'Closeout & handover',
-    REF: 'Reference specs', ORG: 'Organisation', SUB: 'Subcontractors', CTL: 'Licences & scope', INS: 'Insurance',
-    SGN: 'Signage', LP: 'Lifting plan', TMP: 'Traffic', BLK: 'Building & block', CS: 'Confined space',
-    DEM: 'Demolition', FAC: 'Facades & height', LFT: 'Heavy lifts', MEC: 'Mechanical', MEP: 'MEP',
-    RC: 'Concrete', RD: 'Roads', RF: 'Roofing', SCF: 'Scaffolds', STL: 'Steel', WLD: 'Welding',
-    NCR: 'Non-conformance', OBS: 'Observations', PPE: 'PPE', WST: 'Waste', WEL: 'Welfare',
-    MRV: 'Management review', RPT: 'Reports', MOD: 'Added modules', FRM: 'Forms', OFF: 'Office',
-    PIL: 'Piles', OBJ: 'Objectives', CNA: 'Country annex', AR: 'Country annex'
-  };
-  // Tiers: core for every project, operational from medium, advanced for large only
-  var TIER = {
-    core: ['POL', 'PRC', 'RA', 'REG', 'CHK'],
-    mid: ['PTW', 'TRN', 'PLN', 'AUD', 'KPI', 'ERP', 'JSA'],
-    big: ['ENV', 'OH', 'DOC', 'IDX', 'XRF', 'PREQ', 'LOC', 'MLF', 'FS']
-  };
-  // An activity adds families on top of the size tiers
-  var ACTIVITY = {
-    construction: { name: 'Construction & contracting', add: ['PTW', 'CHK', 'JSA', 'FS'] },
-    critical: { name: 'Critical public facilities', add: ['ERP', 'FIR', 'ELE', 'OH', 'ENV', 'SEC'] },
-    industry: { name: 'Plant / manufacturing', add: ['ENV', 'OH', 'MLF'] },
-    health: { name: 'Healthcare facility', add: ['OH', 'MLF', 'FS'] },
-    education: { name: 'School / education', add: ['FS', 'ERP'] },
-    hospitality: { name: 'Hotel / hospitality', add: ['FS', 'ENV'] },
-    infra: { name: 'Infrastructure', add: ['PTW', 'ENV', 'JSA'] },
-    other: { name: 'Other', add: [] }
-  };
-  var SIZE = { small: { name: 'Small', tiers: ['core'] }, medium: { name: 'Medium', tiers: ['core', 'mid'] }, large: { name: 'Large', tiers: ['core', 'mid', 'big'] } };
-  var scopeState = { act: 'construction', size: 'large' };
-
-  function famOf(code) {
-    var m = String(code || '').toUpperCase().match(/^[A-Z]{2,6}-([A-Z0-9]{2,8})-/);
-    return m ? m[1] : 'HSE';
-  }
-  // A RAMS document belongs to two families: its topic and risk assessments
-  function famsOf(code) {
-    var up = String(code || '').toUpperCase();
-    var f = famOf(up);
-    return up.indexOf('RAMS-') === 0 ? [f, 'RA'] : [f];
-  }
-  function inScope(d, fams) {
-    var ff = famsOf(d.c);
-    for (var i = 0; i < ff.length; i++) if (fams.indexOf(ff[i]) >= 0) return true;
-    return false;
-  }
-  function requiredFams() {
-    var fams = [];
-    SIZE[scopeState.size].tiers.forEach(function (t) { TIER[t].forEach(function (f) { if (fams.indexOf(f) < 0) fams.push(f); }); });
-    (ACTIVITY[scopeState.act].add || []).forEach(function (f) { if (fams.indexOf(f) < 0) fams.push(f); });
-    return fams;
-  }
-  function renderScope() {
-    if (!$('scope')) return;
-    var fams = requiredFams();
-    var req = DOCS.filter(function (d) { return inScope(d, fams); });
-    var done = 0, known = false;
-    if (state.result && state.result.rows) {
-      known = true;
-      var byCode = {};
-      state.result.rows.slice(1).forEach(function (r) { byCode[r[1]] = r; });
-      req.forEach(function (d) {
-        var r = byCode[d.c];
-        if (r && (r[7] | 0) === 0 && (r[6] | 0) > 0) done++;
-      });
-    }
-    $('scopeStat').innerHTML = 'Required for your project: <b>' + fmt(req.length) + '</b> of ' + fmt(DOCS.length) + ' documents' +
-      (known ? ' · ready <b>' + fmt(done) + '</b> (' + (req.length ? Math.round(done / req.length * 100) : 0) + '%)' : ' · run the fill to see readiness');
-    $('scopeFams').innerHTML = fams.map(function (f) {
-      var n = DOCS.filter(function (d) { return famsOf(d.c).indexOf(f) >= 0; }).length;
-      return n ? '<span class="fm">' + (FAM_LABEL[f] || f) + ' <b>' + n + '</b></span>' : '';
-    }).join('');
-    var list = $('scopeList');
-    if (list && !list.hidden) {
-      list.innerHTML = req.slice(0, 400).map(function (d) {
-        return '<div class="fr"><b class="code" dir="ltr">' + esc(d.c) + '</b><span>' + esc(d.t) + '</span><i>' + esc(d.f) + '</i></div>';
-      }).join('') || '<div class="fr empty">No documents in this scope.</div>';
-    }
-    if ($('scToggle')) $('scToggle').textContent = (list && list.hidden ? 'Show' : 'Hide') + ' the required documents (' + fmt(req.length) + ')';
-  }
-  function saveScope() {
-    try { localStorage.setItem('sf-scope-v1', JSON.stringify(scopeState)); } catch (e) {}
-  }
-  function loadScope() {
-    try {
-      var s = JSON.parse(localStorage.getItem('sf-scope-v1') || 'null');
-      if (s && ACTIVITY[s.act]) scopeState.act = s.act;
-      if (s && SIZE[s.size]) scopeState.size = s.size;
-    } catch (e) {}
-  }
-  function initScope() {
-    if (!$('scope')) return;
-    $('scActivity').innerHTML = Object.keys(ACTIVITY).map(function (k) { return '<option value="' + k + '">' + ACTIVITY[k].name + '</option>'; }).join('');
-    $('scSize').innerHTML = Object.keys(SIZE).map(function (k) { return '<option value="' + k + '">' + SIZE[k].name + '</option>'; }).join('');
-    $('scActivity').value = scopeState.act;
-    $('scSize').value = scopeState.size;
-    $('scActivity').onchange = function () { scopeState.act = this.value; renderScope(); saveScope(); };
-    $('scSize').onchange = function () { scopeState.size = this.value; renderScope(); saveScope(); };
-    $('scToggle').onclick = function () { $('scopeList').hidden = !$('scopeList').hidden; renderScope(); };
-    renderScope();
-  }
-
-  /* ---------- document filter ---------- */
-  function filledEkeys() {
-    return FIELDS.filter(function (f) {
-      return !$(f.wrap).hidden && f.key !== 'code' && ($(f.input).value || '').trim();
-    }).map(function (f) { return f.ek; });
-  }
-  function applyFilter() {
-    if (!$('fltField')) return;
-    var fk = $('fltField').value;
-    var fd = $('fltFolder') ? $('fltFolder').value : '';
-    var q = ($('fltSearch').value || '').trim();
-    var parts = [], why = [];
-    if (fd) { parts.push(function (d) { return d.f === fd; }); why.push('folder “' + fd.replace(/^\d+-/, '').replace(/-/g, ' ') + '”'); }
-    if (fk) {
-      parts.push(function (d) { return d.k.indexOf(fk) >= 0; });
-      var lab = '';
-      Object.keys(FIELD_META).forEach(function (k) { if (FIELD_META[k].ek === fk) lab = FIELD_META[k].label; });
-      why.push('field “' + lab + '”');
-    } else {
-      var act = filledEkeys();
-      if (act.length) {
-        parts.push(function (d) { return d.k.some(function (k) { return act.indexOf(k) >= 0; }); });
-        why.push('affected by the data you entered');
-      }
-    }
-    if (q) {
-      var ql = q.toLowerCase();
-      parts.push(function (d) {
-        return (d.t + ' ' + d.c + ' ' + d.f).toLowerCase().indexOf(ql) >= 0 ||
-               (d.x || '').toLowerCase().indexOf(ql) >= 0;
-      });
-      why.push('search “' + q + '”');
-    }
-    var pool = parts.length ? DOCS.filter(function (d) { return parts.every(function (f) { return f(d); }); }) : DOCS;
-    if ($('fltStat')) $('fltStat').innerHTML = '<b>' + fmt(pool.length) + '</b> of ' + fmt(DOCS.length) + ' documents — ' + (why.length ? why.join(' + ') : 'every document in this edition');
-    var list = $('fltList');
-    if (list && !list.hidden) {
-      var ql2 = q.toLowerCase();
-      list.innerHTML = pool.slice(0, 400).map(function (d) {
-        var snip = '';
-        if (ql2 && (d.x || '').toLowerCase().indexOf(ql2) >= 0) {
-          var i = (d.x || '').toLowerCase().indexOf(ql2);
-          var a = Math.max(0, i - 45), b = Math.min(d.x.length, i + ql2.length + 75);
-          snip = '<u>' + esc(d.x.slice(a, b)) + '</u>';
-        }
-        return '<div class="fr"><b class="code" dir="ltr">' + esc(d.c) + '</b><span>' + esc(d.t) +
-          (snip ? '<br><small class="snip">…' + snip + '…</small>' : '') + '</span><i>' + esc(d.f) + '</i></div>';
-      }).join('') || '<div class="fr empty">No document matches this filter.</div>';
-    }
-    if ($('fltToggle')) $('fltToggle').textContent = (list && list.hidden ? 'Show' : 'Hide') + ' documents (' + fmt(pool.length) + ')';
-  }
-  function initFilters() {
-    if (!$('fltField')) return;
-    var opts = '<option value="">All fields</option>';
-    CATALOG.forEach(function (f) { opts += '<option value="' + esc(f.key) + '">' + esc(f.label_en || f.label) + ' — ' + f.docs + '</option>'; });
-    $('fltField').innerHTML = opts;
-    $('fltField').onchange = applyFilter;
-    $('fltSearch').oninput = applyFilter;
-    $('fltClear').onclick = function () {
-      $('fltField').value = ''; $('fltSearch').value = '';
-      if ($('fltFolder')) $('fltFolder').value = '';
-      applyFilter();
-    };
-    $('fltToggle').onclick = function () { $('fltList').hidden = !$('fltList').hidden; applyFilter(); };
-    $('fltStat').onclick = $('fltToggle').onclick;
-    if ($('fltFolder')) {
-      var fds = [];
-      DOCS.forEach(function (d) { if (d.f && fds.indexOf(d.f) < 0) fds.push(d.f); });
-      fds.sort();
-      $('fltFolder').innerHTML = '<option value="">All folders</option>' + fds.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join('');
-      $('fltFolder').onchange = applyFilter;
-    }
-    applyFilter();
-  }
-
-  /* ---------- save / load the card ---------- */
-  function cardData() {
-    return {
-      kind: 'safety-file-card', version: 1, edition: EDITION, type: state.type,
-      country: $('geoCountry') ? $('geoCountry').value : '',
-      region: $('geoRegion') ? $('geoRegion').value : '',
-      city: $('geoCity') ? $('geoCity').value : '',
-      values: readFields(), savedAt: new Date().toISOString()
-    };
-  }
-  function loadCard(data) {
-    if (!data || data.kind !== 'safety-file-card' || !data.values) { toast('That file is not a safety-file data card.'); return; }
-    if (data.type && TYPES[data.type]) applyType(data.type);
-    if (data.country && $('geoCountry') && GEO[data.country]) {
-      $('geoCountry').value = data.country;
-      fillSelect($('geoRegion'), regionsOf(data.country), data.region, '— Governorate / region —');
-      fillSelect($('geoCity'), citiesOf(data.country, $('geoRegion').value), data.city, '— City —');
-    }
-    Object.keys(data.values).forEach(function (k) { var el = $('f_' + k); if (el) el.value = data.values[k] || ''; });
-    paintAll(false); applyFilter();
-    toast('Card loaded.');
-  }
-
-  /* ---------- حفظ تلقائي لبيانات البطاقة (localStorage) ---------- */
-  var DRAFT_KEY = 'sf-draft-v1', draftTimer = null;
-  function saveDraft() {
-    clearTimeout(draftTimer);
-    draftTimer = setTimeout(function () {
-      try {
-        var d = cardData();
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
-      } catch (e) {}
-    }, 400);
-  }
-  function restoreDraft() {
-    var raw = null;
-    try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) { raw = null; }
-    if (!raw) return false;
-    var d = null;
-    try { d = JSON.parse(raw); } catch (e) { return false; }
-    if (!d || d.kind !== 'safety-file-card' || !d.values) return false;
-    var any = Object.keys(d.values).some(function (k) { return (d.values[k] || '').trim(); });
-    if (!any) return false;
-    if (d.type && TYPES[d.type]) applyType(d.type);
-    if (d.country && $('geoCountry') && GEO[d.country]) {
-      $('geoCountry').value = d.country;
-      fillSelect($('geoRegion'), regionsOf(d.country), d.region, '— المحافظة / المنطقة —');
-      fillSelect($('geoCity'), citiesOf(d.country, $('geoRegion').value), d.city, '— المدينة —');
-    }
-    Object.keys(d.values).forEach(function (k) {
-      var el = $('f_' + k);
-      if (el && !$(FIELDS.filter(function (f) { return f.key === k; }).map(function (f) { return f.wrap; })[0] || '').hidden) el.value = d.values[k] || '';
-    });
-    paintAll(false);
-    applyFilter();
-    return true;
-  }
-  function clearDraft() {
-    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
-  }
-  function readFields() {
-    var v = {};
-    FIELDS.forEach(function (f) {
-      v[f.key] = $(f.wrap).hidden ? '' : ($(f.input).value || '').trim();
-    });
-    return v;
-  }
-  function isBadCode(v) { return v && v.toUpperCase() === 'PRJ-2027-014'; }
-
-  var MSG_DEFAULT = {};
-  function paintField(f, touched) {
-    var el = $(f.input), wrap = $(f.wrap);
-    if (wrap.hidden) { wrap.classList.remove('ok', 'err'); return; }
-    var v = (el.value || '').trim();
-    var invalid = (isReq(f.key) && (!v || (f.key === 'code' && isBadCode(v))));
-    var msg = wrap.querySelector('.msg');
-    if (msg) {
-      if (!MSG_DEFAULT[f.key]) MSG_DEFAULT[f.key] = msg.textContent;
-      msg.textContent = (invalid && touched) ? 'This field is required — fill it before generating.' : MSG_DEFAULT[f.key];
-    }
-    wrap.classList.toggle('ok', !!v && !invalid);
-    wrap.classList.toggle('err', !!invalid && !!touched);
-  }
-  // النجمة تظهر على الحقول الإجبارية بس — مش على كل حقل
-  function paintStars() {
-    FIELDS.forEach(function (f) {
-      var w = $(f.wrap); if (!w) return;
-      var b = w.querySelector('.req'); if (!b) return;
-      b.style.display = (isReq(f.key) && !w.hidden) ? '' : 'none';
-    });
-  }
-  function paintAll(touched) {
-    FIELDS.forEach(function (f) { paintField(f, touched); });
-    paintStars();
-    paintPreview();
-    paintRing();
-  }
-
-  var PREVIEW_EMPTY = {
-    company: 'still empty', project: 'the project name appears here',
-    code: '—', site: '—', client: '—', safety: '—'
-  };
-  function paintPreview() {
-    var v = readFields();
-    FIELDS.forEach(function (f) {
-      var el = $(PREVIEW[f.key]);
-      if (!el) return;
-      var val = v[f.key];
-      el.textContent = val || PREVIEW_EMPTY[f.key];
-      el.classList.toggle('empty', !val);
-    });
-    var ch = $('pvRowClient');
-    if (ch) ch.hidden = (TYPES[state.type].hidden || []).indexOf('client') >= 0;
-  }
-
-  function paintRing() {
-    var req = FIELDS.filter(function (f) { return isReq(f.key) && !$(f.wrap).hidden; });
-    var done = req.filter(function (f) {
-      var v = ($(f.input).value || '').trim();
-      return v && !(f.key === 'code' && isBadCode(v));
-    }).length;
-    var C = 97.4;
-    $('ringFill').style.strokeDashoffset = String(C - (C * done / Math.max(1, req.length)));
-    $('reqDone').textContent = done;
-    if ($('reqTotal')) $('reqTotal').textContent = req.length;
-  }
-
-  function validateAll() {
-    var v = readFields(), bad = null;
-    FIELDS.forEach(function (f) {
-      if ($(f.wrap).hidden) return;
-      paintField(f, true);
-      var el = $(f.input);
-      var empty = !v[f.key] || (f.key === 'code' && isBadCode(v[f.key]));
-      if (isReq(f.key) && empty && !bad) bad = el;
-    });
-    if (bad) {
-      bad.focus();
-      try { bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { bad.scrollIntoView(); }
-      return null;
-    }
-    return v;
-  }
-
-  /* ---------- نوع الجهة ---------- */
-  function renderTypes() {
-    var box = $('typeChips');
-    if (!box) return;
-    box.innerHTML = '';
-    TYPE_ORDER.forEach(function (k) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip' + (k === state.type ? ' active' : '');
-      b.appendChild(document.createTextNode(TYPES[k].name));
-      b.onclick = function () { applyType(k); };
-      box.appendChild(b);
-    });
-  }
-
-  function applyType(k) {
-    if (!TYPES[k]) return;
-    state.type = k;
-    var T = TYPES[k];
-    FIELDS.forEach(function (f) {
-      var cfg = T.fields[f.key];
-      var wrap = $(f.wrap);
-      if (cfg) {
-        var lt = wrap.querySelector('.lt');
-        if (lt) lt.textContent = cfg.l;
-        var el = $(f.input);
-        if (cfg.p) el.placeholder = cfg.p;
-        var msg = wrap.querySelector('.msg');
-        if (msg && cfg.h != null) { msg.textContent = cfg.h; MSG_DEFAULT[f.key] = cfg.h; }
-      }
-      var hide = (T.hidden || []).indexOf(f.key) >= 0;
-      wrap.hidden = hide;
-      if (hide) { $(f.input).value = ''; wrap.classList.remove('ok', 'err'); }
-    });
-    if ($('formTitleTxt')) $('formTitleTxt').textContent = T.title;
-    if ($('heroAccent')) $('heroAccent').textContent = T.hero;
-    var pv = T.preview || {};
-    if ($('pvLblCode') && pv.code) $('pvLblCode').textContent = pv.code;
-    if ($('pvLblSite') && pv.site) $('pvLblSite').textContent = pv.site;
-    if ($('pvLblClient') && pv.client) $('pvLblClient').textContent = pv.client;
-    if ($('pvLblSafety') && pv.safety) $('pvLblSafety').textContent = pv.safety;
-    PREVIEW_EMPTY.project = (k === 'project') ? 'the project name appears here' : 'optional — empty covers the whole facility';
-    renderTypes();
-    paintAll(false);
-    $('demoBanner').hidden = true;
-  }
-
-
-
-  /* ---------- بيانات وهمية ---------- */
-  $('btnDummy').onclick = function () {
-    var map = { company: 'f_company', code: 'f_code', project: 'f_project', site: 'f_site', client: 'f_client', safety: 'f_safety', pm: 'f_pm' };
-    var d = TYPES[state.type].dummy;
-    Object.keys(d).forEach(function (k) {
-      if (!map[k]) return;
-      var el = $(map[k]);
-      var field = el.closest('.field');
-      if (field && field.hidden) return;
-      el.value = d[k];
-    });
-    paintAll(false);
-    saveDraft();
-    $('demoBanner').hidden = false;
-    toast('Filled with sample data — press “Generate documents” to see the result.');
-  };
-  $('demoClose').onclick = function () { $('demoBanner').hidden = true; };
-  if ($('btnClearDraft')) $('btnClearDraft').onclick = function () {
-    clearDraft();
-    FIELDS.forEach(function (f) { var el = $(f.input); if (el) el.value = ''; });
-    paintAll(false); applyFilter();
-    toast('Cleared the details saved on this device.');
-  };
-
-  /* ---------- إضافة إصدار من مجلد ---------- */
-  $('addEdition').onclick = function () { $('editionInput').click(); };
-  $('editionInput').addEventListener('change', function (ev) {
-    var files = Array.prototype.slice.call(ev.target.files || []);
-    if (!files.length) return;
-    var added = 0, skipped = 0;
-    files.forEach(function (f) {
-      var rel = f.webkitRelativePath || '';
-      var parts = rel.split('/');
-      if (parts.length > 1 && /أرشيف|archive/i.test(parts[0])) rel = parts.slice(1).join('/');
-      if (rel.split('/').length < 2) { skipped++; return; }
-      state.pending = state.pending || [];
-      state.pending.push({ path: rel, file: f });
-      added++;
-    });
-    if (!added) { toast('Pick the edition folder itself (the one holding the document folders), not loose files.'); return; }
-    toast('Added ' + added + ' files from the folder' + (skipped ? ' (' + skipped + ' ignored outside an edition folder)' : '') + '. Reading…');
-    readPending();
-  });
-
-  function readPending() {
-    var list = state.pending || [];
-    if (!list.length) return;
-    state.pending = [];
-    var out = [], i = 0;
-    function step() {
-      if (i >= list.length) {
-        state.archive = state.archive.concat(out);
-        setEditions(state.archive.map(function (f) { return f.path; }));
-        var eds = {};
-        out.forEach(function (f) { eds[f.path.split('/')[0]] = 1; });
-        var edName = Object.keys(eds)[0];
-        if (edName) {
-          state.added = state.added || {};
-          state.added[edName] = out;
-          state.edition = edName;
-          SF_EDITIONS.save(edName, out);
-          SF_EDITIONS.merge(state, setEditions, state.archive.map(function (f) { return f.path; }));
-        }
-        toast('Edition added: ' + Object.keys(eds).join(', '));
-        return;
-      }
-      var item = list[i++];
-      item.file.arrayBuffer().then(function (buf) {
-        out.push({ path: item.path, data: new Uint8Array(buf) });
-        if (i % 20 === 0) setTimeout(step, 0); else step();
-      }).catch(function () { step(); });
-    }
-    step();
-  }
-
-  /* ---------- التنقل بين الشاشات ---------- */
-  function show(view) {
-    ['viewForm', 'viewRun', 'viewDone'].forEach(function (id) {
-      var el = $(id);
-      el.hidden = id !== ('view' + view.charAt(0).toUpperCase() + view.slice(1));
-      el.classList.remove('view-in');
-    });
-    var cur = $('view' + view.charAt(0).toUpperCase() + view.slice(1));
-    void cur.offsetWidth;
-    cur.classList.add('view-in');
-  }
-
-  function setStage(n) {
-    var box = $('stages');
-    if (!box) return;
-    Array.prototype.forEach.call(box.children, function (el) {
-      var i = +el.getAttribute('data-s');
-      el.classList.toggle('done', i < n);
-      el.classList.toggle('active', i === n);
-    });
-  }
-
-  function setProgress(pct, countText, docName) {
-    pct = Math.max(0, Math.min(100, pct));
-    $('barFill').style.width = pct + '%';
-    $('pct').textContent = String(Math.round(pct));
-    if (countText != null) $('runCount').textContent = countText;
-    if (docName != null && docName) $('runDoc').textContent = docName;
-  }
-
-  function etaText(ms) {
-    var s = Math.max(1, Math.round(ms / 1000));
-    if (s < 3) return 'almost there';
-    if (s < 60) return s + ' seconds left';
-    var m = Math.round(s / 60);
-    return m + ' minutes left';
-  }
-
-  var recent = [];
-  function pushRecent(title) {
-    if (!title) return;
-    if (recent[0] === title) return;
-    recent.unshift(title);
-    recent = recent.slice(0, 3);
-    var box = $('recentList');
-    box.innerHTML = '';
-    recent.slice(1).forEach(function (t) {
-      var d = document.createElement('div');
-      d.className = 'r';
-      d.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
-      var s = document.createElement('span');
-      s.textContent = t;
-      d.appendChild(s);
-      box.appendChild(d);
-    });
-  }
-
-  /* ---------- التشغيل ---------- */
-  $('btnRun').onclick = function () {
-    if (state.busy) return;
-    var v = validateAll();
-    if (!v) { toast('A required field is empty — check the fields marked in red.'); return; }
-    if (!state.edition) { toast('No edition available inside this file.'); return; }
-    if (typeof DecompressionStream === 'undefined') {
-      toast('This browser is a bit old. Open the file in a recent Edge or Chrome.');
-      return;
-    }
-    state.busy = true;
-    $('btnRun').disabled = true;
-    state.startedAt = Date.now();
-    recent = [];
-    $('recentList').innerHTML = '';
-    show('run');
-    $('runTitle').textContent = 'Preparing the library…';
-    $('runStage').textContent = 'Unpacking the archive and reading the documents';
-    $('etaText').textContent = 'Estimating…';
-    $('runDoc').textContent = 'Opening the archive…';
-    setStage(0);
-    var cur = currentEdition() || { docx: 0 };
-    setProgress(0, '0 / ' + fmt(cur.docx));
-
-    var labelMap = JSON.parse($('labelmap').textContent);
-    var values = {};
-    FIELDS.forEach(function (f) { values[VALUE_KEY[f.key] || f.key] = v[f.key] || ''; });
-    values.code = v.code;
-
-    setTimeout(function () {
-      SF_EDITIONS.entriesFor(state, state.edition).then(function (archive) {
-        setStage(1);
-        $('runTitle').textContent = 'Filling the documents…';
-        $('runStage').textContent = 'Each document is opened, filled and saved again';
-        return SFEngine.run({
-          archive: archive,
-          edition: state.edition,
-          values: values,
-          labelMap: labelMap,
-          extraDocs: (function () { try { return JSON.parse($('extraDocs').textContent || '[]'); } catch (e) { return []; } })(),
-          lang: 'en',
-          fieldLabels: (function () {
-            var m = {};
-            Object.keys(FIELD_META).forEach(function (k) { m[FIELD_META[k].ek] = FIELD_META[k].label; });
-            return m;
-          })(),
-          onProgress: function (done, total, title) {
-            var elapsed = Date.now() - state.startedAt;
-            setProgress(done / total * 100, fmt(done) + ' / ' + fmt(total), title || '');
-            pushRecent(title || '');
-            if (done > 0 && done < total) $('etaText').textContent = etaText(elapsed / done * (total - done));
-            else if (done >= total) { $('etaText').textContent = 'Building the final file…'; setStage(2); }
-          }
-        });
-      }).then(function (res) {
-        finish(res, v);
-      }).catch(function (err) {
-        state.busy = false;
-        $('btnRun').disabled = false;
-        show('form');
-        toast('Run stopped: ' + (err && err.message ? err.message : 'unknown error') + ' — your details are kept, try again.');
-        console.error(err);
-      });
-    }, 60);
-  };
-
-  function countUp(el, to) {
-    var from = 0, t0 = performance.now(), dur = 760;
-    function frame(t) {
-      var p = Math.min(1, (t - t0) / dur);
-      var e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(Math.round(from + (to - from) * e));
-      if (p < 1) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  function renderDash(rows) {
-    if (!$('dash')) return;
-    var body = rows.slice(1);
-    var full = 0, part = 0, empty = 0, noField = 0, items = [];
-    body.forEach(function (r) {
-      var filled = r[6] | 0, left = r[7] | 0;
-      if (filled === 0 && left === 0) { noField++; return; }
-      if (left === 0) full++;
-      else if (filled > 0) part++;
-      else empty++;
-      if (left > 0) items.push({ code: r[1], title: r[2], left: left, filled: filled });
-    });
-    var withFields = full + part + empty;
-    var pct = withFields ? Math.round(full / withFields * 100) : 0;
-    $('dashFull').textContent = fmt(full);
-    $('dashPart').textContent = fmt(part);
-    $('dashEmpty').textContent = fmt(empty);
-    $('dashNoField').textContent = fmt(noField);
-    $('dashReady').textContent = 'Readiness ' + pct + '% — ' + fmt(full) + ' of ' + fmt(withFields) + ' documents with identity fields';
-    $('dashFill').style.width = pct + '%';
-    items.sort(function (a, b) { return b.left - a.left; });
-    $('dashList').innerHTML = items.slice(0, 40).map(function (it) {
-      return '<div class="dr"><b class="code" dir="ltr">' + esc(it.code) + '</b><span>' + esc(it.title) +
-        '</span><i>' + fmt(it.filled) + ' filled</i><em>' + fmt(it.left) + ' left</em></div>';
-    }).join('') || '<div class="dr"><span>Every document with identity fields is fully filled.</span></div>';
-  }
-
-  function finish(res, v) {
-    state.result = res;
-    state.busy = false;
-    $('btnRun').disabled = false;
-    var s = res.stats;
-    countUp($('stDocs'), s.docx);
-    countUp($('stFilled'), s.filled);
-    countUp($('stLeft'), s.left);
-    $('doneSub').innerHTML = 'Edition ' + esc(edLabel(state.edition)) + ' · ' + esc(v.company) + ' · <bdi dir="ltr">' + esc(v.code) + '</bdi>';
-    $('doneSub2').textContent = s.withCode + ' of ' + s.docx + ' documents carry the project code in the footer · '
-      + s.xlsx + ' Excel files copied as they are · the ZIP is ' + (res.zipBytes.length / 1048576).toFixed(1) + ' MB';
-    $('doneCode').textContent = res.safeCode;
-    renderDash(res.rows);
-    renderScope();
-var warn = $('codeWarn');
-    if (warn) {
-      var ratio = s.docx ? (s.withCode / s.docx) : 0;
-      if (s.docx && ratio === 0) {
-        warn.hidden = false;
-        $('codeWarnTxt').textContent = 'This archive has no project-code field (PRJCODE) in any document — all ' + s.docx + ' documents will come out without the code in the header and footer. Do not deliver this file; send it back to production.';
-      } else if (s.docx && ratio < 0.5) {
-        warn.hidden = false;
-        $('codeWarnTxt').textContent = 'Only ' + s.withCode + ' of ' + s.docx + ' documents carry the project code — it should be all of them. Check the archive before delivery.';
-      } else {
-        warn.hidden = true;
-      }
-    }
-        var tags = $('leftTags');
-    tags.innerHTML = '';
-    var shown = res.topLeft.filter(function (t) {
-      return t[0].indexOf('(free text)') < 0 && t[0].indexOf('(no label)') < 0;
-    }).slice(0, 8);
-    shown.forEach(function (t) {
-      var d = document.createElement('span');
-      d.className = 'tag';
-      d.appendChild(document.createTextNode(t[0]));
-      var b = document.createElement('b');
-      b.textContent = t[1];
-      d.appendChild(b);
-      tags.appendChild(d);
-    });
-    $('leftTags').closest('.ll').hidden = !shown.length;
-    show('done');
-    setProgress(100, '', '');
-    toast('Generation finished — your file is ready to download.');
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-  }
-
-  $('btnDownload').onclick = function () {
-    var r = state.result;
-    if (!r) return;
-    var blob = new Blob([r.zipBytes], { type: 'application/zip' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = asciiName(r.safeCode, 'safety-file') + '.zip';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
-    toast('Downloading ' + r.safeCode + '.zip — unzip it to see the document folder.');
-  };
-
-  var PV_LABEL = {};
-  function pvInit() {
-    var doc = null;
-    try { doc = $('previewFrame').contentDocument; } catch (e) { doc = null; }
-    if (!doc) return;
-    var docs = [].slice.call(doc.querySelectorAll('.doc'));
-    var keys = [];
-    docs.forEach(function (d) {
-      (d.getAttribute('data-k') || '').split(' ').forEach(function (k) { if (k && keys.indexOf(k) < 0) keys.push(k); });
-    });
-    keys.sort(function (a, b) { return (PV_LABEL[a] || a).localeCompare(PV_LABEL[b] || b); });
-    var sel = $('pvField');
-    var keep = sel.value;
-    sel.innerHTML = '<option value="">All documents</option>' + keys.map(function (k) {
-      return '<option value="' + k + '">' + (PV_LABEL[k] || k) + '</option>';
-    }).join('');
-    if (keep && keys.indexOf(keep) >= 0) sel.value = keep;
-    pvRun();
-  }
-  function pvRun() {
-    var doc = null;
-    try { doc = $('previewFrame').contentDocument; } catch (e) { doc = null; }
-    if (!doc) return;
-    var k = $('pvField').value, q = ($('pvQ').value || '').trim().toLowerCase(), n = 0;
-    var docs = [].slice.call(doc.querySelectorAll('.doc'));
-    docs.forEach(function (d) {
-      var ok = !k || (' ' + (d.getAttribute('data-k') || '') + ' ').indexOf(' ' + k + ' ') > -1;
-      if (ok && q) ok = (d.textContent || '').toLowerCase().indexOf(q) > -1;
-      d.classList.toggle('hide', !ok);
-      if (ok) n++;
-    });
-    $('pvCount').textContent = n + ' / ' + docs.length;
-  }
-  $('pvField').onchange = pvRun;
-  $('pvQ').oninput = pvRun;
-  $('btnPreview').onclick = function () {
-    if (!state.result) return;
-    PV_LABEL = {};
-    Object.keys(FIELD_META).forEach(function (k) { PV_LABEL[FIELD_META[k].ek] = FIELD_META[k].label; });
-    $('overlay').hidden = false;
-    $('previewFrame').onload = function () { setTimeout(pvInit, 120); };
-    $('previewFrame').srcdoc = state.result.previewHtml;
-  };
-  $('overlayClose').onclick = function () { $('overlay').hidden = true; $('previewFrame').srcdoc = ''; };
-  $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) $('overlayClose').click(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('overlay').hidden) $('overlayClose').click(); });
-
-  $('btnAgain').onclick = function () {
-    show('form');
-    state.result = null;
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-  };
-
-  if ($('btnSaveCard')) $('btnSaveCard').onclick = function () {
-    var blob = new Blob([JSON.stringify(cardData(), null, 1)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    var nm = (readFields().company || 'card').replace(/[\\/:*?"<>|]/g, '-');
-    a.href = url; a.download = 'safety-file-card-' + asciiName(nm, 'card') + '.json';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 3000);
-    toast('Card saved — load it any time from the same button.');
-  };
-  if ($('btnLoadCard')) $('btnLoadCard').onclick = function () { $('cardInput').click(); };
-  if ($('cardInput')) $('cardInput').addEventListener('change', function (ev) {
-    var f = (ev.target.files || [])[0];
-    if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function () { try { loadCard(JSON.parse(String(rd.result))); } catch (e) { toast('That file is not valid JSON.'); } };
-    rd.readAsText(f);
-    ev.target.value = '';
-  });
-
-  /* ---------- الإقلاع ---------- */
-  function boot() {
-    try {
-      var t0 = Date.now();
-      var bytes = b64ToBytes($('archiveB64').textContent.replace(/\s+/g, ''));
-      state.bytes = bytes;
-      var names = SFEngine.zipNames(bytes);
-      state.archive = [];
-      setEditions(names);
-      SF_EDITIONS.merge(state, setEditions, names).then(function (rows) {
-        if (rows.length && state.edition && state.added && state.added[state.edition]) { /* إصدار محفوظ مختار */ }
-      });
-      buildCard();
-      initGeo();
-      initScope();
-      initFilters();
-      loadScope();
-      initScope();
-      applyType('project');
-      paintAll(false);
-      applyFilter();
-      if (restoreDraft()) toast('Restored the last details you entered on this device.');
-      if (names.length && !state.editions.length) toast('No edition inside the archive — the file may be incomplete.');
-      console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
-      try { performance.mark('sf-ready'); performance.measure('sf-ready', 'navigationStart', 'sf-ready'); } catch (e) {}
-    } catch (err) {
-      toast('Cannot open the embedded archive. Download the file again and retry.');
-      console.error(err);
-    }
-    var b = $('boot');
-    if (b) {
-      b.classList.add('gone');
-      setTimeout(function () { if (b && b.parentNode) b.parentNode.removeChild(b); }, 600);
-    }
-  }
-  if (typeof window.__sfWhenArchiveReady === 'function') window.__sfWhenArchiveReady(boot);
-  else if (document.readyState === 'complete') setTimeout(boot, 40);
-  else window.addEventListener('load', function () { setTimeout(boot, 40); });
-})();
-  }
-};
-(function () {
-  'use strict';
-  var T = {
-    ar: {
-      brandN: 'مكسب المشروع', brandS: 'حساب احتياج المشروع', offline: 'يعمل أوفلاين — بدون إنترنت',
-      h1a: 'كم عمالة ومعدات وكام يوم،', h1b: 'وأقل سعر يحقق الهامش',
-      heroP: 'اختار النشاط من مكتبة الأداة، اكتب الكمية ومعدل الإنتاج، واليوميات اللي أنت عارفها. البرنامج يحسب يوم-صنايعي ويوم-معدة والمدة والتكلفة وأقل سعر للهامش اللي تحدده.',
-      cardTitle: 'بيانات النشاط', fActivity: 'النشاط', fQty: 'الكمية', fProd: 'معدل الإنتاج (وحدة/يوم)',
-      fProdHint: 'من واقع موقعك أو خبرتك — مفيش رقم جوه البرنامج.',
-      fFixed: 'تكاليف ثابتة يومية', fFixedHint: 'إشراف، مكاتب موقع، أي تكلفة يومية.',
-      fMarkup: 'نسبة الإضافة على التكلفة %', fMarkupHint: 'السعر = التكلفة + النسبة دي من التكلفة.',
-      fMargin: 'الهامش من سعر البيع %', fMarginHint: 'السعر = التكلفة ÷ (١ − النسبة دي).',
-      fBasis: 'بتحسب بأنهي؟', basisMarkup: 'إضافة على التكلفة', basisMargin: 'هامش من سعر البيع',
-      fBasisHint: 'اكتب في أي خانة وهيختارها لوحده. النتيجة بتعرض النسبتين على أي حال.',
-      opt: 'اختياري',
-      crewTitle: 'الطاقم المطلوب', eqTitle: 'المعدات',
-      thProf: 'المهنة', thNum: 'العدد', thRate: 'اليومية', thManDays: 'يوم-صنايعي', thCost: 'التكلفة',
-      thEq: 'المعدة', thEqRate: 'الإيجار/يوم', thEqDays: 'يوم-معدة',
-      export: 'نزّل الحساب (CSV)', reset: 'ابدأ من جديد',
-      mini: 'كل رقم في النتيجة جاي من خانة كتبتها أنت — مفيش تقديرات جوه البرنامج.',
-      resTitle: 'النتيجة', live: 'تتحدّث فورًا',
-      rDur: 'المدة', rMan: 'إجمالي يوم-صنايعي', rEq: 'إجمالي يوم-معدة',
-      rLab: 'تكلفة العمالة', rEqc: 'تكلفة المعدات', rFix: 'التكاليف الثابتة',
-      missLead: 'ناقص عشان يطلع السعر:',
-      missQty: 'الكمية ومعدل الإنتاج',
-      missCrew: 'عدد وأجر صف واحد على الأقل من العمالة',
-      missEq: 'عدد وأجر صف واحد على الأقل من المعدات',
-      missRate: 'نسبة الإضافة أو الهامش',
-      rCost: 'إجمالي التكلفة', rPrice: 'السعر المحسوب', rProfit: 'الربح',
-      rProfitPrice: 'الربح % من سعر البيع', rProfitCost: 'الربح % من التكلفة',
-      howTitle: 'إزاي بيحسب', how1: 'المدة = الكمية ÷ معدل الإنتاج.',
-      how2: 'يوم-صنايعي = عدد المهنة × المدة، ولكل مهنة يوميتها.',
-      how3: 'إضافة على التكلفة: السعر = التكلفة × (١ + النسبة).',
-      how4: 'هامش من سعر البيع: السعر = التكلفة ÷ (١ − النسبة).',
-      how5: 'الربح % من السعر = الربح ÷ السعر · الربح % من التكلفة = الربح ÷ التكلفة.',
-      day: 'يوم', noEq: 'النشاط ده مش محتاج معدات في المكتبة.', pick: '— اختار نشاط —',
-      src: 'المصدر: أداة احتياج المشروع Rev04 — ١٣٠ نشاط · ١١٧ مهنة · الطواقم والمعدات من الأرشيف.',
-      csvName: 'حساب-المشروع'
-    },
-    en: {
-      fOpType: 'Operation type', rDirect: 'Direct cost', rOh: 'Overheads', rSite: 'Site setup', rRisk: 'Risk',
-      opTypeMsg: 'Defaults to the activity — change it if the project differs.',
-      brandN: 'Maksab Project', brandS: 'Project requirement calculator', offline: 'Works offline — no internet',
-      h1a: 'How much labour, equipment and time,', h1b: 'and the lowest price that holds your margin',
-      heroP: 'Pick the activity from the tool library, enter the quantity and productivity, and the day rates you know. The program works out man-days, equipment-days, duration, cost and the lowest price for the margin you set.',
-      cardTitle: 'Activity details', fActivity: 'Activity', fQty: 'Quantity', fProd: 'Productivity (unit/day)',
-      fProdHint: 'From your site or your experience — no built-in figure.',
-      fFixed: 'Fixed daily costs', fFixedHint: 'Supervision, site offices, any daily cost.',
-      fMarkup: 'Mark-up on cost %', fMarkupHint: 'Price = cost + this percentage of cost.',
-      fMargin: 'Margin on selling price %', fMarginHint: 'Price = cost ÷ (1 − this percentage).',
-      fBasis: 'Which one are you calculating with?', basisMarkup: 'Mark-up on cost', basisMargin: 'Margin on price',
-      fBasisHint: 'Type in either field and it is selected. The result shows both percentages anyway.',
-      opt: 'optional',
-      crewTitle: 'Crew required', eqTitle: 'Equipment',
-      thProf: 'Profession', thNum: 'Count', thRate: 'Day rate', thManDays: 'Man-days', thCost: 'Cost',
-      thEq: 'Equipment', thEqRate: 'Rent/day', thEqDays: 'Equip-days',
-      export: 'Download the calculation (CSV)', reset: 'Start again',
-      mini: 'Every number in the result comes from a field you typed — nothing is estimated inside the program.',
-      resTitle: 'Result', live: 'updates instantly',
-      rDur: 'Duration', rMan: 'Total man-days', rEq: 'Total equipment-days',
-      rLab: 'Labour cost', rEqc: 'Equipment cost', rFix: 'Fixed costs',
-      missLead: 'Still needed before a price:',
-      missQty: 'quantity and productivity',
-      missCrew: 'count and rate for at least one labour row',
-      missEq: 'count and rate for at least one equipment row',
-      missRate: 'mark-up or margin percentage',
-      rCost: 'Total cost', rPrice: 'Calculated price', rProfit: 'Profit',
-      rProfitPrice: 'Profit % of selling price', rProfitCost: 'Profit % of cost',
-      howTitle: 'How it calculates', how1: 'Duration = quantity ÷ productivity.',
-      how2: 'Man-days = count × duration, at that trade\'s day rate.',
-      how3: 'Mark-up on cost: price = cost × (1 + rate).',
-      how4: 'Margin on price: price = cost ÷ (1 − rate).',
-      how5: 'Profit % of price = profit ÷ price · profit % of cost = profit ÷ cost.',
-      day: 'days', noEq: 'This activity needs no equipment in the library.', pick: '— pick an activity —',
-      src: 'Source: Project Requirement Tool Rev04 — 130 activities · 117 professions · crews and equipment from the archive.',
-      csvName: 'project-calculation'
-    }
-  };
-
-  var LANG = 'ar';
-  var DATA = null;
-  var ACT = null;
-  var BASIS = 'markup';
-  var PROFS = 0;
-
-  function $(id) { return document.getElementById(id); }
-  function fmt(n) {
-    if (n === null || n === undefined || isNaN(n)) return '—';
-    var s = (Math.round(n * 100) / 100).toString();
-    var parts = s.split('.');
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return parts.join('.');
-  }
-  function num(el) {
-    var v = parseFloat(String(el && el.value || '').replace(/,/g, ''));
-    return isNaN(v) ? 0 : v;
-  }
-
-  function applyLang(lang) {
-    LANG = lang === 'en' ? 'en' : 'ar';
-    var d = T[LANG];
-    document.querySelectorAll('[data-i18n]').forEach(function (el) {
-      var k = el.getAttribute('data-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-    var b = $('calcLangBtn');
-    if (b) b.textContent = LANG === 'ar' ? 'EN' : 'عربي';
-    if ($('opTypeMsg')) $('opTypeMsg').textContent = d.opTypeMsg || '';
-    if ($('calcSrc')) $('calcSrc').textContent = d.src;
-    if ($('calcSource')) $('calcSource').textContent = 'Rev04 · ' + DATA.activities.length + (LANG === 'ar' ? ' نشاط' : ' activities') + ' · ' + PROFS + (LANG === 'ar' ? ' مهنة' : ' trades');
-    if (ACT) { $('qtyUnit').textContent = window.SF_UNIT ? window.SF_UNIT(ACT.unit) : (ACT.unit || '—'); $('actDoc').textContent = (ACT.doc || '') + (ACT.crewText ? ' · ' + ACT.crewText : ''); }
-    render();
-  }
-
-  function fillActivities() {
-    var sel = $('c_activity');
-    sel.innerHTML = '';
-    var opt = document.createElement('option');
-    opt.value = '';
-    opt.textContent = T[LANG].pick;
-    sel.appendChild(opt);
-    var groups = {};
-    DATA.activities.forEach(function (a) {
-      var g = a.field || '—';
-      if (!groups[g]) {
-        var og = document.createElement('optgroup');
-        og.label = g;
-        groups[g] = og;
-        sel.appendChild(og);
-      }
-      var o = document.createElement('option');
-      o.value = a.code;
-      o.textContent = a.code + ' · ' + a.ar;
-      groups[g].appendChild(o);
-    });
-  }
-
-  function buildRows() {
-    if (!ACT) return;
-    var tb = $('crewTable').querySelector('tbody');
-    tb.innerHTML = '';
-    ACT.crew.forEach(function (c) {
-      var tr = document.createElement('tr');
-      var pid = (window.SF_PRICES && window.SF_PRICES.labourId) ? window.SF_PRICES.labourId(c.code) : null;
-      if (pid) tr.setAttribute('data-pid', pid);
-      var ovr = pid && window.SF_PRICES ? window.SF_PRICES.overrides()[pid] : null;
-      tr.innerHTML = '<td class="nm">' + c.ar + '<div class="u">' + c.code + (c.en ? ' · ' + c.en : '') + '</div></td>' +
-        '<td><input type="number" min="0" step="1" data-k="num" placeholder="—"></td>' +
-        '<td><input type="number" min="0" step="any" data-k="rate" placeholder="—"' + (ovr ? ' value="' + ovr + '"' : '') + '><div class="bm" data-bm></div></td>' +
-        '<td class="num md">—</td><td class="num cost">—</td>';
-      tb.appendChild(tr);
-    });
-    $('crewCount').textContent = ACT.crew.length + (LANG === 'ar' ? ' مهنة' : ' trades');
-    annotateBenchmarks();
-    Array.prototype.forEach.call($('crewTable').querySelectorAll('tbody tr'), function (tr) {
-      var inp = tr.querySelector('[data-k=rate]'); if (!inp) return;
-      inp.addEventListener('input', function () {
-        var pid = tr.getAttribute('data-pid'); if (!pid || !window.SF_PRICES) return;
-        var e = window.SF_PRICES.effective('EG', pid); if (!e) return;
-        var v = parseFloat(inp.value);
-        if (e.open) window.SF_PRICES.setOverride(pid, isNaN(v) ? '' : v);
-        var box = tr.querySelector('[data-bm]'); if (!box) return;
-        if (isNaN(v) || !e.documented || !e.benchmark) { box.classList.remove('warn'); return; }
-        var pct = (v - e.benchmark) / e.benchmark * 100;
-        var lim = (window.SF_PRICES.policy() && window.SF_PRICES.policy().deviation_alert_pct) || 25;
-        if (Math.abs(pct) >= lim) {
-          box.classList.add('warn');
-          box.innerHTML = 'تنبيه: سعرك ' + fmt(Math.round(pct)) + '٪ ' + (pct > 0 ? 'أعلى' : 'أقل') +
-            ' من الاسترشادي (' + fmt(e.benchmark) + ' ' + (e.currency || '') + ') — الحد المسموح ' + lim + '٪';
-        } else { box.classList.remove('warn'); annotateBenchmarks(); }
-      });
-    });
-
-    var eb = $('eqTable').querySelector('tbody');
-    eb.innerHTML = '';
-    if (!ACT.equipment.length) {
-      var tr = document.createElement('tr');
-      tr.innerHTML = '<td colspan="5" class="empty">' + T[LANG].noEq + '</td>';
-      eb.appendChild(tr);
-      $('eqHead').style.display = '';
-    } else {
-      ACT.equipment.forEach(function (e) {
-        var tr = document.createElement('tr');
-        tr.innerHTML = '<td class="nm">' + e.ar + '<div class="u">' + e.code + '</div></td>' +
-          '<td><input type="number" min="0" step="1" data-k="num" placeholder="—"></td>' +
-          '<td><input type="number" min="0" step="any" data-k="rate" placeholder="—"></td>' +
-          '<td class="num ed">—</td><td class="num cost">—</td>';
-        eb.appendChild(tr);
-      });
-    }
-    $('eqCount').textContent = ACT.equipment.length ? ACT.equipment.length + (LANG === 'ar' ? ' معدة' : ' items') : '';
-    $('qtyUnit').textContent = window.SF_UNIT ? window.SF_UNIT(ACT.unit) : (ACT.unit || '—');
-    $('actDoc').textContent = (ACT.doc || '') + (ACT.crewText ? ' · ' + ACT.crewText : '');
-    if ($('actField')) { $('actField').textContent = ACT.field || ''; $('actField').style.display = ACT.field ? '' : 'none'; }
-  }
-
-  var OP_TYPE = null, OP_DEFAULT = null;
-  /* سعر اليومية: سعر المستخدم، ولو فاضي يمشي على الاسترشادي من القاعدة */
-  function rateOf(tr) {
-    var inp = tr.querySelector('[data-k=rate]');
-    var v = inp ? num(inp) : 0;
-    if (v > 0) return v;
-    var pid = tr.getAttribute('data-pid');
-    if (pid && window.SF_PRICES) {
-      var e = window.SF_PRICES.effective('EG', pid);
-      if (e && e.value) return e.value;
-    }
-    return 0;
-  }
-  /* سطر الاسترشادي تحت خانة اليومية */
-  function annotateBenchmarks() {
-    if (!window.SF_PRICES || !$('crewTable')) return;
-    window.SF_PRICES.loadCountry('EG').then(function () {
-      Array.prototype.forEach.call($('crewTable').querySelectorAll('tbody tr'), function (tr) {
-        var pid = tr.getAttribute('data-pid'); if (!pid) return;
-        var e = window.SF_PRICES.effective('EG', pid); if (!e) return;
-        var box = tr.querySelector('[data-bm]'); if (!box) return;
-        var cur = e.currency || 'EGP';
-        var txt;
-        var ENb = LANG === 'en';
-        if (!e.documented) {
-          txt = '<span class="und">' + (ENb ? 'Undocumented' : 'غير موثّق') + '</span>' +
-            ((ENb ? (e.note_en || '') : (e.note_ar || '')) ? ' — ' + (ENb ? (e.note_en || '') : e.note_ar) : '');
-        } else {
-          txt = (ENb ? 'Indicative ' : 'استرشادي ') + fmt(e.benchmark) + ' ' + cur;
-          if (e.market && e.market.min != null) {
-            var rel = e.market.relation === 'below_official' ? (ENb ? 'below official' : 'أقل من الرسمي')
-              : (e.market.relation === 'above_official' ? (ENb ? 'above official' : 'أعلى من الرسمي') : (ENb ? 'inside the range' : 'داخل النطاق'));
-            txt += (ENb ? ' · market ' : ' · السوق ') + fmt(e.market.min) + '–' + fmt(e.market.max) + ' (' + rel + ')';
-          }
-          if (e.computed) txt += ENb ? ' · computed' : ' · محسوب';
-          if ((e.flags || []).indexOf('low_confidence') >= 0) txt += ENb ? ' · low confidence' : ' · ثقة ضعيفة';
-          if ((e.flags || []).indexOf('verify_with_contractor') >= 0) txt += ENb ? ' · check with a contractor' : ' · راجع مع مقاول';
-          if (e.price_date) txt += ' · ' + e.price_date;
-        }
-        box.innerHTML = txt;
-        box.title = (e.note_ar || '') + (e.sources && e.sources[0] ? '\nالمصدر: ' + e.sources[0].name + ' — ' + (e.sources[0].url || '') : '');
-      });
-    }).catch(function (e) { console.warn('prices', e); });
-  }
-  function policyNums() {
-    var p = (window.SF_PRICES && window.SF_PRICES.policy && window.SF_PRICES.policy()) || {};
-    return {
-      oh: (p.overhead_pct != null ? p.overhead_pct : 12),
-      site: (p.site_setup_pct != null ? p.site_setup_pct : 4),
-      risk: (p.risk_pct != null ? p.risk_pct : 3),
-      margins: p.margin_pct_by_operation || {},
-      dev: p.deviation_alert_pct != null ? p.deviation_alert_pct : 25
-    };
-  }
-  function initOpType() {
-    var sel = $('c_optype');
-    if (!sel || !window.SF_PRICES) return;
-    window.SF_PRICES.loadCountry('EG').then(function () {
-      var names = { construction: 'إنشاءات', finishing: 'تشطيبات', maintenance: 'صيانة', supply_only: 'توريد فقط' };
-      if (LANG === 'en') names = { construction: 'Construction', finishing: 'Finishing', maintenance: 'Maintenance', supply_only: 'Supply only' };
-      var types = Object.keys(names);
-      sel.innerHTML = types.map(function (k) { return '<option value="' + k + '">' + names[k] + '</option>'; }).join('');
-      OP_DEFAULT = (ACT && ACT.op_type) || 'construction';
-      OP_TYPE = OP_TYPE || OP_DEFAULT;
-      sel.value = OP_TYPE;
-      sel.onchange = function () { OP_TYPE = sel.value; render(); };
-      render();
-    });
-  }
-  function compute() {
-    if (!ACT) return null;
-    var qty = num($('c_qty')), prod = num($('c_prod'));
-    var fixed = num($('c_fixed'));
-    var markup = num($('c_markup')), margin = num($('c_margin'));
-    var rate = BASIS === 'margin' ? margin : markup;
-    var rateFilled = markup > 0 || margin > 0;   // مفيش هامش مدخل = مفيش سعر
-    var days = (qty > 0 && prod > 0) ? qty / prod : 0;
-
-    var labour = 0, manDays = 0, eqCost = 0, eqDays = 0;
-    $('crewTable').querySelectorAll('tbody tr').forEach(function (tr) {
-      var n = num(tr.querySelector('[data-k=num]')), r = rateOf(tr);
-      var md = days * n;
-      var cost = md * r;
-      tr.querySelector('.md').textContent = days && n ? fmt(md) : '—';
-      tr.querySelector('.cost').textContent = cost ? fmt(cost) : '—';
-      manDays += md; labour += cost;
-    });
-    $('eqTable').querySelectorAll('tbody tr').forEach(function (tr) {
-      var inp = tr.querySelector('[data-k=num]');
-      if (!inp) return;
-      var n = num(inp), r = num(tr.querySelector('[data-k=rate]'));
-      var ed = days * n;
-      var cost = ed * r;
-      tr.querySelector('.ed').textContent = days && n ? fmt(ed) : '—';
-      tr.querySelector('.cost').textContent = cost ? fmt(cost) : '—';
-      eqDays += ed; eqCost += cost;
-    });
-
-    var crewRows = $('crewTable').querySelectorAll('tbody tr');
-    var crewOk = false, eqOk = false, wageRows = 0;
-    crewRows.forEach(function (tr) {
-      var inp = tr.querySelector('[data-k=num]');
-      var rt = tr.querySelector('[data-k=rate]');
-      if (inp && rt && num(inp) > 0 && rateOf(tr) > 0) { crewOk = true; wageRows++; }
-    });
-    $('eqTable').querySelectorAll('tbody tr').forEach(function (tr) {
-      var inp = tr.querySelector('[data-k=num]');
-      var rt = tr.querySelector('[data-k=rate]');
-      if (inp && rt && num(inp) > 0 && num(rt) > 0) eqOk = true;
-    });
-    // المعدات اختيارية: صف فاضي = تكلفة 0، مش مانع لظهور السعر
-    eqOk = true;
-    var fixedCost = fixed * days;
-    var direct = labour + eqCost + fixedCost;
-    var pol = policyNums();
-    var oh = direct * pol.oh / 100, siteC = direct * pol.site / 100, riskC = direct * pol.risk / 100;
-    var total = direct + oh + siteC + riskC;
-    var effRate = rate;
-    if (!rateFilled) {
-      var m = pol.margins[OP_TYPE || (ACT && ACT.op_type) || 'construction'];
-      if (m != null) { effRate = m; rateFilled = true; }
-    }
-    var price;
-    if (BASIS === 'margin') {
-      price = (effRate > 0 && effRate < 100) ? total / (1 - effRate / 100) : total;
-    } else {
-      price = total * (1 + effRate / 100);
-    }
-    var profit = price - total;
-    var pctPrice = price > 0 ? profit / price * 100 : 0;
-    var pctCost = total > 0 ? profit / total * 100 : 0;
-    return { rateFilled: rateFilled, crewOk: crewOk, eqOk: eqOk, wageRows: wageRows, qty: qty, prod: prod, days: days, manDays: manDays, eqDays: eqDays,
-             labour: labour, eqCost: eqCost, fixed: fixedCost, direct: direct, oh: oh, site: siteC, risk: riskC,
-             total: total, price: price, profit: profit, basis: BASIS, rate: effRate, pctPrice: pctPrice, pctCost: pctCost };
-  }
-
-  function render() {
-    var r = compute();
-    if (!r) {
-      ['r_days','r_man','r_eq','r_lab','r_eqc','r_fix','r_direct','r_oh','r_site','r_risk','r_cost','r_price','r_profit','r_profit_pct_price','r_profit_pct_cost'].forEach(function (id) {
-        if ($(id)) $(id).textContent = '—';
-      });
-      return;
-    }
-    var ready = r.qty > 0 && r.prod > 0;
-    var priced = ready && r.crewOk && r.eqOk && r.rateFilled;
-    var miss = [];
-    if (!ready) miss.push(T[LANG].missQty);
-    if (!r.crewOk) miss.push(T[LANG].missCrew);
-    if (!r.eqOk) miss.push(T[LANG].missEq);
-    if (!r.rateFilled) miss.push(T[LANG].missRate);
-    var mEl = $('calcMissing');
-    if (mEl) {
-      if (miss.length) { mEl.style.display = ''; mEl.textContent = T[LANG].missLead + ' ' + miss.join(' · '); }
-      else { mEl.style.display = 'none'; mEl.textContent = ''; }
-    }
-    $('r_days').textContent = ready ? fmt(r.days) + ' ' + T[LANG].day : '—';
-    $('r_man').textContent = r.crewOk ? fmt(r.manDays) : '—';
-    $('r_lab').textContent = r.crewOk ? fmt(r.labour) : '—';
-    $('r_eq').textContent = r.eqOk ? fmt(r.eqDays) : '—';
-    $('r_eqc').textContent = r.eqOk ? fmt(r.eqCost) : '—';
-    $('r_fix').textContent = ready ? fmt(r.fixed) : '—';
-    if ($('r_direct')) $('r_direct').textContent = ready ? fmt(r.direct) : '—';
-    if ($('r_oh')) $('r_oh').textContent = ready ? fmt(r.oh) : '—';
-    if ($('r_site')) $('r_site').textContent = ready ? fmt(r.site) : '—';
-    if ($('r_risk')) $('r_risk').textContent = ready ? fmt(r.risk) : '—';
-    $('r_cost').textContent = priced ? fmt(r.total) : '—';
-    $('r_price').textContent = priced ? fmt(r.price) : '—';
-    $('r_profit').textContent = priced ? fmt(r.profit) : '—';
-    $('r_profit_pct_price').textContent = priced ? fmt(r.pctPrice) + '%' : '—';
-    $('r_profit_pct_cost').textContent = priced ? fmt(r.pctCost) + '%' : '—';
-  }
-
-  function exportCsv() {
-    var r = compute();
-    if (!r) return;
-    var d = T[LANG];
-    var lines = [];
-    lines.push([d.brandN, ACT.code + ' · ' + ACT.ar].join(';'));
-    lines.push([d.fQty, r.qty, ACT.unit].join(';'));
-    lines.push([d.fProd, r.prod].join(';'));
-    lines.push([d.rDur, Math.round(r.days * 100) / 100].join(';'));
-    lines.push('');
-    lines.push([d.thProf, d.thNum, d.thRate, d.thManDays, d.thCost].join(';'));
-    $('crewTable').querySelectorAll('tbody tr').forEach(function (tr) {
-      var cells = tr.querySelectorAll('td');
-      var n = tr.querySelector('[data-k=num]').value, rate = tr.querySelector('[data-k=rate]').value;
-      lines.push([cells[0].childNodes[0].textContent.trim(), n, rate, cells[3].textContent, cells[4].textContent].join(';'));
-    });
-    if (ACT.equipment.length) {
-      lines.push('');
-      lines.push([d.thEq, d.thNum, d.thEqRate, d.thEqDays, d.thCost].join(';'));
-      $('eqTable').querySelectorAll('tbody tr').forEach(function (tr) {
-        var inp = tr.querySelector('[data-k=num]');
-        if (!inp) return;
-        var cells = tr.querySelectorAll('td');
-        lines.push([cells[0].childNodes[0].textContent.trim(), inp.value, tr.querySelector('[data-k=rate]').value, cells[3].textContent, cells[4].textContent].join(';'));
-      });
-    }
-    lines.push('');
-    lines.push([d.rLab, r.labour].join(';'));
-    lines.push([d.rEqc, r.eqCost].join(';'));
-    lines.push([d.rFix, r.fixed].join(';'));
-    lines.push([d.rCost, r.total].join(';'));
-    lines.push([d.rPrice, r.price].join(';'));
-    lines.push([d.rProfit, r.profit].join(';'));
-    lines.push([d.rProfitPrice, Math.round(r.pctPrice * 100) / 100].join(';'));
-    lines.push([d.rProfitCost, Math.round(r.pctCost * 100) / 100].join(';'));
-    lines.push([d.fBasis, BASIS === 'margin' ? d.basisMargin : d.basisMarkup].join(';'));
-    var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    var an = window.__sfAsciiName || function (v, f) { return f || 'file'; };
-    a.download = an(d.csvName, 'project-needs') + '-' + an(ACT.code, 'activity') + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 3000);
-  }
-
-  function reset() {
-    $('c_qty').value = ''; $('c_prod').value = ''; $('c_fixed').value = ''; $('c_markup').value = ''; $('c_margin').value = '';
-    document.querySelectorAll('.tbl input').forEach(function (i) { i.value = ''; });
-    render();
-  }
-
-  /* ================= لوحة أسعار الخامات (قاعدة الأسعار) ================= */
-  var CAT_AR = { steel:'حديد', cement:'أسمنت', aggregate:'ركام', masonry:'طوب وبلوك', concrete:'خرسانة',
-                 paint:'دهانات', pipes:'مواسير', electrical:'كهرباء', fuel:'وقود', labour:'عمالة' };
-  var UNIT_AR = { tonne:'طن', cubic_metre:'م³', thousand_pieces:'ألف قطعة', kg:'كجم', gallon_3_75l:'جالون 3.75ل',
-                  linear_metre:'متر طولي', roll_100m:'لفة 100م', litre:'لتر', day:'يومية' };
-  function fmtD(d) { return d ? d : '—'; }
-  function renderMaterials() {
-    if (!window.SF_PRICES) return;
-    window.SF_PRICES.loadCountry('EG').then(function () {
-      var c = window.SF_PRICES.cache().EG; if (!c) return;
-      var host = document.getElementById('matPanel');
-      if (!host) {
-        var wrap = document.querySelector('.calc-wrap') || document.body;
-        host = document.createElement('div');
-        host.id = 'matPanel';
-        host.className = 'rail-card light matpanel';
-        wrap.appendChild(host);
-      }
-      /* اللوحة دي لسه عربي بالكامل — في الوضع الإنجليزي بتتشال بدل ما تخلط لغتين */
-      if (window.SF_EN && window.SF_EN()) {
-        host.hidden = true;
-        host.style.display = 'none';
-        var noteEl = document.createElement('div');
-        noteEl.className = 'matnote';
-        noteEl.setAttribute('style', 'background:#FBF6EA;color:#41556b;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:11.5px;line-height:1.5;font-weight:600');
-        noteEl.textContent = 'Materials and labour prices are shown in the Arabic interface for now.';
-        wrap.appendChild(noteEl);
-        return;
-      }
-      var cats = {};
-      Object.keys(c.items).forEach(function (id) { var it = c.items[id]; (cats[it.category] = cats[it.category] || []).push(id); });
-      var pol = window.SF_PRICES.policy() || {};
-      var mode = window.SF_PRICES.projectBasis();
-      var html = '<div class="rail-head"><div class="t"><i></i> أسعار الخامات والعمالة (قاعدة <bdi dir="ltr">' +
-        (c.release ? c.release.version : '') + '</bdi>)</div><div class="h">استرشادي — القاعدة مش بديل عن عرض سعر</div></div>';
-      var lic = (window.SF_LICENSE && window.SF_LICENSE.load()) || null;
-      var licTier = window.SF_LICENSE ? window.SF_LICENSE.tier() : 'free';
-      html += '<div class="licbar">الترخيص: <b>' + (licTier === 'premium' ? 'مميز' + (lic && lic.name ? ' — ' + lic.name : '') + (lic && lic.exp ? ' · ينتهي ' + lic.exp : '') : 'مجاني') +
-        '</b><span id="licBox"></span> <button type="button" id="licBtn">' + (licTier === 'premium' ? 'تغيير الكود' : 'أدخل كود الترخيص') + '</button></div>';
-      html += '<div class="basissw">سعر الحساب: ' +
-        '<button type="button" data-basis="market" class="' + (mode === 'market' ? 'on' : '') + '">متوسط السوق</button>' +
-        '<button type="button" data-basis="official" class="' + (mode === 'official' ? 'on' : '') + '">النشرة الرسمية</button>' +
-        '<span class="bhint">الاتنين معروضين بتاريخهم — التبديل بيتحفظ للمشروع</span></div>';
-      html += '<div class="matnote">الفئات المفتوحة: ' + (pol.open_categories || []).join(' · ') +
-        ' — تقدر تعدّلها بمصدر وتاريخ. الفئات المقفولة منشورات رسمية.</div>';
-      Object.keys(cats).forEach(function (cat) {
-        html += '<div class="matgrp">' + (CAT_AR[cat] || cat) + '</div>';
-        cats[cat].forEach(function (id) {
-          var e = window.SF_PRICES.effective('EG', id);
-          if (!e) return;
-          var priceCell;
-          if (e.derived) {
-            priceCell = '<b class="der">مشتق</b> <span class="f">' + (e.derived.formula_ar || '') + '</span>';
-            priceCell += '<div class="comp">' + (e.derived.components || []).map(function (x) {
-              return (x ? x.name_ar + ': ' + (x.value != null ? fmt(x.value) : 'غير موثّق') : '—');
-            }).join(' · ') + '</div>';
-            if (e.derived.ratio == null) {
-              priceCell += '<div class="warnline">نسبة الحديد كجم/م³ مطلوبة — القيمة «—» لحد ما تتحدد</div>' +
-                '<div class="ratio"><input type="number" min="0" step="any" data-ratio="' + id + '" placeholder="كجم/م³"><button data-setratio="' + id + '">احسب</button></div>';
-            } else {
-              priceCell += '<div class="calc">' + fmt(e.derived.ratio) + ' كجم/م³ → <b>' + fmt(e.derived_value || 0) + '</b> ' + (e.currency || '') + '</div>';
-            }
-          } else if (e.manual) {
-            priceCell = '<b>' + fmt(e.manual.value) + '</b> ' + (e.currency || '') +
-              ' <span class="man">مُدخل يدويًا — ' + e.manual.source_name + ' — ' + e.manual.price_date + '</span>';
-            if (e.documented_value != null && e.documented_value !== e.manual.value) {
-              priceCell += '<div class="comp">موثّق في القاعدة: ' + fmt(e.documented_value) + ' ' + (e.currency || '') + ' — الاثنان معروضان</div>';
-            }
-          } else if (!e.documented) {
-            priceCell = '<b class="und">غير موثّق</b> <span class="f">' + (e.note_ar || '') + '</span>';
-          } else {
-            var cur = e.currency || '';
-            priceCell = '<b class="calc">' + fmt(e.value) + ' ' + cur + '</b> <span class="tagc">سعر الحساب</span>';
-            priceCell += '<div class="both"><span class="off">النشرة: ' + fmt(e.official_value) + ' ' + cur + (e.price_date ? ' · ' + e.price_date : '') + '</span>';
-            if (e.market_avg != null) {
-              priceCell += ' <span class="mk">السوق: ' + fmt(e.market.min) + '–' + fmt(e.market.max) +
-                ' (متوسط ' + fmt(e.market_avg) + ')' + (e.market.date ? ' · ' + e.market.date : '') + '</span>';
-            }
-            priceCell += '</div>';
-            if (e.gap_pct != null && Math.abs(e.gap_pct) >= 10) {
-              priceCell += '<div class="gapw">النشرة الرسمية ' + (e.gap_pct > 0 ? 'أعلى' : 'أقل') + ' ' +
-                fmt(Math.abs(Math.round(e.gap_pct))) + '٪ من السوق — راجع قبل التسعير</div>';
-            }
-            if (e.computed) priceCell += ' <span class="tagc">محسوب</span>';
-            if ((e.flags || []).indexOf('low_confidence') >= 0) priceCell += ' <span class="tagw">ثقة ضعيفة</span>';
-            if ((e.flags || []).indexOf('verify_with_contractor') >= 0) priceCell += ' <span class="tagw">راجع مع مقاول</span>';
-            if (e.market_avg != null) {
-              priceCell += '<div class="basisrow"><button type="button" data-item-basis="' + id + '" data-to="' +
-                (e.basis_used === 'market' ? 'official' : 'market') + '">استخدم ' +
-                (e.basis_used === 'market' ? 'النشرة الرسمية' : 'متوسط السوق') + ' للبند ده</button></div>';
-            }
-          }
-          var edit = '';
-          if (e.open) {
-            edit = '<div class="manrow"><input type="number" step="any" data-mval="' + id + '" placeholder="قيمتك">' +
-              '<input type="text" data-msrc="' + id + '" placeholder="المصدر (مطلوب)">' +
-              '<input type="date" data-mdate="' + id + '" title="تاريخ السعر (مطلوب)">' +
-              '<button data-msave="' + id + '">حفظ</button></div>';
-          } else if (e.premium) {
-            var licensed = !!(window.SF_LICENSE && window.SF_LICENSE.has('prices'));
-            edit = '<div class="locked">فئة منشورة رسميًا — التعديل مقفول. عدّل هامشك بدل السعر.' +
-              (licensed ? '' : ' (الاشتراك المميز بيفتح تعديل أسعار الخامات بكود ترخيص)') + '</div>';
-            if (licensed) {
-              edit += '<div class="manrow"><input type="number" step="any" data-mval="' + id + '" placeholder="قيمتك">' +
-                '<input type="text" data-msrc="' + id + '" placeholder="المصدر (مطلوب)">' +
-                '<input type="date" data-mdate="' + id + '" title="تاريخ السعر (مطلوب)">' +
-                '<button data-msave="' + id + '">حفظ</button></div>';
-            }
-          }
-          html += '<div class="matrow"><div class="mn">' + e.name_ar + ' <span class="u">' + (UNIT_AR[e.unit] || e.unit) + '</span></div>' +
-            '<div class="mp">' + priceCell + edit + '</div></div>';
-        });
-      });
-      host.innerHTML = html;
-      // handlers
-      var lb = document.getElementById('licBtn');
-      if (lb) lb.onclick = function () {
-        var box = document.getElementById('licBox');
-        box.innerHTML = '<input id="licIn" type="text" placeholder="الصق كود الترخيص" dir="ltr" style="min-width:260px">' +
-          '<button type="button" id="licGo">تحقق</button>';
-        document.getElementById('licGo').onclick = function () {
-          var code = document.getElementById('licIn').value;
-          window.SF_LICENSE.verify(code).then(function (r) {
-            if (!r.ok) { alert(r.reason); return; }
-            window.SF_LICENSE.save(code, r.payload);
-            renderMaterials();
-          });
-        };
-      };
-      host.querySelectorAll('[data-basis]').forEach(function (b) {
-        b.onclick = function () { window.SF_PRICES.setProjectBasis(b.getAttribute('data-basis')); renderMaterials(); };
-      });
-      host.querySelectorAll('[data-item-basis]').forEach(function (b) {
-        b.onclick = function () { window.SF_PRICES.setItemBasis(b.getAttribute('data-item-basis'), b.getAttribute('data-to')); renderMaterials(); };
-      });
-      host.querySelectorAll('[data-msave]').forEach(function (b) {
-        b.onclick = function () {
-          var id = b.getAttribute('data-msave');
-          var v = host.querySelector('[data-mval="' + id + '"]').value;
-          var sname = host.querySelector('[data-msrc="' + id + '"]').value;
-          var dt = host.querySelector('[data-mdate="' + id + '"]').value;
-          var r = window.SF_PRICES.setManual(id, { value: v, source_name: sname, price_date: dt });
-          if (r.rejected) alert(r.reason); else renderMaterials();
-        };
-      });
-      host.querySelectorAll('[data-setratio]').forEach(function (b) {
-        b.onclick = function () {
-          var id = b.getAttribute('data-setratio');
-          var kg = host.querySelector('[data-ratio="' + id + '"]').value;
-          window.SF_PRICES.setRatio(id, kg);
-          renderMaterials();
-        };
-      });
-    }).catch(function (e) { console.warn('materials', e); });
-  }
-  window.__SF_CALC = function (lang) {
-    var rawCalc = (document.getElementById('calcData') || {}).textContent || '';
-    if (!rawCalc || rawCalc.trim().length < 2) return;   // النسخة الأونلاين: البيانات لسه مقفولة
-    try { DATA = JSON.parse(rawCalc); } catch (e) { console.warn('calcData', e); return; }
-    var seen = {};
-    DATA.activities.forEach(function (a) { (a.crew || []).forEach(function (c) { seen[c.code] = 1; }); });
-    PROFS = (DATA.professions && Object.keys(DATA.professions).length) || Object.keys(seen).length;
-    var sel = $('c_activity');
-    LANG = lang === 'en' ? 'en' : 'ar';
-    fillActivities();
-    sel.onchange = function () {
-      ACT = DATA.activities.filter(function (a) { return a.code === sel.value; })[0] || null;
-      buildRows();
-      render();
-    };
-    document.querySelectorAll('#c_qty,#c_prod,#c_fixed,#c_markup,#c_margin').forEach(function (i) {
-      i.addEventListener('input', render);
-    });
-    function setBasis(b) {
-      BASIS = b;
-      document.querySelectorAll('#c_basis button').forEach(function (x) {
-        x.classList.toggle('on', x.getAttribute('data-basis') === b);
-      });
-      render();
-    }
-    document.querySelectorAll('#c_basis button').forEach(function (x) {
-      x.onclick = function () { setBasis(x.getAttribute('data-basis')); };
-    });
-    $('c_markup').addEventListener('input', function () { if ($('c_markup').value !== '') setBasis('markup'); });
-    $('c_margin').addEventListener('input', function () { if ($('c_margin').value !== '') setBasis('margin'); });
-    setBasis('markup');
-    document.querySelectorAll('.tbl').forEach(function (t) {
-      t.addEventListener('input', render);
-    });
-    $('c_export').onclick = exportCsv;
-    $('c_reset').onclick = reset;
-    $('calcLangBtn').onclick = function () {
-      var next = LANG === 'ar' ? 'en' : 'ar';
-      try { localStorage.setItem('sf-lang', next); } catch (e) {}
-      location.reload();
-    };
-    initOpType();
-    renderMaterials();
-    var first = DATA.activities[0];
-    if (first) {
-      sel.value = first.code;
-      ACT = first;
-      buildRows();
-    }
-    applyLang(LANG);
-  };
-})();
-/* المخرجات اللي البرنامج بيولّدها غير المستندات — أي إضافة هنا بتظهر في العدّاد تلقائيًا */
-var SF_GEN_ARTIFACTS = ['index.xlsx', 'preview.html', 'result.csv', 'report.html'];
-var __SF_MOD = 'safety', __SF_LANG = 'ar';
-function __SF_MOUNT_ONE(mod, lang) {
-  __SF_MOD = mod; __SF_LANG = lang;
-  var id = (mod === 'calc') ? 'tpl-calc' : (mod === 'project' ? ('tpl-project-' + lang) : ('tpl-' + mod + '-' + lang));
-  var tpl = document.getElementById(id)
-    || document.getElementById('tpl-' + mod + '-ar')     // قوالب محايدة اللغة (التفتيش/المقارنة/السؤال)
-    || document.getElementById('tpl-' + mod)
-    || document.getElementById('tpl-safety-ar');
-  document.getElementById('sfroot').innerHTML = tpl.innerHTML;
-  if (mod === 'project' || mod === 'calc' || mod === 'inspect' || mod === 'ask' || mod === 'compare') {
-    var b0 = document.getElementById('boot');
-    if (b0) { b0.classList.add('gone'); setTimeout(function () { if (b0 && b0.parentNode) b0.parentNode.removeChild(b0); }, 500); }
-  }
-  document.documentElement.lang = lang;
-  // شريط المعاينة عنصر واحد مشترك — نصوصه بتتغير مع اللغة
-  (function () {
-    var t = document.getElementById('ovTitle'), c = document.getElementById('overlayClose');
-    var f = document.getElementById('pvField'), q = document.getElementById('pvQ');
-    if (t) t.textContent = (lang === 'en') ? 'Preview the index and documents' : 'معاينة الفهرس والمستندات';
-    if (c) c.textContent = (lang === 'en') ? 'Close' : 'إغلاق';
-    if (f) f.setAttribute('aria-label', (lang === 'en') ? 'Filter by field' : 'فلتر الحقل');
-    if (q) q.placeholder = (lang === 'en') ? 'Search name or code' : 'بحث بالاسم أو الكود';
-    var lb = document.getElementById('langBtn');
-  if (lb) lb.onclick = function () { __sfSetLang(lang === 'en' ? 'ar' : 'en'); };
-  document.querySelectorAll('.ab-tabs button').forEach(function (b) {
-      b.querySelectorAll('.ab-ar').forEach(function (s) { s.style.display = (lang === 'en') ? 'none' : ''; });
-      b.querySelectorAll('.ab-en').forEach(function (s) { s.style.display = (lang === 'en') ? '' : 'none'; });
-    });
-  })();
-  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
-  var m = document.querySelector('meta[name="sf-title-' + lang + '"]');
-  if (m) document.title = m.getAttribute('content');
-  document.querySelectorAll('.ab-tabs button').forEach(function (b) {
-    b.classList.toggle('on', b.getAttribute('data-mod') === mod);
-  });
-  document.querySelectorAll('header.topbar').forEach(function (h) {
-    h.style.display = (mod === 'safety' || h.classList.contains('calc-top')) ? '' : 'none';
-  });
-  var pb = document.getElementById('sfPwaBar');
-  if (pb) pb.style.display = (mod === 'safety') ? '' : 'none';
-  try { localStorage.setItem('sf-mod', mod); } catch (e) {}
-  window.__sfBooted = false;   // كل تركيب جديد لازم يقلع من جديد (التبديل بين التابين)
-  if (mod === 'calc') { window.__SF_CALC(lang); }
-  else if (mod === 'project') { var PU = (lang === 'en' && window.__SF_PM_UI_EN) ? window.__SF_PM_UI_EN : window.__SF_PM_UI; if (PU) PU(lang); }
-  else if (mod === 'inspect') { var IN = (lang === 'en' && window.SF_INSPECT_EN) ? window.SF_INSPECT_EN : window.SF_INSPECT; if (IN) IN.init(lang); }
-  else if (mod === 'ask') { if (window.SF_ASK) window.SF_ASK.init(lang); }
-  else if (mod === 'compare') { if (window.SF_DIFF) window.SF_DIFF.init(lang); }
-  else { __SF_UI[lang](); }
-  if (mod === 'safety') setTimeout(function () { if (window.__sfProjectUI) window.__sfProjectUI(); }, 120);
-  if (mod === 'calc') setTimeout(function () { if (window.__sfCalcIndicators) window.__sfCalcIndicators(); }, 900);
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/sf-font-0.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/sf-font-1.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/sf-font-2.woff2) format('woff2')}
+@font-face{font-family:'Noto Kufi Arabic';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/sf-font-3.woff2) format('woff2')}
+/* ==========================================================================
+   ملف السلامة — واجهة المنتج
+   ========================================================================== */
+:root{
+  --ink:#0B1B2C; --ink-2:#13293E; --muted:#64758A; --muted-2:#8C9AAC;
+  --paper:#FFFDF9; --cream:#F8F4EC; --cream-2:#F3EDE1;
+  --line:#E6DECD; --line-2:#F0E9DC;
+  --gold:#C9A55E; --gold-2:#EBD3A0; --gold-3:#A67C33; --gold-soft:#FBF4E4;
+  --navy-950:#050F1B; --navy-900:#071624; --navy-800:#0B2138; --navy-700:#12314E;
+  --ok:#137A5B; --ok-soft:#E7F5EF; --bad:#B34A3C; --bad-soft:#FBEEEB;
+  --r-lg:24px; --r-md:14px; --r-sm:10px;
+  --shadow-card:0 46px 90px -52px rgba(2,10,20,.9), 0 1px 0 rgba(255,255,255,.7) inset;
+  --shadow-soft:0 18px 40px -28px rgba(9,24,40,.45);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --font-text:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --font-disp:"Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;
 }
-var __SF_EN_OK = ['safety', 'calc', 'ask', 'compare', 'inspect'];
-function __sfMount(mod, lang) {
-  if (lang === 'en' && __SF_EN_OK.indexOf(mod) < 0) mod = 'safety';   // شاشة مش مترجمة بالكامل متتفتحش مكسورة
-  __SF_MOUNT_ONE(mod, lang);
-  document.querySelectorAll('.ab-tabs button').forEach(function (b) {
-    var m = b.getAttribute('data-mod');
-    b.style.display = (lang === 'en' && __SF_EN_OK.indexOf(m) < 0) ? 'none' : '';
-  });
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-text);
+  color:var(--ink);
+  background:var(--navy-950);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
 }
-function __sfSetLang(lang) {
-  try { localStorage.setItem('sf-lang', lang); } catch (e) {}
-  location.reload();
+/* الخلفية: تدرجات ناعمة + شبكة رقيقة */
+.bg{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.bg::before{
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(900px 520px at 86% -8%, #1C4A73 0%, rgba(28,74,115,0) 62%),
+    radial-gradient(760px 480px at 6% 2%, #14395C 0%, rgba(20,57,92,0) 60%),
+    radial-gradient(1000px 700px at 50% 118%, #0A2036 0%, rgba(10,32,54,0) 70%),
+    linear-gradient(180deg,#081B2E 0%,#050F1B 100%);
 }
-window.__sfSetLang = __sfSetLang;
-(function () {
-  var lang = 'ar', mod = 'safety';
-  try {
-    lang = localStorage.getItem('sf-lang') || 'ar';
-    mod = localStorage.getItem('sf-mod') || 'safety';
-  } catch (e) {}
-  if (lang !== 'en') lang = 'ar';
-  if (['calc','project','inspect','ask','compare'].indexOf(mod) < 0) mod = 'safety';
-  document.querySelectorAll('.ab-tabs button').forEach(function (b) {
-    b.onclick = function () { __sfMount(b.getAttribute('data-mod'), __SF_LANG); };
-  });
-  __sfMount(mod, lang);
-  /* رابط عميق: #doc=CODE&s=sN — يفتح المستند على البند */
-  (function () {
-    var h = String(location.hash || '');
-    if (h.indexOf('doc=') < 0) return;
-    var m = /doc=([^&]+)/.exec(h), sec = /s=([A-Za-z0-9]+)/.exec(h);
-    if (!m) return;
-    setTimeout(function () {
-      __sfMount('inspect', lang);
-      setTimeout(function () {
-        if (window.SF_INSPECT && window.SF_INSPECT.openAt) window.SF_INSPECT.openAt(decodeURIComponent(m[1]), sec ? sec[1] : null);
-      }, 240);
-    }, 220);
-  })();
-})();
+.bg::after{
+  content:""; position:absolute; inset:0; opacity:.55;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px);
+  background-size:100% 3px;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,0) 58%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,0) 58%);
+}
+.orb{position:absolute; border-radius:50%; filter:blur(70px); opacity:.5}
+.orb.o1{width:520px;height:520px; top:-190px; inset-inline-end:-140px; background:radial-gradient(circle,rgba(201,165,94,.28),rgba(201,165,94,0) 70%)}
+.orb.o2{width:420px;height:420px; bottom:-160px; inset-inline-start:-120px; background:radial-gradient(circle,rgba(43,110,165,.28),rgba(43,110,165,0) 70%)}
 
+.shell{position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:18px 26px 26px}
 
-/* ---------- مؤشرات لونية في تاب الحاسبة (هامش · سعر مقابل السوق · انحراف التكلفة) ---------- */
-function __sfCalcIndicators() {
-  var host = document.getElementById('c_margin');
-  if (!host || !window.SF_IND) return;
-  var panel = document.getElementById('indPanel');
-  if (!panel) {
-    panel = document.createElement('div');
-    panel.id = 'indPanel';
-    panel.style.cssText = 'margin:10px 0;padding:10px 12px;border:1px solid #E3DAC8;border-radius:12px;background:#FBF8F1';
-    var anchor = document.querySelector('.res, #res, .results');
-    var box = anchor ? anchor.parentNode : document.getElementById('sfroot');
-    if (box) box.insertBefore(panel, anchor || null);
-  }
-  function opType() {
-    var sel = document.querySelector('[data-op], #c_op, select[name="op"]');
-    if (!sel) return 'construction';
-    var v = sel.value || '';
-    if (['construction', 'finishing', 'maintenance', 'supply_only'].indexOf(v) >= 0) return v;
-    var opt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
-    var t = opt ? (opt.textContent || '') : '';
-    if (/تشطيب/.test(t)) return 'finishing';
-    if (/صيانة/.test(t)) return 'maintenance';
-    if (/توريد/.test(t)) return 'supply_only';
-    return 'construction';
-  }
-  function paint() {
-    var m = parseFloat(document.getElementById('c_margin').value);
-    var op = opType();
-    var marginRes = window.SF_IND.margin(isNaN(m) ? null : m, op);
-    var devRes = { level: null, text: 'مفيش مقارنة', why: 'مفيش بند خامات محدد.' };
-    try {
-      var e = window.SF_PRICES && window.SF_PRICES.effective ? window.SF_PRICES.effective('EG', 'rebar_12mm') : null;
-      if (e && e.market && e.market.min != null && e.market.max != null) {
-        var avg = (e.market.min + e.market.max) / 2;
-        var chosen = (e.chosen && e.chosen.value) || e.benchmark;
-        devRes = window.SF_IND.priceDeviation(chosen, avg);
-      }
-    } catch (err) {}
-    var costRes = window.SF_IND.costDeviation(null, null);
-    /* المؤشرات لسه عربي بالكامل — بتتشال في الوضع الإنجليزي بدل ما تخلط لغتين */
-    if (window.SF_EN && window.SF_EN()) {
-      panel.innerHTML = '<div style="font-size:11px;color:#41556b;font-weight:600">Quick indicators are shown in the Arabic interface for now.</div>';
-      return;
-    }
-    panel.innerHTML = '<div style="font-size:11px;color:#41556b;margin-bottom:6px;font-weight:600">مؤشرات سريعة</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '<span style="font-size:10.5px;color:#64758A">الهامش:</span>' + window.SF_IND.chip(marginRes) +
-      '<span style="font-size:10.5px;color:#64758A">السعر مقابل السوق:</span>' + window.SF_IND.chip(devRes) +
-      '<span style="font-size:10.5px;color:#64758A">انحراف التكلفة:</span>' + window.SF_IND.chip(costRes) +
-      '</div><div class="ind-legend">● آمن · ▲ قريب من الحد · ▼ تحت الحد أو بعيد · الحدود مشتقة من سياسة قاعدة الأسعار</div>';
-  }
-  document.getElementById('c_margin').addEventListener('input', paint);
-  document.addEventListener('change', function (e) { if (e.target && (e.target.matches('[data-op],#c_op'))) paint(); });
-  setTimeout(paint, 400);
+/* ============================ top bar ============================ */
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:13px; min-width:0}
+.brand .mark{flex:0 0 auto; filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+.brand-txt .n{color:#F7F2E7; font-family:var(--font-disp); font-size:17px; font-weight:700; line-height:1.3}
+.brand-txt .s{color:rgba(245,239,226,.5); font-size:11.5px; margin-top:3px; letter-spacing:.01em}
+.badges{display:flex; gap:8px; flex-wrap:wrap}
+.pill{
+  display:inline-flex; align-items:center; gap:8px; font-size:12px; color:rgba(245,239,226,.86);
+  border:1px solid rgba(201,165,94,.3); background:rgba(201,165,94,.09);
+  padding:7px 13px; border-radius:999px; white-space:nowrap; backdrop-filter:blur(6px);
+}
+.pill.glass{border-color:rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:rgba(245,239,226,.8)}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:#5BD3A6;box-shadow:0 0 0 3px rgba(91,211,166,.16)}
+.pill b{font-weight:600; color:#F0DCB4}
+
+/* ============================ hero ============================ */
+.hero{margin:16px 0 15px; display:flex; align-items:flex-end; justify-content:space-between; gap:28px; flex-wrap:wrap}
+.hero-main{max-width:770px}
+.kicker{
+  font-size:10px; letter-spacing:.34em; color:var(--gold-2); opacity:.9;
+  direction:ltr; text-align:right; font-weight:600; font-family:var(--font-text);
+}
+.hero h1{
+  margin:8px 0 7px; text-wrap:balance; color:#F8F3E8; font-family:var(--font-disp);
+  font-size:clamp(21px,2.35vw,29px); line-height:1.5; font-weight:700; letter-spacing:0;
+}
+.hero h1 .accent{color:#F0D8A6}
+.hero p{margin:0; color:rgba(247,242,231,.62); font-size:13px; line-height:1.85; text-wrap:balance}
+.hero p b{color:#F0DDB4; font-weight:600}
+.spec{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:8px; font-size:11.5px; color:rgba(245,239,226,.45)}
+.spec span{display:inline-flex; align-items:baseline; gap:5px}
+.spec b{font-family:var(--font-disp); font-size:13px; color:#EFD9A9; font-weight:700}
+.spec i{color:rgba(201,165,94,.45); font-style:normal}
+
+/* ============================ layout ============================ */
+.layout{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:18px; align-items:start}
+@media (max-width:1000px){ .layout{grid-template-columns:1fr} .hero-stats{display:none} }
+
+.card{
+  background:linear-gradient(180deg,#FFFFFF 0%,var(--paper) 100%);
+  border:1px solid rgba(255,255,255,.7); border-radius:var(--r-lg);
+  box-shadow:var(--shadow-card); position:relative; overflow:hidden; min-height:560px;
+}
+.card::before{
+  content:""; position:absolute; inset:0 0 auto 0; height:3px;
+  background:linear-gradient(90deg,var(--gold-3) 0%,var(--gold-2) 42%,rgba(201,165,94,.08) 100%);
+}
+.card-inner{padding:20px 22px 20px}
+
+/* ============================ form head ============================ */
+.card-head{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:13px}
+.card-head h2{margin:0; font-family:var(--font-disp); font-size:16.5px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:9px}
+.card-head h2 svg{color:var(--gold-3)}
+.head-meta{display:flex; align-items:center; gap:10px}
+.completion{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--muted)}
+.completion .ring{width:26px;height:26px;transform:rotate(-90deg)}
+.completion .ring circle{fill:none; stroke-width:3}
+.completion .ring .track{stroke:var(--line-2)}
+.completion .ring .fill{stroke:var(--gold); stroke-linecap:round; transition:stroke-dashoffset .45s var(--ease)}
+.completion b{color:var(--ink); font-weight:600}
+.completion .cnt-r{white-space:nowrap}
+
+/* ============================ demo banner ============================ */
+.demo{
+  display:flex; align-items:center; gap:10px; margin:0 0 11px;
+  background:linear-gradient(90deg,#FFF8E8,#FFFDF7);
+  border:1px solid #EEDCB4; border-inline-start:3px solid var(--gold);
+  border-radius:11px; padding:8px 11px; font-size:12px; color:#6E5416; line-height:1.6;
+}
+.demo b{font-weight:700; color:#5A4410}
+.demo .x{
+  margin-inline-start:auto; border:0; background:transparent; color:#A98B45;
+  font-size:15px; cursor:pointer; padding:2px 6px; border-radius:6px; line-height:1;
+}
+.demo .x:hover{background:rgba(169,139,69,.12)}
+
+/* ============================ edition ============================ */
+.edition{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+.edition .lbl{font-size:11.5px; color:var(--muted); font-weight:600}
+.types-row{margin-top:-2px}
+.types-row .chip{padding:7px 12px; font-size:12px}
+.types-row .chip.active{background:linear-gradient(180deg,#0F2B45,#0A1F33); color:#F3E8CE; border-color:#12314E}
+.types-row .chip.active:hover{background:linear-gradient(180deg,#12314E,#0A1F33)}
+.chips{display:flex; gap:8px; flex-wrap:wrap}
+.chip{
+  display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line);
+  background:#fff; color:var(--ink-2); font-family:var(--font-text);
+  font-size:12.5px; font-weight:600; padding:8px 13px; border-radius:999px;
+  cursor:pointer; transition:all .2s var(--ease);
+}
+.chip span{font-weight:400; font-size:11px; color:var(--muted)}
+.chip:hover{border-color:var(--gold-2); background:var(--gold-soft)}
+.chip.active{border-color:var(--gold); background:linear-gradient(180deg,#FFF9EC,#FDF3DF); box-shadow:0 2px 8px -4px rgba(166,124,51,.5)}
+.chip.active span{color:var(--gold-3)}
+.edition .static{
+  display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px;
+  background:linear-gradient(180deg,#FFF9EC,#FCF2DD); border:1px solid #EBD8AF;
+  font-size:12.5px; font-weight:600; color:#6E5416;
+}
+.edition .static i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+.link-btn{
+  border:0; background:transparent; color:var(--gold-3); font-family:var(--font-text);
+  font-size:12px; font-weight:600; cursor:pointer; padding:6px 4px; border-radius:6px;
+  text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(166,124,51,.35);
+}
+.link-btn:hover{color:#7A571F}
+
+/* ============================ fields ============================ */
+.grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px 16px}
+@media (max-width:640px){ .grid{grid-template-columns:1fr} }
+.field{display:block; position:relative; min-width:0}
+.field.full{grid-column:1 / -1}
+.field > .lab{
+  display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+  color:var(--ink-2); margin-bottom:6px; line-height:1.4;
+}
+.field > .lab svg{color:var(--muted-2); flex:0 0 auto}
+.field > .lab .req{color:#C08036; font-size:11px; line-height:1}
+.field .wrap{position:relative}
+.field input{
+  width:100%; height:46px; padding:0 42px 0 40px;
+  font-family:var(--font-text); font-size:14px; color:var(--ink);
+  background:#fff; border:1px solid #E3DAC8; border-radius:var(--r-md);
+  outline:none; transition:border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease);
+}
+.field input::placeholder{color:#A9B2BF; font-weight:400}
+.field input:hover{border-color:#D5C9B0}
+.field input:focus{border-color:var(--gold); box-shadow:0 0 0 4px rgba(201,165,94,.16); background:#FFFEFB}
+.field .ico{
+  position:absolute; inset-inline-start:14px; top:50%; transform:translateY(-50%);
+  color:var(--muted-2); pointer-events:none; display:flex;
+}
+.field .mark-ok{
+  position:absolute; inset-inline-end:12px; top:50%; transform:translateY(-50%) scale(.6);
+  width:20px; height:20px; border-radius:50%; background:var(--ok-soft); color:var(--ok);
+  display:none; align-items:center; justify-content:center; opacity:0;
+  transition:opacity .2s var(--ease), transform .2s var(--ease);
+}
+.field.ok .mark-ok{display:flex; opacity:1; transform:translateY(-50%) scale(1)}
+.field.ok input{border-color:#BFDCCD; background:#FCFEFC}
+.field.err input{border-color:#D89184; background:#FFFCFB; box-shadow:0 0 0 4px rgba(179,74,60,.08)}
+.field.err .ico{color:#C0766A}
+.field .msg{
+  display:block; font-style:normal; font-size:11px; line-height:1.55;
+  color:var(--muted-2); margin-top:4px; min-height:15px;
+}
+.field.err .msg{color:var(--bad)}
+.field.ok .msg{color:#7D9A8D}
+.field.code input{direction:ltr; text-align:left; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing:.02em; font-size:13.5px; padding-right:42px; padding-left:40px}
+
+/* ============================ actions ============================ */
+.actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px; padding-top:14px; border-top:1px solid var(--line-2)}
+.spacer{flex:1 1 auto}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  font-family:var(--font-text); font-size:14px; font-weight:700; height:48px;
+  padding:0 22px; border-radius:var(--r-md); cursor:pointer; border:1px solid transparent;
+  transition:transform .16s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease), border-color .2s var(--ease);
+  white-space:nowrap;
+}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.btn.primary{
+  color:#132437;
+  background:linear-gradient(135deg,#F0DCAC 0%,#D8B979 42%,#C29A4E 100%);
+  box-shadow:0 16px 30px -18px rgba(166,124,51,.9), 0 1px 0 rgba(255,255,255,.55) inset;
+}
+.btn.primary:hover{box-shadow:0 20px 36px -18px rgba(166,124,51,1), 0 1px 0 rgba(255,255,255,.6) inset; transform:translateY(-1px)}
+.btn.primary:disabled{opacity:.55; cursor:not-allowed; transform:none; box-shadow:none}
+.btn.ghost{background:#fff; border-color:#E3DAC8; color:var(--ink-2)}
+.btn.ghost:hover{border-color:var(--gold-2); background:var(--gold-soft)}
+.btn.plain{background:var(--cream); color:var(--ink-2); border-color:var(--line)}
+.btn.plain:hover{background:var(--cream-2)}
+.btn.big{height:54px; font-size:15px; padding:0 30px}
+.btn .arrow{transition:transform .2s var(--ease)}
+.btn.primary:hover .arrow{transform:translateX(-3px)}
+.mini{font-size:11.5px; color:var(--muted-2); line-height:1.6; max-width:230px}
+
+/* ============================ rail ============================ */
+.rail{display:flex; flex-direction:column; gap:14px}
+.rail-card{border-radius:20px; padding:16px 17px}
+.rail-card.dark{
+  background:linear-gradient(165deg,#0F2B45 0%,#0A1F33 55%,#071624 100%);
+  border:1px solid rgba(201,165,94,.24);
+  box-shadow:0 34px 60px -40px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.06) inset;
+  position:relative; overflow:hidden;
+}
+.rail-card.dark::after{
+  content:""; position:absolute; inset:auto -40px -70px auto; width:200px; height:200px; border-radius:50%;
+  background:radial-gradient(circle,rgba(201,165,94,.16),rgba(201,165,94,0) 70%);
+}
+.rail-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px}
+.rail-head .t{display:flex; align-items:center; gap:8px; font-family:var(--font-disp); font-size:13px; font-weight:700}
+.dark .rail-head .t{color:#F3E8CE}
+.light .rail-head .t{color:var(--ink)}
+.rail-head .t i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(201,165,94,.18)}
+.rail-head .h{font-size:10.5px; color:rgba(245,239,226,.4)}
+.light .rail-head .h{color:var(--muted-2)}
+.kv{display:flex; flex-direction:column; gap:9px; position:relative; z-index:1}
+.kv .row{display:flex; align-items:baseline; gap:10px; min-height:20px}
+.kv .k{flex:0 0 74px; font-size:11px; color:rgba(245,239,226,.42)}
+.kv .v{
+  flex:1 1 auto; font-size:13px; color:#EFE6D2; font-weight:600; line-height:1.6;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.kv .v.empty{color:rgba(245,239,226,.22); font-weight:400}
+.kv .v.ltr{direction:ltr; text-align:right; font-family:ui-monospace,Consolas,monospace; font-size:12px; color:#E8D3A6}
+.kv .row.big .v{font-size:15px; color:#FBF4E2; white-space:normal}
+
+.proj{position:relative; z-index:1}
+.proj-name{font-family:var(--font-disp); font-size:15.5px; font-weight:700; color:#FBF3E1; line-height:1.55; white-space:normal}
+.proj-name.empty{color:rgba(245,239,226,.28); font-weight:400}
+.proj-sub{font-size:12px; color:rgba(245,239,226,.55); line-height:1.6; margin-top:3px; white-space:normal}
+.proj-sub.empty{color:rgba(245,239,226,.2)}
+.proj-code{
+  display:flex; align-items:center; justify-content:flex-start; gap:9px;
+  margin-top:12px; padding:8px 11px; border-radius:10px;
+  background:rgba(201,165,94,.09); border:1px solid rgba(201,165,94,.2);
+}
+.proj-code span{font-size:10.5px; color:rgba(245,239,226,.45)}
+.proj-code bdi{font-family:ui-monospace,Consolas,monospace; font-size:12.5px; color:#EBD3A0; letter-spacing:.03em; margin-inline-start:auto}
+.proj-rows{display:flex; flex-direction:column; gap:7px; margin-top:12px}
+.proj-rows > div{display:flex; align-items:baseline; gap:10px}
+.proj-rows span{flex:0 0 78px; font-size:10.5px; color:rgba(245,239,226,.4)}
+.proj-rows b{flex:1 1 auto; font-size:12.5px; color:#EFE6D2; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.proj-rows b.empty{color:rgba(245,239,226,.2); font-weight:400}
+
+.light{background:linear-gradient(180deg,#FFFDF9,#FAF6EE); border:1px solid rgba(255,255,255,.7); box-shadow:var(--shadow-soft)}
+.filelist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column}
+.filelist li{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line-2); font-size:12.5px; color:var(--ink-2)}
+.filelist li:last-child{border-bottom:0}
+.filelist li .ic{width:26px;height:26px;border-radius:8px;background:var(--gold-soft);color:var(--gold-3);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.filelist li .nm{flex:1 1 auto}
+.filelist li b{font-weight:700; color:var(--ink); font-family:var(--font-disp); font-size:13px}
+.filelist li.total{border-top:1px solid var(--line); border-bottom:0; margin-top:4px; padding-top:11px}
+.filelist li.total .ic{background:#EAF2F8; color:#2C5F86}
+
+.steps{display:flex; flex-direction:column; gap:7px; margin-top:11px}
+.steps .st{display:flex; gap:9px; align-items:flex-start; font-size:12px; color:var(--muted); line-height:1.65}
+.steps .st i{
+  flex:0 0 auto; width:18px; height:18px; border-radius:50%; background:var(--cream-2);
+  color:var(--gold-3); font-size:10.5px; font-style:normal; font-weight:700;
+  display:flex; align-items:center; justify-content:center; margin-top:1px;
 }
 
-/* ---------- الدفعة ١: ملف الشركة + درجة الجاهزية + حزمة المشروع ---------- */
-function __sfProjectUI() {
-  var $ = function (id) { return document.getElementById(id); };
-  if (!$('btnPkg') && !$('btnCompany')) return;
-
-  function requiredCodes() {
-    try { return (window.__sfScopeApi && window.__sfScopeApi.requiredCodes()) || []; } catch (e) { return []; }
-  }
-  function rowsNow() {
-    try { return (window.__sfScopeApi && window.__sfScopeApi.rows()) || null; } catch (e) { return null; }
-  }
-  function fmtN(n) { return (window.__sfScopeApi && window.__sfScopeApi.fmt) ? window.__sfScopeApi.fmt(n) : String(n); }
-  function paintReady() {
-    var box = $('readyBox'); if (!box) return;
-    var req = requiredCodes();
-    if (!window.SF_PROJ || !window.SF_PROJ.readiness) { box.hidden = true; return; }
-    var r = window.SF_PROJ.readiness(req, rowsNow());
-    box.hidden = false;
-    if (!r.total) { box.innerHTML = 'مفيش قايمة مستندات للنشاط ده — <b>الجاهزية مش متاحة</b>.'; return; }
-    var miss = r.known ? (r.missing.length ? '<div class="miss">ناقص ' + fmtN(r.missing.length) + ' مستند: ' + r.missing.slice(0, 6).join('، ') + (r.missing.length > 6 ? ' …' : '') + '</div>' : '<div class="miss" style="background:#E4F2E7;color:#22683A">كل المطلوب اتولد بخاناته.</div>') : '';
-    box.innerHTML = 'درجة الجاهزية: <b>' + (r.known ? r.pct + '%' : '—') + '</b>' +
-      '<div class="ready-bar"><i style="width:' + (r.known ? r.pct : 0) + '%"></i></div>' +
-      '<div style="margin-top:6px">' + (r.known ? (r.done + ' من ' + r.total + ' مستند فيه خانات · من أصل ' + (r.required || r.total) + ' مستند مطلوب') : (r.total + ' مستند مطلوب — شغّل التعبئة عشان تتحسب')) + '</div>' + miss;
-  }
-  // نسخة مصغّرة من الجاهزية جوه شاشة النتيجة (لأن فورم المشروع بيتخفي بعد التوليد)
-  function paintReadyMini() {
-    var host = document.getElementById('dash') || document.querySelector('.dash');
-    if (!host) return;
-    var mini = document.getElementById('readyMini');
-    if (!mini) {
-      mini = document.createElement('div');
-      mini.id = 'readyMini';
-      mini.style.cssText = 'margin:8px 0 0;font-size:11.5px;color:#28425C';
-      host.parentNode.insertBefore(mini, host.nextSibling);
-    }
-    mini.innerHTML = document.getElementById('readyBox') ? document.getElementById('readyBox').innerHTML : '';
-  }
-  var _paint = paintReady;
-  window.__sfPaintReady = function () { _paint(); paintReadyMini(); };
-  if ($('btnPkg')) $('btnPkg').onclick = function () {
-    var req = requiredCodes();
-    if (!req.length) { alert('مفيش قايمة مستندات للنشاط اللي مختاره.'); return; }
-    /* تحقق قبل التصدير: حزمة ناقصة ماتتصدّرش */
-    var g = (window.SF_INSPECT && window.SF_INSPECT.gate) ? window.SF_INSPECT.gate() : null;
-    if (g && !g.ok) {
-      var miss = g.missing.length, un = g.unassessed.length;
-      var sample = (g.missing.concat(g.unassessed)).slice(0, 8).join(' · ');
-      var box = document.createElement('div');
-      box.style.cssText = 'position:fixed;inset:0;z-index:140;background:rgba(6,15,26,.72);display:flex;align-items:center;justify-content:center;padding:16px';
-      box.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;padding:18px;direction:rtl">' +
-        '<h3 style="margin:0 0 8px;font-size:15px;color:#8E2F22">مش هينفع تصدّر حزمة ناقصة</h3>' +
-        '<div style="font-size:11.5px;color:#41556b;line-height:1.9">' +
-        'الحزمة فيها <b>' + miss + '</b> مستند متسجّل «ناقص» و<b>' + un + '</b> مستند لسه مااتفتش من ' + g.total + '. ' +
-        'التصدير بيقف لحد ما كل مستند يكون «موجود» أو «مش مطلوب» بسبب مكتوب.<br><br>' +
-        'أول النواقص: <span style="font-family:monospace;direction:ltr">' + sample + '</span></div>' +
-        '<div style="display:flex;gap:8px;margin-top:14px">' +
-        '<button type="button" id="gateGo" style="flex:1;height:40px;border:0;border-radius:10px;background:#0F2B45;color:#F3E8CE;font-family:inherit;font-weight:700;cursor:pointer">افتح وضع التفتيش</button>' +
-        '<button type="button" id="gateNo" style="height:40px;padding:0 16px;border:1px solid #DCD3C0;border-radius:10px;background:#fff;font-family:inherit;cursor:pointer">إغلاق</button></div></div>';
-      document.body.appendChild(box);
-      box.querySelector('#gateNo').onclick = function () { box.remove(); };
-      box.querySelector('#gateGo').onclick = function () { box.remove(); window.__sfMount('inspect', window.__SF_LANG || 'ar'); };
-      return;
-    }
-    if (!confirm('هيتصدّر ' + req.length + ' مستند بس (المطلوبة لنشاطك). تكمل؟')) return;
-    window.SF_ONLY_CODES = req;
-    var run = $('btnRun');
-    if (!run) { window.SF_ONLY_CODES = null; return; }
-    run.click();
-    var t = setInterval(function () {
-      if (!run.disabled) { clearInterval(t); window.SF_ONLY_CODES = null; paintReady(); }
-    }, 900);
-  };
-  if ($('btnCompany') && window.SF_PROJ && window.SF_PROJ.company) $('btnCompany').onclick = function () {
-    var c = window.SF_PROJ.company();
-    var labels = { company: 'اسم الشركة', address: 'العنوان', ceo: 'المدير العام', safety_manager: 'مدير السلامة', safety_officer: 'مسؤول السلامة', project_manager: 'مدير المشروع', quality_manager: 'مدير الجودة', client: 'العميل الافتراضي', site: 'الموقع الافتراضي', insurance_no: 'رقم التأمين', permit_no: 'رقم التصريح' };
-    var html = '<div id="coModal" style="position:fixed;inset:0;z-index:120;background:rgba(6,15,26,.72);display:flex;align-items:center;justify-content:center;padding:16px">' +
-      '<div style="background:#fff;border-radius:16px;max-width:520px;width:100%;padding:18px;max-height:86vh;overflow:auto;direction:rtl">' +
-      '<h3 style="margin:0 0 4px;font-size:15px;color:#0B3A5B">ملف الشركة</h3>' +
-      '<p style="margin:0 0 12px;font-size:11.5px;color:#64758A">تُدخل مرة واحدة، وكل مشروع جديد بياخدها أوتوماتيك.</p>';
-    window.SF_PROJ.COMPANY_KEYS.forEach(function (k) {
-      html += '<label style="display:block;font-size:11.5px;margin-bottom:8px;color:#41556b">' + (labels[k] || k) +
-        '<input data-co="' + k + '" value="' + String(c[k] || '').replace(/"/g, '&quot;') + '" style="width:100%;height:34px;border:1px solid #E3DAC8;border-radius:8px;padding:0 8px;font-family:inherit;font-size:12px;margin-top:3px"></label>';
-    });
-    html += '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="coSave" style="flex:1;height:38px;border:0;border-radius:10px;background:#0F2B45;color:#F3E8CE;font-family:inherit;font-weight:700;cursor:pointer">احفظ</button>' +
-      '<button type="button" id="coClose" style="height:38px;padding:0 14px;border:1px solid #E3DAC8;border-radius:10px;background:#fff;font-family:inherit;cursor:pointer">إلغاء</button></div></div></div>';
-    var host = document.createElement('div'); host.innerHTML = html; document.body.appendChild(host);
-    var close = function () { host.remove(); };
-    host.querySelector('#coClose').onclick = close;
-    host.querySelector('#coSave').onclick = function () {
-      var obj = {};
-      host.querySelectorAll('[data-co]').forEach(function (i) { obj[i.getAttribute('data-co')] = i.value; });
-      var r = window.SF_PROJ.saveCompany(obj);
-      // يطبّق على الفورم الحالي فورًا
-      Object.keys(obj).forEach(function (k) {
-        var el = (window.__sfScopeApi && window.__sfScopeApi.fieldEl(k)) || document.getElementById('f_' + k);
-        if (el && !el.value) { el.value = obj[k]; el.dispatchEvent(new Event('input', { bubbles: true })); }
-      });
-      close();
-      alert('اتحفظ ' + r.saved + ' خانة في ملف الشركة، وهتتعبّى أوتوماتيك في كل مشروع جديد.');
-    };
-  };
-  // تعبئة أوتوماتيك من ملف الشركة لو الفورم فاضي
-  var co = (window.SF_PROJ && window.SF_PROJ.company) ? window.SF_PROJ.company() : {};
-  Object.keys(co).forEach(function (k) {
-    if (k === 'saved_at') return;
-    var el = (window.__sfScopeApi && window.__sfScopeApi.fieldEl(k)) || document.getElementById('f_' + k);
-    if (el && !el.value && co[k]) el.value = co[k];
-  });
-  paintReady();
+/* ============================ run view ============================ */
+.run{padding:6px 2px 2px}
+#viewRun{min-height:500px; display:flex; flex-direction:column; justify-content:center}
+.stages{display:flex; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap}
+.stg{
+  display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted-2);
+  padding:6px 11px; border-radius:999px; border:1px solid var(--line-2); background:#fff;
+  transition:all .25s var(--ease);
 }
+.stg i{
+  font-style:normal; width:16px; height:16px; border-radius:50%; background:var(--cream-2);
+  color:var(--muted); font-size:9.5px; font-weight:700; display:flex; align-items:center; justify-content:center;
+}
+.stg.active{border-color:#E4CE9C; background:linear-gradient(180deg,#FFF9EC,#FCF2DE); color:#6E5416; font-weight:600}
+.stg.active i{background:var(--gold); color:#fff}
+.stg.done{border-color:#CBE4D8; background:#F4FBF8; color:#1F6B52}
+.stg.done i{background:#1E8A65; color:#fff}
+.run-top{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:16px}
+.run-top h2{margin:0 0 4px; font-family:var(--font-disp); font-size:17px; font-weight:700; color:var(--ink)}
+.run-top .st{font-size:12.5px; color:var(--muted)}
+.pct{font-family:var(--font-disp); font-size:34px; font-weight:700; color:var(--ink); line-height:1; direction:ltr; font-variant-numeric:tabular-nums}
+.pct small{font-size:15px; color:var(--muted-2); margin-inline-start:2px}
+.bar{height:10px; border-radius:999px; background:#EFE7D8; overflow:hidden; position:relative}
+.bar-fill{
+  height:100%; width:0%; border-radius:999px;
+  background:linear-gradient(90deg,#C29A4E,#EBD3A0 60%,#D8B979);
+  transition:width .35s var(--ease); position:relative; overflow:hidden;
+}
+.bar-fill::after{
+  content:""; position:absolute; inset:0; transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  animation:sheen 1.6s linear infinite;
+}
+@keyframes sheen{to{transform:translateX(100%)}}
+.run-meta{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; font-size:12px; color:var(--muted)}
+.run-meta .eta{display:inline-flex; align-items:center; gap:6px; color:var(--gold-3); font-weight:600}
+.run-meta .cnt{font-variant-numeric:tabular-nums}
+.current{
+  margin-top:16px; display:flex; align-items:center; gap:10px; padding:11px 14px;
+  background:var(--cream); border:1px solid var(--line-2); border-radius:12px;
+  font-size:12.5px; color:var(--ink-2); min-height:44px;
+}
+.current .spin{
+  width:15px;height:15px;border-radius:50%;flex:0 0 auto;
+  border:2px solid rgba(166,124,51,.25); border-top-color:var(--gold-3);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.current .nm{flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600}
+.run-hint{margin-top:10px; font-size:11.5px; color:var(--muted-2)}
+.recent{margin-top:14px; display:flex; flex-direction:column; gap:6px}
+.recent .r{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--muted-2)}
+.recent .r svg{color:var(--ok); flex:0 0 auto}
+.recent .r span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+/* ============================ done view ============================ */
+.done-head{display:flex; align-items:center; gap:14px; margin-bottom:18px}
+.tick{
+  width:52px;height:52px;border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(150deg,#1B9470,#0F6B51);
+  box-shadow:0 14px 28px -14px rgba(15,107,81,.8), 0 0 0 5px rgba(19,122,91,.1);
+  animation:pop .45s var(--ease) both;
+}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.tick svg{width:26px;height:26px}
+.done-head h2{margin:0 0 3px; font-family:var(--font-disp); font-size:19px; font-weight:700; color:var(--ink)}
+.done-head p{margin:0; font-size:12.5px; color:var(--muted); line-height:1.7}
+.done-head p b{color:var(--ink-2); font-weight:600}
+.stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+@media (max-width:640px){ .stats{grid-template-columns:1fr} }
+.stat{
+  border-radius:16px; padding:14px 15px; border:1px solid var(--line-2); background:var(--cream);
+  display:flex; flex-direction:column; gap:4px; position:relative; overflow:hidden;
+}
+.stat b{font-family:var(--font-disp); font-size:30px; line-height:1.15; color:var(--ink); font-variant-numeric:tabular-nums}
+.stat span{font-size:11px; color:var(--muted); line-height:1.5}
+.stat.navy{background:linear-gradient(160deg,#12314E,#0A1F33); border-color:rgba(201,165,94,.22)}
+.stat.navy b{color:#F7EFDC}
+.stat.navy span{color:rgba(245,239,226,.55)}
+.stat.gold{background:linear-gradient(160deg,#FFF9EC,#FBF1DC); border-color:#EBD8AF}
+.stat.gold b{color:#7A571F}
+.stat.gold span{color:#8A6A24}
+.sub2{margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.8}
+.ll{margin-top:16px}
+.ll-title{font-size:11.5px; color:var(--muted); margin-bottom:8px; display:flex; align-items:center; gap:6px}
+.tags{display:flex; flex-wrap:wrap; gap:6px}
+.tag{
+  display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink-2);
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:5px 10px;
+}
+.tag b{font-family:var(--font-disp); font-size:11px; color:var(--gold-3)}
+.fineprint{margin:14px 0 0; font-size:11px; color:var(--muted-2); line-height:1.8}
+.fineprint b{color:var(--muted); font-weight:600}
+
+/* ============================ footer / overlay / toast ============================ */
+footer{margin-top:22px; text-align:center; font-size:11px; color:rgba(245,239,226,.32); line-height:1.9}
+footer b{color:rgba(245,239,226,.5); font-weight:600}
+
+.overlay{position:fixed; inset:0; z-index:60; background:rgba(4,12,21,.72); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:24px}
+.overlay[hidden]{display:none}
+.overlay-card{width:min(1080px,100%); height:min(88vh,900px); background:#fff; border-radius:18px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 50px 100px -40px #000; animation:pop .28s var(--ease) both}
+.overlay-bar{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--cream)}
+.overlay-bar span{font-size:13px; font-weight:600; color:var(--ink-2)}
+.overlay-bar button{border:1px solid var(--line); background:#fff; border-radius:9px; padding:7px 14px; font-family:var(--font-text); font-size:12.5px; font-weight:600; color:var(--ink-2); cursor:pointer}
+.overlay-bar button:hover{border-color:var(--gold-2); background:var(--gold-soft)}
+#previewFrame{flex:1 1 auto; width:100%; border:0; background:#faf8f4}
+
+.toast{
+  position:fixed; inset-inline:0; bottom:26px; margin:0 auto; width:max-content; max-width:calc(100% - 40px);
+  background:rgba(11,27,44,.96); color:#F3EADA; font-size:13px; padding:12px 20px; border-radius:12px;
+  border:1px solid rgba(201,165,94,.3); box-shadow:0 20px 40px -20px #000; z-index:80;
+  opacity:0; transform:translateY(14px); pointer-events:none; transition:opacity .25s var(--ease), transform .25s var(--ease);
+  text-align:center; line-height:1.6;
+}
+.toast.show{opacity:1; transform:translateY(0)}
+
+/* boot */
+#boot{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; background:var(--navy-950); transition:opacity .5s var(--ease)}
+#boot.gone{opacity:0; pointer-events:none}
+.boot-in{text-align:center; display:flex; flex-direction:column; align-items:center; gap:16px}
+.boot-in .bt{color:rgba(245,239,226,.7); font-size:12.5px; letter-spacing:.02em}
+.boot-bar{width:180px; height:3px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden}
+.boot-bar i{display:block; height:100%; width:40%; border-radius:999px; background:linear-gradient(90deg,#C29A4E,#EBD3A0); animation:bootmove 1.1s var(--ease) infinite}
+@keyframes bootmove{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+
+/* view transitions */
+.view-in{animation:viewIn .38s var(--ease) both}
+@keyframes viewIn{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+}
+@media (max-width:1000px){
+  .shell{padding:18px 16px 24px}
+  .hero{margin-top:18px}
+  .card-inner{padding:18px 16px}
+  .rail{order:2}
+}
+
+/* شاشات أقصر (لابتوب 1280×800 و1366×768): نضغط المسافات من غير ما نخفي حقل */
+@media (max-height:860px) and (min-width:1001px){
+  .shell{padding-top:14px}
+  .hero{margin:10px 0 11px}
+  .hero h1{font-size:24px; margin:6px 0 5px}
+  .hero p{font-size:12.5px; line-height:1.7}
+  .spec{margin-top:6px; font-size:10.5px}
+  .spec b{font-size:12px}
+  .card{min-height:0}
+  .card-inner{padding:16px 20px}
+  .card-head{margin-bottom:10px}
+  .edition{margin-bottom:9px}
+  .field > .lab{margin-bottom:4px}
+  .field input{height:42px}
+  .field .msg{min-height:13px; margin-top:3px; font-size:10.5px}
+  .grid{gap:8px 16px}
+  .actions{margin-top:12px; padding-top:11px}
+  .btn{height:44px}
+  .btn.big{height:50px}
+  .rail-card{padding:14px 16px}
+  .steps{display:none}
+  .filelist li{padding:6px 0}
+  footer{margin-top:14px}
+}
+
+/* ---- مبدّل لغة الواجهة ---- */
+.langbtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#F2F6FA;
+  font-family:var(--font-text);font-size:12px;font-weight:600;letter-spacing:.04em;
+  padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .18s var(--ease),border-color .18s var(--ease)}
+.langbtn:hover{background:rgba(255,255,255,.20);border-color:rgba(255,255,255,.45)}
+
+/* ---- تحذير نقص كود المشروع في الإصدار ---- */
+.code-warn{margin:14px 0 4px;padding:13px 16px;border-radius:12px;font-size:13.5px;line-height:1.7;
+  background:#FBEEEB;border:1px solid #E9C6BF;color:#8C2F22}
+.code-warn b{display:block;margin-bottom:3px;font-size:14px}
+.code-warn span{color:#7A3A30}
+
+/* ===== شريط الموديولات ===== */
+#appbar{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:16px;
+  padding:9px 22px;background:#07131F;border-bottom:1px solid rgba(201,165,94,.22);
+}
+.ab-brand{display:flex;align-items:center;gap:10px;color:#F5EFE2;font-family:var(--font-disp);font-size:13px}
+.ab-brand b{
+  display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;
+  background:linear-gradient(135deg,#F2E2BE,#BE974B);color:#0A1D31;font-size:11px;font-weight:700;
+}
+.ab-tabs{display:flex;gap:6px;margin-inline-start:0;margin-inline-end:auto;background:rgba(255,255,255,.05);padding:4px;border-radius:12px}
+.ab-tabs button{
+  font-family:var(--font-text);font-size:13px;color:rgba(245,239,226,.72);
+  background:transparent;border:0;border-radius:9px;padding:8px 16px;cursor:pointer;transition:.18s;
+}
+.ab-tabs button:hover{color:#F5EFE2;background:rgba(255,255,255,.06)}
+.ab-tabs button.on{background:linear-gradient(135deg,#F2E2BE,#BE974B);color:#0A1D31;font-weight:600}
+.ab-en{display:none}
+html[dir=ltr] .ab-ar{display:none}
+html[dir=ltr] .ab-en{display:inline}
+#sfroot{padding-top:0}
+body{padding-top:0}
+
+/* ---------- بطاقة البيانات الموسّعة ---------- */
+.grid > .grp{
+  grid-column:1 / -1; margin:8px 0 -2px; padding-top:10px;
+  font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:.2px;
+  border-top:1px solid var(--line, #E7E1D5);
+}
+.grid > .grp:first-child{margin-top:0; padding-top:0; border-top:0}
+.field .use{display:block; margin-top:5px; font-size:11px; color:#8A94A1}
+.field .use b{color:var(--navy, #0A1D31); font-variant-numeric:tabular-nums}
+.field .cascade{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:8px}
+@media (max-width:640px){ .field .cascade{grid-template-columns:1fr} }
+.field .cascade select{
+  width:100%; padding:8px 9px; border-radius:9px; border:1px solid #E2DACB;
+  background:#FCFAF5; font-family:inherit; font-size:12.5px; color:#26313D;
+}
+.field .cascade select:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,165,94,.16)}
+
+/* ---------- فلتر المستندات ---------- */
+.filterbar{
+  margin:0 0 14px; padding:11px 12px; border:1px solid #E7E1D5; border-radius:12px;
+  background:#FCFAF5;
+}
+.filterbar .frow{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap}
+.filterbar .fsel{display:flex; flex-direction:column; gap:4px; min-width:140px}
+.filterbar .fsel.grow{flex:1 1 200px}
+.filterbar .fsel > span{font-size:11px; color:var(--muted); font-weight:600}
+.filterbar select,.filterbar input{
+  padding:8px 9px; border-radius:9px; border:1px solid #E2DACB; background:#fff;
+  font-family:inherit; font-size:12.5px; color:#26313D; min-width:0;
+}
+.filterbar select:focus,.filterbar input:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,165,94,.16)}
+.filterbar .fstat{margin-top:9px; font-size:12px; color:#5C6672; cursor:pointer}
+.filterbar .fstat b{color:var(--navy,#0A1D31); font-variant-numeric:tabular-nums}
+.filterbar .flist{
+  margin-top:9px; max-height:230px; overflow:auto; border-top:1px solid #EDE7DB; padding-top:7px;
+}
+.filterbar .fr{display:flex; gap:8px; align-items:baseline; padding:3px 0; font-size:12px; color:#3D4B58}
+.filterbar .fr b{font-family:"Consolas","Courier New",monospace; font-size:11px; color:#5B6B7B; min-width:92px; direction:ltr}
+.filterbar .fr span{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.filterbar .fr i{font-style:normal; font-size:10.5px; color:#93A0AD; max-width:38%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.filterbar .fr.empty{color:#8A94A1}
+.overlay-bar .pvfilter{display:flex; gap:7px; align-items:center; margin-inline-start:auto}
+.overlay-bar .pvfilter select,.overlay-bar .pvfilter input{
+  padding:6px 8px; border-radius:8px; border:1px solid #DED6C6;
+  background:#fff; color:#26313D; font-family:inherit; font-size:12.5px;
+}
+.overlay-bar .pvfilter input{width:190px}
+.overlay-bar .pvfilter option{color:#16202B}
+.overlay-bar .pvcount{font-size:12px; color:#6B5A2E; font-variant-numeric:tabular-nums}
+
+/* ---------- لوحة الاكتمال ---------- */
+.dash{margin:14px 0 4px;padding:13px 14px;border:1px solid #E7E1D5;border-radius:12px;background:#FCFAF5}
+.dash-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#26313D}
+.dash-head b{font-size:13.5px}
+.dash-head span{color:#6B7A88;font-size:12px}
+.dash-bar{height:9px;border-radius:6px;background:#EAE3D5;margin:9px 0 10px;overflow:hidden}
+.dash-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C9A55E,#0F6B5C);transition:width .5s}
+.dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dash-stats > div{background:#fff;border:1px solid #EDE7DB;border-radius:9px;padding:7px 9px}
+.dash-stats b{display:block;font-size:17px;color:#0A1D31;font-variant-numeric:tabular-nums}
+.dash-stats span{font-size:11px;color:#6B7A88}
+.dash-list{margin-top:10px;max-height:240px;overflow:auto;border-top:1px solid #EDE7DB;padding-top:7px}
+.dash-list .dr{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:3px 0;color:#3D4B58}
+.dash-list .dr b{font-family:"Consolas","Courier New",monospace;font-size:11px;color:#5B6B7B;min-width:92px;direction:ltr}
+.dash-list .dr span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-list .dr i{font-style:normal;font-size:11px;color:#8A94A1}
+.dash-list .dr em{font-style:normal;font-size:11px;color:#B3492C;font-variant-numeric:tabular-nums}
+.filterbar .fr .snip{display:block;font-style:normal;font-size:11px;color:#6B7A88;margin-top:2px;white-space:normal;line-height:1.5}
+.filterbar .fr .snip u{text-decoration:none;background:#FBF0D6;color:#3D4B58;border-radius:3px;padding:0 2px}
+.filterbar .fr{align-items:flex-start}
+
+/* ---------- إيه اللي ينطبق على مشروعك ---------- */
+.scope{margin:0 0 12px;padding:12px 13px;border:1px solid #E3DAC8;border-radius:12px;background:linear-gradient(180deg,#FFFDF8,#FBF7EE)}
+.scope-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.scope-head b{font-size:13.5px;color:#0A1D31}
+.scope-head span{font-size:11.5px;color:#6B7A88}
+.scope .frow{display:flex;gap:10px;flex-wrap:wrap}
+.scope .fsel{display:flex;flex-direction:column;gap:4px;min-width:150px}
+.scope .fsel > span{font-size:11px;color:#6B7A88;font-weight:600}
+.scope select{padding:8px 9px;border-radius:9px;border:1px solid #E2DACB;background:#fff;font-family:inherit;font-size:12.5px}
+.scope-stat{margin-top:9px;font-size:12.5px;color:#3D4B58}
+.scope-stat b{color:#0A1D31;font-variant-numeric:tabular-nums}
+.scope-fams{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.scope-fams .fm{font-size:11px;padding:3px 8px;border-radius:20px;background:#fff;border:1px solid #E7E1D5;color:#4A5A6B}
+.scope-fams .fm b{color:#0A1D31}
+.scope-list{margin-top:8px;max-height:230px;overflow:auto;border-top:1px solid #EDE7DB;padding-top:7px}
+.scope-list .fr{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:3px 0;color:#3D4B58}
+.scope-list .fr b{font-family:Consolas,"Courier New",monospace;font-size:11px;color:#5B6B7B;min-width:92px;direction:ltr}
+.scope-list .fr span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scope-list .fr i{font-style:normal;font-size:10.5px;color:#93A0AD;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- English / LTR overrides ---------- */
+html[dir=ltr] body{--font-disp:"Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+html[dir=ltr] .hero-main,html[dir=ltr] .card-head h2,html[dir=ltr] .field .lab,
+html[dir=ltr] .field .msg,html[dir=ltr] .mini,html[dir=ltr] .ll,html[dir=ltr] .run-top,
+html[dir=ltr] .stg,html[dir=ltr] .done-h,html[dir=ltr] .spec,html[dir=ltr] .hero p{text-align:left}
+html[dir=ltr] .field .lab{justify-content:flex-start}
+html[dir=ltr] .actions{flex-direction:row-reverse}
+html[dir=ltr] .mini{margin-inline-start:0}
+html[dir=ltr] .ring{margin-inline-end:8px}
+html[dir=ltr] .field .msg{line-height:1.45}
+html[dir=ltr] .grid{row-gap:10px}
+html[dir=ltr] .hero{padding-top:12px;padding-bottom:0}
+html[dir=ltr] h1{font-size:33px;line-height:1.22;margin:8px 0 6px}
+html[dir=ltr] .spec{margin-top:7px}
+html[dir=ltr] .field .msg{margin-top:0;font-size:11.5px;line-height:1.35}
+html[dir=ltr] .field .lab{margin-bottom:4px}
+/* ===== موديول مكسب المشروع — أنماط ===== */
+.calc-wrap{max-width:1240px;margin:0 auto;padding:0 26px 40px}
+.calc-wrap>.topbar{padding-top:8px}
+.calc-hero{padding-bottom:0}
+.calc-layout{margin-top:6px}
+
+.calc-pick{margin:4px 0 6px}
+.calc-grid{grid-template-columns:1fr 1fr}
+.sel{
+  width:100%;font-family:var(--font-text);font-size:14.5px;color:var(--ink);
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted-2) 50%),linear-gradient(135deg,var(--muted-2) 50%,transparent 50%);
+  background-position:calc(0% + 18px) 55%,calc(0% + 23px) 55%;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+}
+html[dir=ltr] .sel{background-position:calc(100% - 18px) 55%,calc(100% - 23px) 55%}
+.sel:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,165,94,.18)}
+
+.calc-tables{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.t-h{font-family:var(--font-disp);font-size:14px;margin:10px 0 6px;display:flex;align-items:center;gap:8px}
+.t-h small{font-family:var(--font-text);font-size:11.5px;color:var(--muted);font-weight:400}
+.tbl{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+.tbl th{background:var(--cream-2);color:#41505F;font-weight:600;text-align:start;padding:9px 11px;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+.tbl td{padding:7px 11px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.nm{font-weight:600;color:var(--ink)}
+.tbl input{
+  width:88px;font-family:var(--font-text);font-size:13.5px;text-align:center;
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 8px;color:var(--ink);
+}
+.tbl input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,165,94,.16)}
+.tbl .num{font-variant-numeric:tabular-nums;text-align:start;color:#2C3A48}
+.tbl .empty{color:#A8B3BF}
+.tbl .u{color:var(--muted);font-size:12px}
+
+.calc-kv .krow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:rgba(245,239,226,.72)}
+.calc-kv .krow b{font-family:var(--font-disp);font-size:15px;color:#F6EFE0;font-variant-numeric:tabular-nums}
+.calc-kv .krow.total{margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}
+.calc-kv .krow.total b{font-size:18px}
+.calc-kv .krow.price{margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(201,165,94,.16);border:1px solid rgba(201,165,94,.32)}
+.calc-kv .krow.price span{color:#F0DFB8}
+.calc-kv .krow.price b{color:var(--gold-2);font-size:19px}
+.calc-how{margin:0;padding-inline-start:18px;font-size:12.5px;color:#4A5A6B;line-height:1.9}
+.calc-how li{margin:4px 0}
+.src{margin-top:10px;font-size:11.5px;color:var(--muted-2)}
+
+@media (max-width:1000px){ .calc-grid{grid-template-columns:1fr} }
+
+/* شارات على الخلفية الفاتحة (رأس الكارت) */
+.card .pill{color:#41505F;border-color:#E4DACA;background:#F7F2E6}
+.card .pill.soft{color:#6B5B3A;border-color:#EADFC7;background:#FBF6EA}
+.card .pill b{color:#8A6E2F}
+
+/* اختيار طريقة الحساب */
+.basis-field{grid-column:1 / -1}
+.opt{font-size:10.5px;color:#9A8A6A;background:#F6EEDD;border:1px solid #EADFC7;border-radius:999px;padding:1px 8px;margin-inline-start:6px;font-weight:400}
+.seg{display:inline-flex;gap:4px;background:#F3EEE3;border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{font-family:var(--font-text);font-size:12.5px;color:#5C6B7A;background:transparent;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+.seg button.on{background:#0A1D31;color:#F5EFE2;font-weight:600}
+
+/* ============================ موبايل ============================ */
+@media (max-width:760px){
+  #appbar{padding:8px 12px; gap:8px; flex-wrap:wrap}
+  #appbar .ab-tabs{order:3; width:100%; justify-content:center}
+  .shell{padding:12px 12px 22px}
+  .topbar{gap:10px}
+  .badges{gap:6px}
+  .pill{font-size:11px; padding:6px 10px}
+  .hero{gap:12px; margin:10px 0 12px}
+  .hero h1{font-size:19px}
+  .hero p{font-size:12.5px}
+  .spec{gap:7px; font-size:11px}
+  .layout{gap:12px}
+  .card{min-height:0; border-radius:18px}
+  .card-inner{padding:14px 12px}
+  .grid{grid-template-columns:1fr}
+  .actions{gap:8px}
+  .actions .btn{flex:1 1 46%}
+  .actions .mini{display:none}
+  .rail-card{border-radius:18px}
+  .dash-stats{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:1fr}
+  .flist .fr, .scope-list .fr{grid-template-columns:1fr; gap:2px}
+  .overlay{padding:0}
+  .overlay-card{width:100%; height:100%; border-radius:0; max-width:none}
+  .overlay-bar{flex-wrap:wrap; gap:8px; padding:10px}
+  .overlay-bar>span{flex:1 1 100%}
+  .pvfilter{width:100%; flex:1 1 100%; order:3}
+  .pvfilter select,.pvfilter input{flex:1 1 46%; min-width:0}
+  #previewFrame{height:calc(100vh - 96px)}
+}
+
+
+/* وحدة إدارة المشروع */
+.pm-wrap{padding:16px 14px 40px;max-width:1400px;margin:0 auto}
+.pm-head{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.pm-head h2{font-size:16px;margin:0 0 4px;color:#0B3A5B}
+.pm-lead{font-size:11.5px;color:#64758A;margin:0;max-width:560px;line-height:1.7}
+.pm-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:#41556b}
+.pm-actions input{height:30px;border:1px solid #E3DAC8;border-radius:8px;padding:0 8px;font-family:inherit;font-size:11.5px;width:90px}
+.pm-actions button{height:30px;padding:0 12px;border:1px solid #E3DAC8;border-radius:8px;background:#fff;font-family:inherit;font-size:11.5px;cursor:pointer}
+.pm-actions button#pmSuggestAll{background:linear-gradient(180deg,#153A5A,#0F2B45);color:#F3E8CE;border-color:#0F2B45}
+.pm-badge-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
+.pm-badge{padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:700}
+.pm-badge.ok{background:#E4F2E7;color:#22683A}
+.pm-badge.warn{background:#FBF0D6;color:#7A5A12}
+.pm-badge.bad{background:#F7E1DD;color:#8E2F22}
+.pm-note{font-size:11px;color:#8A6A1E}
+.pm-msg{font-size:11.5px;color:#22683A;min-height:16px;margin:4px 0 8px}
+.pm-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px}
+@media(max-width:900px){.pm-cols{grid-template-columns:1fr}}
+.pm-list{background:#fff;border:1px solid #EDE6D8;border-radius:12px;overflow:auto;max-height:70vh}
+.pm-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.pm-tbl th{position:sticky;top:0;background:#FBF8F1;border-bottom:1px solid #EDE6D8;padding:7px 6px;text-align:right;font-weight:600;z-index:1}
+.pm-tbl td{border-bottom:1px solid #F4EFE4;padding:5px 6px;vertical-align:middle}
+.pm-code{font-size:10.5px;color:#5B7089;direction:ltr;text-align:right;white-space:nowrap}
+.pm-sub{font-size:9.5px;color:#93A2B4;margin-top:2px}
+.pm-dur,.pm-deps{height:26px;border:1px solid #E3DAC8;border-radius:6px;padding:0 6px;font-family:inherit;font-size:11.5px;width:100%}
+.pm-dur{width:70px}
+.pm-src{font-size:10px;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.pm-src.manual{background:#E4F2E7;color:#22683A}
+.pm-src.sugg{background:#EEF1F6;color:#4A5D75}
+.pm-src.none{background:#F6F1E7;color:#8A7A5E}
+.pm-sug{height:24px;padding:0 8px;border:1px solid #E3DAC8;border-radius:6px;background:#fff;font-family:inherit;font-size:10.5px;cursor:pointer}
+.pm-res{background:#fff;border:1px solid #EDE6D8;border-radius:12px;padding:12px;font-size:11.5px}
+.pm-res h3{font-size:12px;margin:12px 0 6px;color:#0B3A5B;border-bottom:1px solid #EDE6D8;padding-bottom:4px}
+.pm-res h3:first-child{margin-top:0}
+.pm-kv{display:flex;justify-content:space-between;gap:8px;padding:3px 0;color:#41556b}
+.pm-kv b{color:#0B1B2C}
+.pm-warn{background:#FBF0D6;color:#7A5A12;font-size:11px;padding:6px 8px;border-radius:8px;margin-top:8px;line-height:1.6}
+.pm-bad{background:#F7E1DD;color:#8E2F22;font-size:11px;padding:6px 8px;border-radius:8px;margin-top:8px}
+.pm-mini{width:100%;border-collapse:collapse;font-size:10.5px}
+.pm-mini th,.pm-mini td{border-bottom:1px solid #F4EFE4;padding:3px 4px;text-align:right}
+
+/* نسخة التجربة */
+.demo-tag{background:#8A5A12;color:#FFF3D6;border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:700;margin-inline-start:6px}
+.demo-lockmsg{color:#7A5A12;background:#FBF3DE;font-size:11px;padding:10px 12px}
+
+/* ---------- محرك التسعير: كارت «سعّر بند من قاعدة الأسعار» ---------- */
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.pr-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.pr-grid label:first-child{grid-column:1/-1}
+.pr-grid input,.pr-grid select{min-width:0;min-height:38px;border-radius:10px;border:1px solid #cfc6ae;padding:0 10px;font-family:inherit;background:#fff;color:#12263A}
+.pr-grid input.req{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.pr-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.pr-tbl th,.pr-tbl td{padding:7px 8px;border-bottom:1px solid #e6dfcd;text-align:start}
+.pr-tbl td.n{white-space:nowrap;font-weight:700}
+.pr-tbl td.s{font-size:11.5px;opacity:.7}
+.pr-tbl tr.tot td{border-top:2px solid #C6B78F;font-weight:800}
+.pr-note{margin-top:8px;font-size:12px;opacity:.8}
+.pr-none{padding:12px;border-radius:10px;background:#fdf3e3;font-size:13px}
+#prCard{background:#fff;color:#12263A;border:1px solid #E3DAC8;border-radius:16px;padding:16px 16px 18px;box-shadow:0 10px 24px rgba(4,14,26,.18)}
+#prCard h3{font-size:15px;color:#0F2B45;margin:0 0 6px}
+#prCard .lead{font-size:12px;color:#5A6A7A;line-height:1.65;margin:0 0 12px}
+#prCard button{width:100%;height:44px;border-radius:12px;border:1px solid #0A1F33;background:linear-gradient(180deg,#0F2B45,#0A1F33);color:#F3E8CE;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#prCard .pr-none b{color:#8A4B12}
+
+
+/* ---------- سطر سعر البند (محلي/عالمي/قديم/الفرق) ---------- */
+.pr-price{margin:2px 0 12px;border:1px solid #E3DAC8;border-radius:12px;background:#FBF8F1;padding:8px 10px;font-size:12px;color:#12263A}
+.pr-price:empty{display:none}
+.pr-prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0}
+.pr-lab{color:#64758A;min-width:52px}
+.pr-pval{font-weight:700;font-variant-numeric:tabular-nums}
+.pr-date{color:#64758A;font-size:11.5px}
+.pr-src{color:#41556b;font-size:11.5px}
+.pr-tag{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+.pr-tag.stale{background:#FDECEA;color:#B34A3C;border:1px solid #F3C6BF}
+.pr-tag.need{background:#FFF4D6;color:#8A5A00;border:1px solid #F0DCA6}
+.pr-tag.up{background:#FDECEA;color:#B34A3C}
+.pr-tag.down{background:#E4F2E7;color:#22683A}
+.pr-srcrow{padding-top:4px;border-top:1px dashed #E3DAC8;margin-top:4px}
