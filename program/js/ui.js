@@ -235,7 +235,10 @@ var __SF_UI = {
     if (er) er.hidden = false;   // صف الإصدار ظاهر دايمًا عشان «إضافة إصدار من مجلد» تبقى متاحة
     $('addEdition').hidden = !SHOW_ADD_EDITION;
     var _stD = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) ? window.SF_ARCHIVE_STATS.docs : 0;
-    $('pillEditions').textContent = cur ? ('إصدار ' + edLabel(cur.name) + ' · ' + fmt(_stD || cur.docx) + ' مستند')
+    var _acP = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var _nP = _acP ? Object.keys(_acP).length : 0;
+    var _partP = !!(_nP && window.__sfLibSize && _nP < window.__sfLibSize);
+    $('pillEditions').textContent = cur ? ('إصدار ' + edLabel(cur.name) + ' · ' + fmt(_partP ? _nP : (_stD || cur.docx)) + ' مستند')
       : (_stD ? ('إصدار مصر · ' + fmt(_stD) + ' مستند') : 'مفيش إصدار');
     updateCounts();
   }
@@ -249,7 +252,9 @@ var __SF_UI = {
     /* كارت «اللي هيطلع من التشغيل» بيتولّد من الأرشيف المحمّل نفسه — نفس المصدر اللي التصدير بياخد منه */
     var a = archCounts();
     var nAll = a ? a.docx : 0;
-    $('heroCount').textContent = fmt((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || nAll);
+    var _hs = window.SF_ARCHIVE_STATS || {};
+    if ($('heroDocs')) $('heroDocs').textContent = fmt(_hs.docs || 263);
+    if ($('heroFolders')) $('heroFolders').textContent = fmt(_hs.folders || 16);
     if (a) {
       $('flDocx').textContent = fmt(a.docx);
       if ($('flXlsx')) $('flXlsx').textContent = fmt(a.xlsx);
@@ -276,18 +281,12 @@ var __SF_UI = {
     if ($('specPages')) { var _p = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.pages) ? window.SF_ARCHIVE_STATS.pages : 0; $('specPages').textContent = _p ? fmt(_p) : '—'; }
     /* سطر توضيحي: كل رقم مقيس من الحزمة وقت البناء — مفيش رقم مكتوب بالإيد */
     /* شريط العينة: الديمو بيتوصف هنا، مش في سطر المنتج */
-    if ($('demoBadge')) {
-      var _acB = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
-      var _nB = _acB ? Object.keys(_acB).length : 0;
-      var _partB = !!(_nB && window.__sfLibSize && _nB < window.__sfLibSize);
-      $('demoBadge').hidden = !_partB;
-      if (_partB) $('demoBadge').textContent = (window.__SF_LANG === 'en')
-        ? ('Demo copy: ' + _nB + ' documents — the full product is 263 documents in 16 folders.')
-        : ('نسخة تجريبية: \u2068' + _nB + '\u2069 مستندًا — المنتج الكامل \u2068263\u2069 مستندًا في \u206816\u2069 مجلدًا.');
-    }
     /* حجم الزيب بيتقاس من تصدير فعلي — مش تقدير من حجم الأرشيف */
     // سطر الملفات الأخرى: يقفل مجموع البانل على عدد ملفات الـZIP بالظبط
   }
+
+  /* سطر العينة وزرار التصدير بيتظبطوا مع كل تحديث للعدادات */
+  try { if (window.__sfPaintPkgLabels) window.__sfPaintPkgLabels(); } catch (e) {}
 
   /* ---------- الحقول ---------- */
 
@@ -329,7 +328,7 @@ var __SF_UI = {
     });
     // كود المشروع مش تسمية في المستندات — بيتحسب من عدد المستندات اللي فيها PRJCODE (الكل)
     FIELD_META.code = { label: 'كود المشروع', group: 'المشروع والجهة', docs: DOCS.length, ek: 'code' };
-    FIELD_DOCS.code = DOCS.length;
+    FIELD_DOCS.code = (function(){ var ac=window.__sfArchiveCodes?window.__sfArchiveCodes():null; var n=ac?Object.keys(ac).length:0; var part=!!(n&&window.__sfLibSize&&n<window.__sfLibSize); return part?n:DOCS.length; })();
   })();
   function isReq(k) { return (TYPES[state.type].req || []).indexOf(k) >= 0; }
   var PREVIEW = {
@@ -391,7 +390,7 @@ var __SF_UI = {
           '</span>';
       }
       html += '<em class="msg"></em>';
-      if (meta.docs) html += '<span class="use">يُستخدم في <b>' + meta.docs + '</b> مستند</span>';
+      var _uc = __sfUseCount(meta.ek || key); if (_uc === null) _uc = meta.docs; if (_uc) html += '<span class="use">يُستخدم في <b>' + _uc + '</b> مستند</span>';
       lab.innerHTML = html;
       box.appendChild(lab);
       FIELDS.push({ key: key, input: 'f_' + key, wrap: 'w_' + key, ek: meta.ek || key });
@@ -518,6 +517,26 @@ var __SF_UI = {
     }
     return { docx: docx, xlsx: xlsx };
   }
+  /* عدد المستندات اللي بتستخدم حقل معيّن — من الأرشيف المحمّل في وضع الديمو، ومن المكتبة في نسخة العميل */
+  function __sfUseCount(ek) {
+    try {
+      var ac = window.__sfArchiveCodes ? window.__sfArchiveCodes() : null;
+      var n = ac ? Object.keys(ac).length : 0;
+      var part = !!(n && window.__sfLibSize && n < window.__sfLibSize);
+      if (!part) return null;
+      return DOCS.filter(function (d) { return ac[d.c] && d.k && d.k.indexOf(ek) >= 0; }).length;
+    } catch (e) { return null; }
+  }
+  function enableWhenReady() {
+    try {
+      var ready = !!(window.SF_ARCHIVE_NAMES && window.SF_ARCHIVE_NAMES.length);
+      ['btnRun', 'btnPkg'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.disabled = !ready;
+      });
+      if (ready) { try { applyFilter(); } catch (e) {} }
+    } catch (e) {}
+  }
   function archiveCodes() {
     try {
       var n = (window.SF_ARCHIVE_NAMES || []);
@@ -553,7 +572,7 @@ var __SF_UI = {
       });
     }
     $('scopeStat').innerHTML = 'المطلوب لمشروعك: <b>' + fmt(req.length) + '</b> من ' + fmt(_ac ? Object.keys(_ac).length : DOCS.length) + ' مستند' +
-      (known ? ' · جاهز <b>' + fmt(done) + '</b> (' + (req.length ? Math.round(done / req.length * 100) : 0) + '%)' : ' · شغّل التعبئة عشان تشوف نسبة الجاهزية');
+      (known ? ' · جاهز <b>' + fmt(done) + '</b> (' + (req.length ? Math.round(done / req.length * 100) : 0) + '%)' : ' · بتتحسب بعد إدخال بيانات المشروع');
     // عائلة بعدد صفر متعرضش (زي قاعدة بيانات الكارت: أي حقل بصفر مش بيظهر)
     /* كل مستند بيتحسب في فئة واحدة بس (أول فئة ليه) — عشان مجموع الشرائح يساوي الرقم الكبير بالظبط */
     var cnt = {};
@@ -612,6 +631,12 @@ var __SF_UI = {
   }
   function applyFilter() {
     if (!$('fltField')) return;
+    if (!(window.SF_ARCHIVE_NAMES && window.SF_ARCHIVE_NAMES.length)) {
+      var _le = (window.__SF_LANG === 'en');
+      if ($('fltStat')) $('fltStat').textContent = window.SF_ARCHIVE_ERROR ? (_le ? 'No archive loaded.' : 'مفيش أرشيف محمّل.') : (_le ? 'Loading the archive…' : 'بيتم تحميل الأرشيف…');
+      if ($('fltToggle')) $('fltToggle').textContent = _le ? 'Show documents' : 'اعرض المستندات';
+      return;
+    }
     var fk = $('fltField').value;
     var fd = $('fltFolder') ? $('fltFolder').value : '';
     var q = ($('fltSearch').value || '').trim();
@@ -640,9 +665,14 @@ var __SF_UI = {
       });
       why.push('بحث في النص «' + q + '»');
     }
-    var pool = parts.length ? DOCS.filter(function (d) { return parts.every(function (f) { return f(d); }); }) : DOCS;
+    /* في وضع الديمو كل عدّاد بيتحسب من مستندات الأرشيف المحمّل، مش من مكتبة البرنامج */
+    var _ac = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var _nA = _ac ? Object.keys(_ac).length : 0;
+    var _partA = !!(_nA && window.__sfLibSize && _nA < window.__sfLibSize);
+    var BASE = _partA ? DOCS.filter(function (d) { return _ac[d.c]; }) : DOCS;
+    var pool = parts.length ? BASE.filter(function (d) { return parts.every(function (f) { return f(d); }); }) : BASE;
     var stat = $('fltStat');
-    if (stat) stat.innerHTML = '<b>' + fmt(pool.length) + '</b> من ' + fmt(DOCS.length) + ' مستند — ' + (why.length ? why.join(' + ') : 'كل مستندات الإصدار');
+    if (stat) { var _acS=(window.__sfArchiveCodes?window.__sfArchiveCodes():null); var _nS=_acS?Object.keys(_acS).length:0; var _partS=!!(_nS && window.__sfLibSize && _nS < window.__sfLibSize); var _totS=_partS?_nS:DOCS.length; var _poolS=_partS?pool.filter(function(d){return _acS[d.c];}).length:pool.length; stat.innerHTML = '<b>' + fmt(_poolS) + '</b> من ' + fmt(_totS) + ' مستند — ' + (why.length ? why.join(' + ') : (_partS ? 'كل مستندات النسخة التجريبية' : 'كل مستندات الإصدار')); };
     var list = $('fltList');
     if (list && !list.hidden) {
       list.innerHTML = pool.slice(0, 400).map(function (d) {
@@ -660,14 +690,19 @@ var __SF_UI = {
   }
   function initFilters() {
     if (!$('fltField')) return;
+    var _ac0 = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var _n0 = _ac0 ? Object.keys(_ac0).length : 0;
+    var _part0 = !!(_n0 && window.__sfLibSize && _n0 < window.__sfLibSize);
+    var BASE = _part0 ? DOCS.filter(function (d) { return _ac0[d.c]; }) : DOCS;
     var opts = '<option value="">كل الحقول</option>';
     CATALOG.forEach(function (f) {
-      opts += '<option value="' + esc(f.key) + '">' + esc(f.label) + ' — ' + f.docs + ' مستند</option>';
+      var _cnt = BASE.filter(function (d) { return d.k.indexOf(f.key) >= 0; }).length;
+      opts += '<option value="' + esc(f.key) + '">' + esc(f.label) + ' — ' + _cnt + ' مستند</option>';
     });
     $('fltField').innerHTML = opts;
     if ($('fltFolder')) {
       var fds = [];
-      DOCS.forEach(function (d) { if (d.f && fds.indexOf(d.f) < 0) fds.push(d.f); });
+      BASE.forEach(function (d) { if (d.f && fds.indexOf(d.f) < 0) fds.push(d.f); });
       fds.sort();
       var _enF = !!(window.SF_EN && window.SF_EN());
       var _fname = function (f) {
@@ -1449,8 +1484,11 @@ var warn = $('codeWarn');
       initScope();
       applyType('project');
       paintAll(false);
+      try { if (window.__sfPaintPkgLabels) window.__sfPaintPkgLabels(); } catch (e) {}
       applyFilter();
       if (restoreDraft()) toast('استرجعنا آخر بيانات كتبتها على الجهاز.');
+      enableWhenReady();
+      enableWhenReady();
       /* التوست يظهر بس لما يكون فيه أرشيف محمّل فعلًا — الزائر في النسخة الأونلاين مش بيعمل حاجة */
       if (names.length && !state.editions.length) toast('مفيش إصدار جوه الأرشيف — الملف ممكن يكون ناقص.');
       console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
@@ -1700,7 +1738,9 @@ var warn = $('codeWarn');
     var cur = currentEdition();
     var a = archCounts();
     var nAll = a ? a.docx : 0;
-    $('heroCount').textContent = fmt((window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.docs) || nAll);
+    var _hs = window.SF_ARCHIVE_STATS || {};
+    if ($('heroDocs')) $('heroDocs').textContent = fmt(_hs.docs || 263);
+    if ($('heroFolders')) $('heroFolders').textContent = fmt(_hs.folders || 16);
     if (a) {
       $('flDocx').textContent = fmt(a.docx);
       if ($('flXlsx')) $('flXlsx').textContent = fmt(a.xlsx);
@@ -1722,15 +1762,6 @@ var warn = $('codeWarn');
     /* عدد المجلدات والإصدارات جزء من وصف المنتج الثابت */
     if ($('specPages')) { var _p = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.pages) ? window.SF_ARCHIVE_STATS.pages : 0; $('specPages').textContent = _p ? fmt(_p) : '—'; }
     /* شريط العينة: الديمو بيتوصف هنا، مش في سطر المنتج */
-    if ($('demoBadge')) {
-      var _acB = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
-      var _nB = _acB ? Object.keys(_acB).length : 0;
-      var _partB = !!(_nB && window.__sfLibSize && _nB < window.__sfLibSize);
-      $('demoBadge').hidden = !_partB;
-      if (_partB) $('demoBadge').textContent = (window.__SF_LANG === 'en')
-        ? ('Demo copy: ' + _nB + ' documents — the full product is 263 documents in 16 folders.')
-        : ('نسخة تجريبية: \u2068' + _nB + '\u2069 مستندًا — المنتج الكامل \u2068263\u2069 مستندًا في \u206816\u2069 مجلدًا.');
-    }
     /* حجم الزيب بيتقاس من تصدير فعلي — مش تقدير من حجم الأرشيف */
   }
 
@@ -1795,7 +1826,7 @@ var warn = $('codeWarn');
         '<span class="mark-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span></span>';
       // English edition: the location is typed as free text — no country/region lists
       html += '<em class="msg"></em>';
-      if (meta.docs) html += '<span class="use">Used in <b>' + meta.docs + '</b> documents</span>';
+      var _uc2 = __sfUseCount(meta.ek || key); if (_uc2 === null) _uc2 = meta.docs; if (_uc2) html += '<span class="use">Used in <b>' + _uc2 + '</b> documents</span>';
       lab.innerHTML = html;
       box.appendChild(lab);
       FIELDS.push({ key: key, input: 'f_' + key, wrap: 'w_' + key, ek: meta.ek || key });
@@ -1919,6 +1950,25 @@ var warn = $('codeWarn');
     }
     return { docx: docx, xlsx: xlsx };
   }
+  function __sfUseCount(ek) {
+    try {
+      var ac = window.__sfArchiveCodes ? window.__sfArchiveCodes() : null;
+      var n = ac ? Object.keys(ac).length : 0;
+      var part = !!(n && window.__sfLibSize && n < window.__sfLibSize);
+      if (!part) return null;
+      return DOCS.filter(function (d) { return ac[d.c] && d.k && d.k.indexOf(ek) >= 0; }).length;
+    } catch (e) { return null; }
+  }
+  function enableWhenReady() {
+    try {
+      var ready = !!(window.SF_ARCHIVE_NAMES && window.SF_ARCHIVE_NAMES.length);
+      ['btnRun', 'btnPkg'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.disabled = !ready;
+      });
+      if (ready) { try { applyFilter(); } catch (e) {} }
+    } catch (e) {}
+  }
   function archiveCodes() {
     try {
       var n = (window.SF_ARCHIVE_NAMES || []);
@@ -1953,8 +2003,9 @@ var warn = $('codeWarn');
         if (r && (r[7] | 0) === 0 && (r[6] | 0) > 0) done++;
       });
     }
-    $('scopeStat').innerHTML = 'Required for your project: <b>' + fmt(req.length) + '</b> of ' + fmt(DOCS.length) + ' documents' +
-      (known ? ' · ready <b>' + fmt(done) + '</b> (' + (req.length ? Math.round(done / req.length * 100) : 0) + '%)' : ' · run the fill to see readiness');
+    var _acE = archiveCodes();
+    $('scopeStat').innerHTML = 'Required for your project: <b>' + fmt(req.length) + '</b> of ' + fmt(_acE ? Object.keys(_acE).length : DOCS.length) + ' documents' +
+      (known ? ' · ready <b>' + fmt(done) + '</b> (' + (req.length ? Math.round(done / req.length * 100) : 0) + '%)' : ' · counted after you enter the project details');
     $('scopeFams').innerHTML = fams.map(function (f) {
       var n = DOCS.filter(function (d) { return famsOf(d.c).indexOf(f) >= 0; }).length;
       return n ? '<span class="fm">' + (FAM_LABEL[f] || f) + ' <b>' + n + '</b></span>' : '';
@@ -2003,6 +2054,12 @@ var warn = $('codeWarn');
   }
   function applyFilter() {
     if (!$('fltField')) return;
+    if (!(window.SF_ARCHIVE_NAMES && window.SF_ARCHIVE_NAMES.length)) {
+      var _le = (window.__SF_LANG === 'en');
+      if ($('fltStat')) $('fltStat').textContent = window.SF_ARCHIVE_ERROR ? (_le ? 'No archive loaded.' : 'مفيش أرشيف محمّل.') : (_le ? 'Loading the archive…' : 'بيتم تحميل الأرشيف…');
+      if ($('fltToggle')) $('fltToggle').textContent = _le ? 'Show documents' : 'اعرض المستندات';
+      return;
+    }
     var fk = $('fltField').value;
     var fd = $('fltFolder') ? $('fltFolder').value : '';
     var q = ($('fltSearch').value || '').trim();
@@ -2028,8 +2085,12 @@ var warn = $('codeWarn');
       });
       why.push('search “' + q + '”');
     }
-    var pool = parts.length ? DOCS.filter(function (d) { return parts.every(function (f) { return f(d); }); }) : DOCS;
-    if ($('fltStat')) $('fltStat').innerHTML = '<b>' + fmt(pool.length) + '</b> of ' + fmt(DOCS.length) + ' documents — ' + (why.length ? why.join(' + ') : 'every document in this edition');
+    var _ac = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var _nA = _ac ? Object.keys(_ac).length : 0;
+    var _partA = !!(_nA && window.__sfLibSize && _nA < window.__sfLibSize);
+    var BASE = _partA ? DOCS.filter(function (d) { return _ac[d.c]; }) : DOCS;
+    var pool = parts.length ? BASE.filter(function (d) { return parts.every(function (f) { return f(d); }); }) : BASE;
+    if ($('fltStat')) $('fltStat').innerHTML = '<b>' + fmt(pool.length) + '</b> of ' + fmt(_partA ? _nA : DOCS.length) + ' documents — ' + (why.length ? why.join(' + ') : (_partA ? 'every document in the trial copy' : 'every document in this edition'));
     var list = $('fltList');
     if (list && !list.hidden) {
       var ql2 = q.toLowerCase();
@@ -2048,8 +2109,12 @@ var warn = $('codeWarn');
   }
   function initFilters() {
     if (!$('fltField')) return;
+    var _ac0 = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var _n0 = _ac0 ? Object.keys(_ac0).length : 0;
+    var _part0 = !!(_n0 && window.__sfLibSize && _n0 < window.__sfLibSize);
+    var BASE = _part0 ? DOCS.filter(function (d) { return _ac0[d.c]; }) : DOCS;
     var opts = '<option value="">All fields</option>';
-    CATALOG.forEach(function (f) { opts += '<option value="' + esc(f.key) + '">' + esc(f.label_en || f.label) + ' — ' + f.docs + '</option>'; });
+    CATALOG.forEach(function (f) { var _c = BASE.filter(function (d) { return d.k.indexOf(f.key) >= 0; }).length; opts += '<option value="' + esc(f.key) + '">' + esc(f.label_en || f.label) + ' — ' + _c + '</option>'; });
     $('fltField').innerHTML = opts;
     $('fltField').onchange = applyFilter;
     $('fltSearch').oninput = applyFilter;
@@ -2062,7 +2127,7 @@ var warn = $('codeWarn');
     $('fltStat').onclick = $('fltToggle').onclick;
     if ($('fltFolder')) {
       var fds = [];
-      DOCS.forEach(function (d) { if (d.f && fds.indexOf(d.f) < 0) fds.push(d.f); });
+      BASE.forEach(function (d) { if (d.f && fds.indexOf(d.f) < 0) fds.push(d.f); });
       fds.sort();
       $('fltFolder').innerHTML = '<option value="">All folders</option>' + fds.map(function (f) { return '<option value="' + esc(f) + '">' + esc(__sfFolderEn(f)) + '</option>'; }).join('');
       $('fltFolder').onchange = applyFilter;
@@ -2683,8 +2748,10 @@ var warn = $('codeWarn');
       initScope();
       applyType('project');
       paintAll(false);
+      try { if (window.__sfPaintPkgLabels) window.__sfPaintPkgLabels(); } catch (e) {}
       applyFilter();
       if (restoreDraft()) toast('Restored the last details you entered on this device.');
+      enableWhenReady();
       if (names.length && !state.editions.length) toast('No edition inside the archive — the file may be incomplete.');
       console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
       try { performance.mark('sf-ready'); performance.measure('sf-ready', 'navigationStart', 'sf-ready'); } catch (e) {}
@@ -3590,6 +3657,7 @@ function __SF_MOUNT_ONE(mod, lang) {
     else if (mod === 'expiry') { if (window.SF_EXPIRY) window.SF_EXPIRY.init(lang); }
     else { __SF_UI[lang](); }
     if (mod === 'safety') setTimeout(function () { if (window.__sfProjectUI) window.__sfProjectUI(); }, 120);
+    if (mod === 'safety') setTimeout(function () { if (window.__sfPaintPkgLabels) window.__sfPaintPkgLabels(); }, 260);
     if (mod === 'calc') {
       /* التاب بيبني فورم الحاسبة بعد شوية — نستنى لحد ما #c_margin يظهر بدل ميعاد ثابت */
       var _ct = 0;
@@ -3603,6 +3671,7 @@ function __SF_MOUNT_ONE(mod, lang) {
     if (mod === 'calc') { if (window.SF_PRICING_UI && SF_PRICING_UI.paint) SF_PRICING_UI.paint(); if (window.__sfCalcIndicators) window.__sfCalcIndicators(); }
     if (mod === 'expiry' && window.SF_EXPIRY && SF_EXPIRY.refresh) SF_EXPIRY.refresh(lang);
     if (mod === 'safety') { try { if (window.__sfProjectUI) window.__sfProjectUI(); } catch (e) {} }
+    if (mod === 'safety' && window.__sfPaintPkgLabels) try { window.__sfPaintPkgLabels(); } catch (e) {}
   }
 }
 var __SF_EN_OK = ['safety', 'calc', 'ask', 'compare', 'inspect', 'expiry'];
@@ -3749,7 +3818,7 @@ function __sfProjectUI() {
     var miss = r.known ? (r.missing.length ? '<div class="miss">ناقص ' + fmtN(r.missing.length) + ' مستند: ' + r.missing.slice(0, 6).join('، ') + (r.missing.length > 6 ? ' …' : '') + '</div>' : '<div class="miss" style="background:#E4F2E7;color:#22683A">كل المطلوب اتولد بخاناته.</div>') : '';
     box.innerHTML = 'درجة الجاهزية: <b>' + (r.known ? r.pct + '%' : '—') + '</b>' +
       '<div class="ready-bar"><i style="width:' + (r.known ? r.pct : 0) + '%"></i></div>' +
-      '<div style="margin-top:6px">' + (r.known ? (r.done + ' من ' + r.total + ' مستند فيه خانات · من أصل ' + (r.required || r.total) + ' مستند مطلوب') : (r.total + ' مستند مطلوب — شغّل التعبئة عشان تتحسب')) + '</div>' + miss;
+      '<div style="margin-top:6px">' + (r.known ? (r.done + ' من ' + r.total + ' مستند فيه خانات · من أصل ' + (r.required || r.total) + ' مستند مطلوب') : (r.total + ' مستندات مطلوبة لنشاطك — بتتحسب بعد إدخال بيانات المشروع')) + '</div>' + miss;
   }
   // نسخة مصغّرة من الجاهزية جوه شاشة النتيجة (لأن فورم المشروع بيتخفي بعد التوليد)
   function paintReadyMini() {
@@ -3766,6 +3835,28 @@ function __sfProjectUI() {
   }
   var _paint = paintReady;
   window.__sfPaintReady = function () { _paint(); paintReadyMini(); };
+  /* على النسخة التجريبية: زرار بيصدّر العينة كلها، وسطر بيربط العينة بالمنتج الكامل */
+  function paintPkgLabels() {
+    var ac = (window.__sfArchiveCodes ? window.__sfArchiveCodes() : null);
+    var n = ac ? Object.keys(ac).length : 0;
+    var partial = !!(n && window.__sfLibSize && n < window.__sfLibSize);
+    var en = (window.__SF_LANG === 'en');
+    var btn = $('btnPkg');
+    if (btn) btn.textContent = partial
+      ? (en ? ('Export the trial set (' + n + ')') : ('صدّر النسخة التجريبية (' + n + ')'))
+      : (en ? 'Export my project package (required only)' : 'صدّر حزمة مشروعي (المطلوبة بس)');
+    var line = $('demoLine');
+    if (line) {
+      var _s = window.SF_ARCHIVE_STATS || {};
+      var _d = _s.docs || 0, _f = _s.folders || 0;
+      line.hidden = !partial;
+      if (partial) line.textContent = en
+        ? ('Trial copy: ' + n + ' documents, watermarked. The full program: ' + _d + ' documents across ' + _f + ' folders.')
+        : ('النسخة التجريبية: ' + n + ' مستندًا بعلامة مائية. البرنامج الكامل: ' + _d + ' مستندًا في ' + _f + ' مجلدًا.');
+    }
+  }
+  window.__sfPaintPkgLabels = paintPkgLabels;
+  try { paintPkgLabels(); } catch (e) {}
   if ($('btnPkg')) $('btnPkg').onclick = function () {
     var req = requiredCodes();
     if (!req.length) { alert('مفيش قايمة مستندات للنشاط اللي مختاره.'); return; }
