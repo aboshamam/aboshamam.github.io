@@ -2484,9 +2484,23 @@ var warn = $('codeWarn');
       how5: 'الربح % من السعر = الربح ÷ السعر · الربح % من التكلفة = الربح ÷ التكلفة.',
       day: 'يوم', noEq: 'النشاط ده مش محتاج معدات في المكتبة.', pick: '— اختار نشاط —',
       src: 'المصدر: أداة احتياج المشروع Rev04 — ١٣٠ نشاط · ١١٧ مهنة · الطواقم والمعدات من الأرشيف.',
-      csvName: 'حساب-المشروع'
+      csvName: 'حساب-المشروع',
+      matTitle: 'الخامات', matItem: 'الخامة', matQty: 'الكمية لكل وحدة', matWaste: 'الفقد %', matCost: 'التكلفة',
+      matAdd: 'أضف خامة من قاعدة الأسعار', matHint: 'السعر من قاعدة الأسعار بتاريخه. البند غير المتسعّر بيظهر «محتاج سعر» ومش بيتحسب صفر.',
+      matNone: 'مفيش خامات في الحساب — البند بيتحسب عمالة ومعدات بس.', matNeed: 'محتاج سعر',
+      scenTitle: 'سيناريوهات السعر', scenOp: 'نوع العملية', scenMargin: 'الهامش %', scenPrice: 'السعر', scenProfit: 'الربح',
+      scenHint: 'الهوامش من سياسة الأسعار المقفولة — مش أرقام مكتوبة في البرنامج.', scenNeed: 'السعر لسه مش جاهز — كمّل الطاقم والمعدات والأجر.',
+      polMissing: 'نسب السياسة (إداريات/تجهيز موقع/مخاطرة) مش موثّقة في قاعدة الأسعار — السعر مش نهائي.',
+      rMat: 'الخامات'
     },
     en: {
+      matTitle: 'Materials', matItem: 'Material', matQty: 'Qty per unit', matWaste: 'Waste %', matCost: 'Cost',
+      matAdd: 'Add a material from the price base', matHint: 'The price comes from the dated price base. An item with no documented price shows “needs a price” and is never counted as zero.',
+      matNone: 'No materials in this calculation — labour and equipment only.', matNeed: 'Needs a price',
+      scenTitle: 'Price scenarios', scenOp: 'Operation type', scenMargin: 'Margin %', scenPrice: 'Price', scenProfit: 'Profit',
+      scenHint: 'Margins come from the locked price policy — not numbers written into the program.', scenNeed: 'Price is not ready yet — complete the crew, equipment and rates.',
+      polMissing: 'Policy percentages (overheads / site setup / risk) are not documented in the price base — the price is not final.',
+      rMat: 'Materials',
       fOpType: 'Operation type', rDirect: 'Direct cost', rOh: 'Overheads', rSite: 'Site setup', rRisk: 'Risk',
       opTypeMsg: 'Defaults to the activity — change it if the project differs.',
       brandN: 'Maksab Project', brandS: 'Project requirement calculator', offline: 'Works offline — no internet',
@@ -2705,11 +2719,12 @@ var warn = $('codeWarn');
   function policyNums() {
     var p = (window.SF_PRICES && window.SF_PRICES.policy && window.SF_PRICES.policy()) || {};
     return {
-      oh: (p.overhead_pct != null ? p.overhead_pct : 12),
-      site: (p.site_setup_pct != null ? p.site_setup_pct : 4),
-      risk: (p.risk_pct != null ? p.risk_pct : 3),
+      oh: (p.overhead_pct != null ? p.overhead_pct : null),
+      site: (p.site_setup_pct != null ? p.site_setup_pct : null),
+      risk: (p.risk_pct != null ? p.risk_pct : null),
       margins: p.margin_pct_by_operation || {},
-      dev: p.deviation_alert_pct != null ? p.deviation_alert_pct : 25
+      dev: p.deviation_alert_pct != null ? p.deviation_alert_pct : null,
+      version: p.version || null, updated: p.updated || null
     };
   }
   function initOpType() {
@@ -2726,6 +2741,72 @@ var warn = $('codeWarn');
       sel.onchange = function () { OP_TYPE = sel.value; render(); };
       render();
     });
+  }
+  /* ---------- الخامات: بنود من قاعدة الأسعار + كمية لكل وحدة + فقد ---------- */
+  var MATDB = null;
+  function matItems() {
+    if (!MATDB || !window.SF_PRICING) return [];
+    return window.SF_PRICING.itemList(MATDB);
+  }
+  function matPriceOf(id) {
+    if (!MATDB || !window.SF_PRICING) return null;
+    var it = window.SF_PRICING.itemById(MATDB, id);
+    if (!it) return null;
+    var p = window.SF_PRICING.priceOf(it);
+    return (p && typeof p.value === 'number') ? p : { value: null, as_of: (p && p.as_of) || null, currency: it.currency || 'EGP' };
+  }
+  function matRows() {
+    var tb = $('matTable') && $('matTable').querySelector('tbody');
+    if (!tb) return [];
+    return Array.prototype.map.call(tb.querySelectorAll('tr'), function (tr) {
+      var sel = tr.querySelector('[data-mk=item]');
+      var id = sel ? sel.value : '';
+      var qty = num(tr.querySelector('[data-mk=qty]'));
+      var waste = num(tr.querySelector('[data-mk=waste]'));
+      var pr = id ? matPriceOf(id) : null;
+      var unit = pr ? pr.value : null;
+      var cost = (unit != null && qty > 0) ? unit * qty * (1 + waste / 100) : null;
+      return { id: id, qty: qty, waste: waste, unit: unit, as_of: pr ? pr.as_of : null, cost: cost, ok: cost != null };
+    });
+  }
+  function matAdd() {
+    var tb = $('matTable') && $('matTable').querySelector('tbody');
+    if (!tb) return;
+    var items = matItems();
+    var tr = document.createElement('tr');
+    var opts = '<option value="">' + (LANG === 'ar' ? '— اختار خامة —' : '— pick a material —') + '</option>' +
+      items.map(function (it) {
+        var nm = (LANG === 'en' && it.name_en) ? it.name_en : (it.name_ar || it.id);
+        var und = (it.benchmark && typeof it.benchmark.value === 'number') ? '' : (LANG === 'ar' ? ' (محتاج سعر)' : ' (needs a price)');
+        return '<option value="' + it.id + '">' + nm + und + '</option>';
+      }).join('');
+    tr.innerHTML = '<td class="nm"><select data-mk="item">' + opts + '</select></td>' +
+      '<td><input type="number" min="0" step="any" data-mk="qty" placeholder="—"></td>' +
+      '<td><input type="number" min="0" step="any" data-mk="waste" placeholder="—"></td>' +
+      '<td class="num cost">—</td>';
+    tb.appendChild(tr);
+    tr.querySelectorAll('select,input').forEach(function (el) { el.addEventListener('input', render); el.addEventListener('change', render); });
+    render();
+  }
+  function matRender(r) {
+    var tb = $('matTable') && $('matTable').querySelector('tbody');
+    if (!tb) return;
+    Array.prototype.forEach.call(tb.querySelectorAll('tr'), function (tr, i) {
+      var row = r.materials[i] || {};
+      var cell = tr.querySelector('.cost');
+      if (cell) cell.textContent = (row.cost != null) ? fmt(row.cost) : (row.id ? (LANG === 'ar' ? 'محتاج سعر' : 'needs a price') : '—');
+    });
+    if ($('matCount')) $('matCount').textContent = r.materials.length ? (r.materials.length + (LANG === 'ar' ? ' بند' : ' items')) : '';
+    if ($('matNote')) $('matNote').textContent = r.materials.length ? T[LANG].matHint : T[LANG].matNone;
+  }
+  function matInit() {
+    if ($('matAdd') && !$('matAdd').__sfBound) {
+      $('matAdd').__sfBound = 1;
+      $('matAdd').onclick = matAdd;
+    }
+    if (!MATDB && window.SF_PRICES) {
+      window.SF_PRICES.loadCountry('EG').then(function (db) { MATDB = db; }).catch(function () {});
+    }
   }
   function compute() {
     if (!ACT) return null;
@@ -2771,9 +2852,15 @@ var warn = $('codeWarn');
     // المعدات اختيارية: صف فاضي = تكلفة 0، مش مانع لظهور السعر
     eqOk = true;
     var fixedCost = fixed * days;
-    var direct = labour + eqCost + fixedCost;
+    /* الخامات: سعر القاعدة × الكمية لكل وحدة × كمية النشاط × (١+الفقد). غير المتسعّر مايدخلش كصفر. */
+    var materials = matRows(), matCost = 0, matPending = 0;
+    materials.forEach(function (m) {
+      if (m.ok && qty > 0) { matCost += m.cost * qty; } else if (m.id) { matPending += 1; }
+    });
+    var direct = labour + eqCost + fixedCost + matCost;
     var pol = policyNums();
-    var oh = direct * pol.oh / 100, siteC = direct * pol.site / 100, riskC = direct * pol.risk / 100;
+    var polMissing = (pol.oh == null || pol.site == null || pol.risk == null);
+    var oh = direct * (pol.oh || 0) / 100, siteC = direct * (pol.site || 0) / 100, riskC = direct * (pol.risk || 0) / 100;
     var total = direct + oh + siteC + riskC;
     var effRate = rate;
     if (!rateFilled) {
@@ -2790,10 +2877,59 @@ var warn = $('codeWarn');
     var pctPrice = price > 0 ? profit / price * 100 : 0;
     var pctCost = total > 0 ? profit / total * 100 : 0;
     return { rateFilled: rateFilled, crewOk: crewOk, eqOk: eqOk, wageRows: wageRows, qty: qty, prod: prod, days: days, manDays: manDays, eqDays: eqDays,
-             labour: labour, eqCost: eqCost, fixed: fixedCost, direct: direct, oh: oh, site: siteC, risk: riskC,
-             total: total, price: price, profit: profit, basis: BASIS, rate: effRate, pctPrice: pctPrice, pctCost: pctCost };
+             labour: labour, eqCost: eqCost, fixed: fixedCost, matCost: matCost, matPending: matPending, materials: materials, direct: direct, oh: oh, site: siteC, risk: riskC,
+             total: total, price: price, profit: profit, basis: BASIS, rate: effRate, pctPrice: pctPrice, pctCost: pctCost,
+             polMissing: polMissing, pol: pol };
   }
 
+  /* سيناريوهات السعر: لكل نوع عملية في السياسة — الهامش المقفول والسعر الناتج */
+  function scenRender(r) {
+    var tb = $('scenTable') && $('scenTable').querySelector('tbody');
+    if (!tb) return;
+    var marg = (r && r.pol && r.pol.margins) || {};
+    var keys = Object.keys(marg);
+    var opNames = { construction: LANG === 'ar' ? 'إنشاءات' : 'Construction', finishing: LANG === 'ar' ? 'تشطيبات' : 'Finishing',
+                    maintenance: LANG === 'ar' ? 'صيانة' : 'Maintenance', supply_only: LANG === 'ar' ? 'توريد فقط' : 'Supply only' };
+    if (!keys.length) {
+      tb.innerHTML = '<tr><td colspan="4">' + (LANG === 'ar' ? 'السياسة مش فيها هوامش لكل نوع عملية — مفيش سيناريوهات.' : 'The policy has no margins per operation type — no scenarios.') + '</td></tr>';
+      return;
+    }
+    var cost = (r && r.total) || 0;
+    var cur = OP_TYPE || (ACT && ACT.op_type) || 'construction';
+    var basis = BASIS;
+    tb.innerHTML = keys.map(function (k) {
+      var m = marg[k];
+      var price = null;
+      if (cost > 0) price = (basis === 'margin') ? (m < 100 ? cost / (1 - m / 100) : null) : cost * (1 + m / 100);
+      var profit = (price != null) ? price - cost : null;
+      var isCur = (k === cur);
+      var formula = (basis === 'margin') ? ('cost / (1 - ' + m + '/100)') : ('cost * (1 + ' + m + '/100)');
+      return '<tr' + (isCur ? ' class="cur"' : '') + ' title="' + (LANG === 'ar' ? 'السعر = ' : 'Price = ') + formula + ' · cost = ' + fmt(cost) + '">' +
+        '<td>' + (opNames[k] || k) + (isCur ? ' ●' : '') + '</td>' +
+        '<td class="num">' + m + '%</td>' +
+        '<td class="num">' + (price != null ? fmt(price) : '—') + '</td>' +
+        '<td class="num">' + (profit != null ? fmt(profit) : '—') + '</td></tr>';
+    }).join('');
+    if ($('scenNote')) $('scenNote').textContent = (cost > 0) ? T[LANG].scenHint : T[LANG].scenNeed;
+  }
+  /* كل رقم في النتيجة: الصيغة بتاعته على العنصر نفسه (title) */
+  function formulaTitles(r) {
+    if (!r) return;
+    var set = function (id, txt) { var el = $(id); if (el) el.title = txt; };
+    var ar = LANG === 'ar';
+    set('r_days', ar ? 'المدة = الكمية ÷ معدل الإنتاج = ' + fmt(r.qty) + ' ÷ ' + fmt(r.prod) : 'Duration = qty ÷ productivity = ' + fmt(r.qty) + ' ÷ ' + fmt(r.prod));
+    set('r_man', ar ? 'مجموع (عدد المهنة × المدة) لكل مهنة' : 'Sum of (trade count × duration) for every trade');
+    set('r_lab', ar ? 'تكلفة العمالة = مجموع (يوم-صنايعي × اليومية)' : 'Labour cost = sum of (man-days × day rate)');
+    set('r_eqc', ar ? 'تكلفة المعدات = مجموع (يوم-معدة × إيجار اليوم)' : 'Equipment cost = sum of (equipment-days × day rate)');
+    set('r_mat', ar ? 'الخامات = سعر القاعدة × الكمية لكل وحدة × كمية النشاط × (١ + الفقد)' : 'Materials = base price × qty per unit × activity qty × (1 + waste)');
+    set('r_direct', ar ? 'التكلفة المباشرة = عمالة + معدات + خامات + تكاليف ثابتة' : 'Direct cost = labour + equipment + materials + fixed');
+    set('r_oh', ar ? 'إداريات = التكلفة المباشرة × نسبة السياسة' : 'Overheads = direct cost × policy %');
+    set('r_site', ar ? 'تجهيز الموقع = التكلفة المباشرة × نسبة السياسة' : 'Site setup = direct cost × policy %');
+    set('r_risk', ar ? 'مخاطرة = التكلفة المباشرة × نسبة السياسة' : 'Risk = direct cost × policy %');
+    set('r_cost', ar ? 'الإجمالي = التكلفة المباشرة + إداريات + تجهيز موقع + مخاطرة' : 'Total = direct + overheads + site setup + risk');
+    set('r_price', ar ? (r.basis === 'margin' ? 'السعر = الإجمالي ÷ (١ − الهامش)' : 'السعر = الإجمالي × (١ + النسبة)') : (r.basis === 'margin' ? 'Price = total ÷ (1 − margin)' : 'Price = total × (1 + markup)'));
+    set('r_profit', ar ? 'الربح = السعر − الإجمالي' : 'Profit = price − total');
+  }
   function render() {
     var r = compute();
     if (!r) {
@@ -2809,6 +2945,7 @@ var warn = $('codeWarn');
     if (!r.crewOk) miss.push(T[LANG].missCrew);
     if (!r.eqOk) miss.push(T[LANG].missEq);
     if (!r.rateFilled) miss.push(T[LANG].missRate);
+    if (r.polMissing) miss.push(T[LANG].polMissing);
     var mEl = $('calcMissing');
     if (mEl) {
       if (miss.length) { mEl.style.display = ''; mEl.textContent = T[LANG].missLead + ' ' + miss.join(' · '); }
@@ -2819,6 +2956,10 @@ var warn = $('codeWarn');
     $('r_lab').textContent = r.crewOk ? fmt(r.labour) : '—';
     $('r_eq').textContent = r.eqOk ? fmt(r.eqDays) : '—';
     $('r_eqc').textContent = r.eqOk ? fmt(r.eqCost) : '—';
+    formulaTitles(r);
+    scenRender(r);
+    if ($('r_mat')) $('r_mat').textContent = (r.materials && r.materials.length) ? (fmt(r.matCost) + (r.matPending ? ' + ' + r.matPending + (LANG === 'ar' ? ' محتاج سعر' : ' needs a price') : '')) : '—';
+    matRender(r);
     $('r_fix').textContent = ready ? fmt(r.fixed) : '—';
     if ($('r_direct')) $('r_direct').textContent = ready ? fmt(r.direct) : '—';
     if ($('r_oh')) $('r_oh').textContent = ready ? fmt(r.oh) : '—';
@@ -3049,6 +3190,7 @@ var warn = $('codeWarn');
     var sel = $('c_activity');
     LANG = lang === 'en' ? 'en' : 'ar';
     fillActivities();
+    matInit();
     sel.onchange = function () {
       ACT = DATA.activities.filter(function (a) { return a.code === sel.value; })[0] || null;
       buildRows();
@@ -3136,6 +3278,7 @@ function __SF_MOUNT_ONE(mod, lang) {
   if (pb) pb.style.display = (mod === 'safety') ? '' : 'none';
   try { localStorage.setItem('sf-mod', mod); } catch (e) {}
   window.__sfBooted = false;   // كل تركيب جديد لازم يقلع من جديد (التبديل بين التابين)
+  if (window.SF_PWA_RELANG) { try { window.SF_PWA_RELANG(); } catch (e) {} }
   if (mod === 'calc') { window.__SF_CALC(lang); if (window.SF_PRICING_UI && SF_PRICING_UI.paint) SF_PRICING_UI.paint(); }
   else if (mod === 'project') { var PU = (lang === 'en' && window.__SF_PM_UI_EN) ? window.__SF_PM_UI_EN : window.__SF_PM_UI; if (PU) PU(lang); }
   else if (mod === 'inspect') { var IN = (lang === 'en' && window.SF_INSPECT_EN) ? window.SF_INSPECT_EN : window.SF_INSPECT; if (IN) IN.init(lang); }
