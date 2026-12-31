@@ -901,6 +901,24 @@
     }).replace(/\u0001/g, '');
   }
 
+  /* ------------------------- ختم PDF باسم العميل ------------------------- */
+  /* الشريط بيترسم صورة على canvas (عشان العربي يتشكّل صح) وبيتحط على كل صفحة بـpdf-lib.
+     مفيش تحويل ولا لمس لنصوص القالب — بس شريط فوق. */
+  async function stampPdf(bytes, bandPng, pages) {
+    const PL = root.PDFLib;
+    if (!PL || !bandPng) return bytes;
+    const doc = await PL.PDFDocument.load(bytes);
+    const img = await doc.embedPng(bandPng);
+    const list = doc.getPages();
+    for (let i = 0; i < list.length; i++) {
+      const pg = list[i];
+      const w = pg.getWidth(), h = pg.getHeight();
+      const bw = Math.min(w - 36, w), bh = bw * img.height / img.width;
+      pg.drawImage(img, { x: 18, y: h - bh - 4, width: bw - 36, height: bh });
+    }
+    return await doc.save();
+  }
+
   /* --------------------------- التشغيل الكامل --------------------------- */
   /* archive: [{path, data}] حيث path = "مصر/01-.../ملف.docx" */
   async function run(opts) {
@@ -911,6 +929,8 @@
     const prefix = edition + '/';
     const only = root.SF_ONLY_CODES || null;   // حزمة مشروع: المطلوبة بس (root = window في الصفحة و self في الـworker)
     const files = archive.filter(f => f.path.startsWith(prefix)).map(f => ({ ...f, rel: f.path.slice(prefix.length) }));
+    /* هل مكتبة نسخ PDF موجودة في النسخة اللي شغالة؟ لو مش موجودة لازم العميل يعرف، مش ياخد Word في صمت */
+    const pdfAvail = !!(opts.pdfs && opts.pdfs.size);
     if (only && only.length) {
       const keep = new Set(only);
       for (let i = files.length - 1; i >= 0; i--) {
@@ -928,7 +948,8 @@
     const docs = [];
     const idxRows = [];
     const outEntries = [];
-    let seq = 0, docxCount = 0, xlsxCount = 0, copied = 0, pdfOnly = 0;
+    let seq = 0, docxCount = 0, xlsxCount = 0, copied = 0, pdfOnly = 0, pdfCount = 0, pdfFail = 0;
+    const pdfMissing = [];
     let totalFilled = 0, totalLeft = 0, withCode = 0;
     const leftLabels = new Map();
     let done = 0;
@@ -951,7 +972,23 @@
         totalFilled += res.filled; totalLeft += res.left;
         if (res.codes > 0) withCode++;
         for (const [k, v] of res.unknown) leftLabels.set(k, (leftLabels.get(k) || 0) + v);
-        outEntries.push({ name: safeCode + '/' + f.rel, data: res.bytes });
+        /* نسخة PDF مختومة — لو المستند ليه PDF في المكتبة.
+           في الوضع الافتراضي (من غير علم Word) الحزمة بتطلع PDF بس؛
+           والمستند اللي مالهوش PDF بيتحط كـWord مع تنبيه في النتيجة. */
+        let pdfAdded = false;
+        if (opts.pdfs && opts.pdfs.size) {
+          const pdfRel = f.rel.replace(/\.docx$/i, '.pdf');
+          const src = opts.pdfs.get(pdfRel);
+          if (src) {
+            try {
+              const stamped = await stampPdf(src, opts.band);
+              outEntries.push({ name: safeCode + '/' + pdfRel, data: stamped });
+              pdfCount++;
+              pdfAdded = true;
+            } catch (e) { pdfFail++; }
+          } else { pdfMissing.push(pdfRel); }
+        }
+        if (!opts.pdfOnly || !pdfAdded) outEntries.push({ name: safeCode + '/' + f.rel, data: res.bytes });
         const notes = res.codes === 0 ? 'مفيش خانة كود في المستند' : '';
         seq++;
         rows.push([seq, meta.docCode, meta.title, meta.rev, folder, 'Word', res.filled, res.left, notes]);
@@ -959,7 +996,20 @@
         idxRows.push({ seq, code: meta.docCode, title: meta.title, folder, type: 'Word' });
       } else if (/\.xlsx$/i.test(name)) {
         xlsxCount++;
-        outEntries.push({ name: safeCode + '/' + f.rel, data: f.data });
+        /* الإكسل كمان له PDF مختوم — العميل اللي دافع بياخد كل مستند مطبوع */
+        let xlsxPdf = false;
+        if (opts.pdfs && opts.pdfs.size) {
+          const pdfRel = f.rel.replace(/\.xlsx$/i, '.pdf');
+          const src = opts.pdfs.get(pdfRel);
+          if (src) {
+            try {
+              const stamped = await stampPdf(src, opts.band);
+              outEntries.push({ name: safeCode + '/' + pdfRel, data: stamped });
+              pdfCount++; xlsxPdf = true;
+            } catch (e) { pdfFail++; }
+          } else { pdfMissing.push(pdfRel); }
+        }
+        if (!opts.pdfOnly || !xlsxPdf) outEntries.push({ name: safeCode + '/' + f.rel, data: f.data });
         seq++;
         rows.push([seq, meta.docCode, meta.title, meta.rev, folder, 'Excel', 0, 0, 'Excel منقول زي ما هو']);
         idxRows.push({ seq, code: meta.docCode, title: meta.title, folder, type: 'Excel' });
@@ -1041,6 +1091,16 @@
       'العميل / المقاول الرئيسي: ' + (values.client || '— فاضية زي ما هي'),
       'مسؤول السلامة: ' + (values.safety_officer || '— فاضية'),
       'مدير المشروع: ' + (values.project_manager || '— فاضية'), '');
+    if (pdfAvail && pdfCount) {
+      L.push('نسخ PDF مختومة باسم المشروع: ' + pdfCount + (opts.pdfOnly ? ' (الحزمة PDF — الـWord متاح بالترخيص)' : ''));
+      if (pdfMissing.length) {
+        L.push('مستندات مالهاش PDF في المكتبة فطلعت Word بس: ' + pdfMissing.length);
+        pdfMissing.slice(0, 30).forEach(function (n) { L.push('  - ' + n); });
+      }
+    } else if (!pdfAvail && opts.pdfOnly) {
+      L.push('نسخ PDF المختومة: مش متاحة في النسخة دي — الحزمة طلعت Word بدل الـPDF.',
+        'لو العميل دافع، متسلّمهاش كده: النسخة الكاملة فيها ملف المكتبة (data/pdfs.b64).');
+    }
     L.push('مستندات Word: ' + docxCount, 'ملفات Excel: ' + xlsxCount + ' (منقولة زي ما هي)',
       'خانات مملوءة: ' + totalFilled, 'خانات سايبينها زي ما هي: ' + totalLeft,
       'مستندات فيها كود المشروع: ' + withCode + ' من ' + docxCount, '');
@@ -1066,7 +1126,7 @@
     const zipBytes = await zip(outEntries);
     return {
       zipBytes, safeCode, previewHtml, previewSkipped, rows, docsCount: files.length,
-      stats: { docx: docxCount, xlsx: xlsxCount, copied, filled: totalFilled, left: totalLeft, withCode, total: docxCount },
+      stats: { docx: docxCount, xlsx: xlsxCount, copied, filled: totalFilled, left: totalLeft, withCode, total: docxCount, pdf: pdfCount, pdfFail: pdfFail, pdfMissing: pdfMissing.length, pdfOnlyFlag: !!opts.pdfOnly, pdfAvailable: pdfAvail, pdfMissingList: pdfMissing.slice(0, 12) },
       topLeft
     };
   }
