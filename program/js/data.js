@@ -14,8 +14,15 @@ window.SF_FILES_OVERRIDE = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.f
   var queue = [], ready = false;
   window.__sfWhenArchiveReady = function(cb){ if (ready) return cb(); queue.push(cb); };
   function flush(){ ready = true; var q = queue.slice(); queue.length = 0; q.forEach(function(cb){ try { cb(); } catch(e){ console.error(e); } }); }
-  fetch('data/archive.b64').then(function(r){ if(!r.ok) throw new Error('archive '+r.status); return r.text(); }).then(function(t){
+  fetch('data/archive.b64').then(function(r){
+    if(!r.ok){ window.SF_ARCHIVE_ERROR = { code: 'http', detail: String(r.status) }; throw new Error('archive '+r.status); }
+    return r.text();
+  }).then(function(t){
+    if(!t || !t.replace(/\s+/g,'').length){ window.SF_ARCHIVE_ERROR = { code: 'empty' }; }
     put('archiveB64', t.replace(/\s+/g, ''));
     flush();
-  }).catch(function(e){ console.error('archive load failed', e); flush(); });
+  }).catch(function(e){
+    if(!window.SF_ARCHIVE_ERROR) window.SF_ARCHIVE_ERROR = { code: 'missing' };
+    console.error('archive load failed', e); flush();
+  });
 })();
