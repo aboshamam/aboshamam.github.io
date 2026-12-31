@@ -96,7 +96,7 @@
     <div class="hero-main">
       <div class="kicker">SAFETY FILE GENERATOR</div>
       <h1>مكتبة السلامة كاملة، <span class="accent" id="heroAccent">باسم شركتك وكود مشروعك</span></h1>
-      <p>اكتب البيانات مرة واحدة، والبرنامج يولّد <b id="heroCount">263</b> مستندًا جاهزًا للطباعة، ومعهم الفهرس والمعاينة والنتيجة في ملف ZIP واحد ينزل على جهازك.</p>
+      <p>اكتب البيانات مرة واحدة، والبرنامج يبني مكتبتك كاملة: <b id="heroDocs">263</b> مستندًا في <b id="heroFolders">16</b> مجلدًا، مع الفهرس والمعاينة والنتيجة في ملف ZIP واحد.</p>
       <div class="spec">
         <span><b id="specDocs">263</b> مستندًا في <b id="specFolders">16</b> مجلدًا</span><i>·</i>
         <span><b id="specEditions">6</b> إصدارات</span>
@@ -157,8 +157,8 @@
             <div class="scope-fams" id="scopeFams"></div>
             <div class="ready-box" id="readyBox" hidden></div>
             <button type="button" class="link-btn" id="scToggle">اعرض المستندات المطلوبة</button>
-            <button type="button" class="link-btn" id="btnPkg">صدّر حزمة مشروعي (المطلوبة بس)</button>
-            <div class="demo-badge" id="demoBadge" hidden></div>
+            <div class="demo-badge" id="demoLine" hidden></div>
+            <button type="button" class="link-btn" id="btnPkg" disabled>صدّر حزمة مشروعي (المطلوبة بس)</button>
             <div class="scope-list" id="scopeList" hidden></div>
           </div>
 
@@ -176,7 +176,7 @@
 
           <div class="grid" id="fieldsGrid"></div>
           <div class="actions">
-            <button class="btn primary" id="btnRun" type="button">
+            <button class="btn primary" id="btnRun" type="button" disabled>
               ابدأ التعبئة
               <svg class="arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
             </button>
@@ -396,7 +396,7 @@
     <div class="hero-main">
       <div class="kicker">SAFETY FILE GENERATOR</div>
       <h1>The complete safety library, <span class="accent" id="heroAccent">in your company name and project code</span></h1>
-      <p>Enter the details once and the program generates <b id="heroCount">263</b> print-ready documents, with the index, the preview and the result in one ZIP file that downloads to your machine.</p>
+      <p>Enter your data once and the program builds your complete library: <b id="heroDocs">263</b> documents across <b id="heroFolders">16</b> folders, with the index, preview and result in a single ZIP.</p>
       <div class="spec">
         <span><b id="specDocs">263</b> documents in <b id="specFolders">16</b> folders</span><i>·</i>
         <span><b id="specEditions">6</b> editions</span>
@@ -472,7 +472,7 @@
 
           <div class="grid" id="fieldsGrid"></div>
           <div class="actions">
-            <button class="btn primary" id="btnRun" type="button">
+            <button class="btn primary" id="btnRun" type="button" disabled>
               Generate documents
               <svg class="arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
             </button>
