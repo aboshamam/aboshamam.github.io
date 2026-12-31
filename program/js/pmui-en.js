@@ -43,7 +43,7 @@
         '<td><input type="number" min="1" step="1" class="pm-dur" data-dur="' + a.code + '" value="' + dur + '" placeholder="—"></td>' +
         '<td><span class="pm-src ' + srcCls + '">' + src + '</span></td>' +
         '<td><input type="text" class="pm-deps" data-deps="' + a.code + '" value="' + ((rec.deps || []).join(', ')) + '" placeholder="codes" dir="ltr"></td>' +
-        '<td><button type="button" class="pm-sug" data-sug="' + a.code + '">اقترح</button></td>' +
+        '<td><button type="button" class="pm-sug" data-sug="' + a.code + '">Suggest</button></td>' +
         '</tr>');
     });
     host.innerHTML = h.join('');

@@ -154,6 +154,15 @@
     return h.join('');
   }
 
+  /* اسم المجلد جاي من الأرشيف عربي+إنجليزي («00-ضبط-الحزمة-Archive-Control»).
+     في الواجهة العربية بنعرض الجزء العربي بس، والباقي بيفضل في التلميح. */
+  function folderName(f) {
+    var name = String(f || '').trim();
+    if (!name) return 'بدون مجلد';
+    var m = name.match(/^(.*[\u0600-\u06FF])(?:[-_\s]+[A-Za-z].*)$/);
+    var cut = m ? m[1].trim() : '';
+    return cut || name;
+  }
   function card() {
     var it = st.list[st.i];
     if (!it) return '<div class="insp-card"><div class="insp-title">مفيش مستندات في النطاق ده.</div></div>';
@@ -169,7 +178,7 @@
     h.push('<div class="insp-title">' + (d.t || '') + '</div>');
     /* بيانات المستند: سطر لكل حقل — مش ملزوقة بفواصل */
     h.push('<div class="insp-meta">' +
-      '<div class="insp-row"><span class="insp-lbl">المجلد</span><span>' + (d.f || 'بدون مجلد') + '</span></div>' +
+      '<div class="insp-row"><span class="insp-lbl">المجلد</span><span>' + folderName(d.f) + '</span></div>' +
       (fields.length
         ? '<div class="insp-row"><span class="insp-lbl">حقول مطلوبة</span><span>' + fields.join(' · ') + '</span></div>'
         : '<div class="insp-row"><span class="insp-lbl">حقول مطلوبة</span><span>مفيش</span></div>') +

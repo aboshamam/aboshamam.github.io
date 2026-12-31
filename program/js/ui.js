@@ -1229,7 +1229,8 @@ var warn = $('codeWarn');
       paintAll(false);
       applyFilter();
       if (restoreDraft()) toast('استرجعنا آخر بيانات كتبتها على الجهاز.');
-      if (!state.editions.length) toast('مفيش إصدار جوه الأرشيف — الملف ممكن يكون ناقص.');
+      /* التوست يظهر بس لما يكون فيه أرشيف محمّل فعلًا — الزائر في النسخة الأونلاين مش بيعمل حاجة */
+      if (names.length && !state.editions.length) toast('مفيش إصدار جوه الأرشيف — الملف ممكن يكون ناقص.');
       console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
     } catch (err) {
       // الخطأ يبان على شاشة التحميل نفسها، مش في toast مستخبي وراها
@@ -2382,7 +2383,7 @@ var warn = $('codeWarn');
       paintAll(false);
       applyFilter();
       if (restoreDraft()) toast('Restored the last details you entered on this device.');
-      if (!state.editions.length) toast('No edition inside the archive — the file may be incomplete.');
+      if (names.length && !state.editions.length) toast('No edition inside the archive — the file may be incomplete.');
       console.log('archive ready in', Date.now() - t0, 'ms ·', names.length, 'files');
     } catch (err) {
       toast('Cannot open the embedded archive. Download the file again and retry.');
@@ -3034,7 +3035,7 @@ var SF_GEN_ARTIFACTS = ['index.xlsx', 'preview.html', 'result.csv', 'report.html
 var __SF_MOD = 'safety', __SF_LANG = 'ar';
 function __SF_MOUNT_ONE(mod, lang) {
   __SF_MOD = mod; __SF_LANG = lang;
-  var id = (mod === 'calc') ? 'tpl-calc' : (mod === 'project' ? 'tpl-project' : ('tpl-' + mod + '-' + lang));
+  var id = (mod === 'calc') ? 'tpl-calc' : (mod === 'project' ? ('tpl-project-' + lang) : ('tpl-' + mod + '-' + lang));
   var tpl = document.getElementById(id)
     || document.getElementById('tpl-' + mod + '-ar')     // قوالب محايدة اللغة (التفتيش/المقارنة/السؤال)
     || document.getElementById('tpl-' + mod)
