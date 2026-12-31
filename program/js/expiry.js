@@ -24,7 +24,9 @@
       empty: 'مفيش مستندات مطابقة للفلتر.',
       csvHead: ['الكود', 'المستند', 'المجلد', 'تاريخ الانتهاء', 'الحالة', 'الأيام المتبقية'],
       clear: 'مسح التاريخ',
-      note: 'الصلاحية محفوظة على الجهاز ده بس (مفيش حساب ولا مزامنة).'
+      note: 'الصلاحية محفوظة على الجهاز ده بس (مفيش حساب ولا مزامنة).',
+      more: 'اعرض المزيد',
+      showing: 'بيعرض'
     },
     en: {
       title: 'Document expiry',
@@ -46,7 +48,9 @@
       empty: 'No documents match this filter.',
       csvHead: ['Code', 'Document', 'Folder', 'Expiry date', 'Status', 'Days left'],
       clear: 'Clear date',
-      note: 'Dates are stored on this device only (no account, no sync).'
+      note: 'Dates are stored on this device only (no account, no sync).',
+      more: 'Show more',
+      showing: 'showing'
     }
   };
 
@@ -117,6 +121,7 @@
     if (note) note.textContent = d.note;
 
     var all = docs();
+    var PAGE = 30, shown = PAGE;
     function paint() {
       var store = read();
       var f = (sel && sel.value) || 'all';
@@ -166,7 +171,8 @@
       head.appendChild(el('span', 'd', d.date));
       head.appendChild(el('span', 's', d.state));
       host.appendChild(head);
-      view.forEach(function (r) {
+      var visible = view.slice(0, shown);
+      visible.forEach(function (r) {
         var row = el('div', 'exp-row');
         row.appendChild(el('span', 'c', r.doc.c));
         row.appendChild(el('span', 't', r.doc.t || ''));
@@ -202,9 +208,15 @@
         row.appendChild(chip);
         host.appendChild(row);
       });
+      if (view.length > shown) {
+        var more = el('button', 'btn ghost exp-more', d.more + ' (' + (view.length - shown) + ')');
+        more.type = 'button';
+        more.onclick = function () { shown += PAGE; paint(); };
+        host.appendChild(more);
+      }
     }
-    if (sel) sel.onchange = paint;
-    if (q) q.oninput = paint;
+    if (sel) sel.onchange = function () { shown = PAGE; paint(); };
+    if (q) q.oninput = function () { shown = PAGE; paint(); };
     if (csvBtn) csvBtn.onclick = function () {
       var store = read();
       var lines = [d.csvHead.join(';')];
