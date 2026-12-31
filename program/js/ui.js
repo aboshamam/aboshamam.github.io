@@ -1093,6 +1093,11 @@ var __SF_UI = {
     var v = validateAll();
     if (!v) { toast('فيه خانة إجبارية فاضية — شوف الحقول المعلّمة بالأحمر.'); return; }
     if (!state.edition) { toast(archiveWhy('ar')); return; }
+    /* بوابة Word: الترخيص لازم يكون فيه علم Word للإصدار ده. من غير ترخيص خالص = وضع التجربة زي ما هو. */
+    if (window.SF_LICENSE && SF_LICENSE.load && SF_LICENSE.load() && SF_LICENSE.wordOk && !SF_LICENSE.wordOk(state.edition)) {
+      toast('التصدير إلى Word متاح بموافقة الإدارة.');
+      return;
+    }
     if (typeof DecompressionStream === 'undefined') {
       toast('المتصفح ده قديم شوية. افتح الملف بـ Edge أو Chrome حديث.');
       return;
@@ -2270,6 +2275,10 @@ var warn = $('codeWarn');
     var v = validateAll();
     if (!v) { toast('A required field is empty — check the fields marked in red.'); return; }
     if (!state.edition) { toast(archiveWhy('en')); return; }
+    if (window.SF_LICENSE && SF_LICENSE.load && SF_LICENSE.load() && SF_LICENSE.wordOk && !SF_LICENSE.wordOk(state.edition)) {
+      toast('Word export is available with admin approval.');
+      return;
+    }
     if (typeof DecompressionStream === 'undefined') {
       toast('This browser is a bit old. Open the file in a recent Edge or Chrome.');
       return;
