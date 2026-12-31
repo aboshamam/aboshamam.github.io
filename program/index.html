@@ -40,6 +40,7 @@
 <script src="js/editions.js" defer></script>
 <script src="js/docx-viewer.js" defer></script>
 <script src="js/engine.js" defer></script>
+<script src="js/expiry.js" defer></script>
 <script src="js/ui.js" defer></script>
 </head>
 <body>
@@ -52,6 +53,7 @@
     <button type="button" data-mod="ask"><span class="ab-ar">اسأل بالعربي</span><span class="ab-en">Ask</span></button>
     <button type="button" data-mod="calc"><span class="ab-ar">مكسب المشروع</span><span class="ab-en">Project calculator</span></button>
     <button type="button" data-mod="compare"><span class="ab-ar">مقارنة نسختين</span><span class="ab-en">Compare two versions</span></button>
+    <button type="button" data-mod="expiry"><span class="ab-ar">صلاحية المستندات</span><span class="ab-en">Document expiry</span></button>
   </div>
 </div>
 <div id="sfroot"></div>
@@ -94,7 +96,7 @@
       <p>اكتب البيانات مرة واحدة، والبرنامج يولّد <b id="heroCount">263</b> مستندًا جاهزًا للطباعة، ومعهم الفهرس والمعاينة والنتيجة في ملف ZIP واحد ينزل على جهازك.</p>
       <div class="spec">
         <span><b id="specDocs">263</b> مستندًا تُنتج <b id="specFiles" title="٢٦٣ وورد + ٢٦٣ PDF + ٣ إكسل + ١٧ نص">546</b> ملفًا</span><i>·</i>
-        <span><b id="specPages">635</b> صفحة</span><i>·</i>
+        <span><b id="specPages">635</b> صفحة في المكتبة الأصلية</span><i>·</i>
         <span><b id="specFolders">16</b> مجلدًا</span>
               <div class="spec-note" id="specNote"></div>
 </div>
@@ -389,7 +391,7 @@
       <p>Enter the details once and the program generates <b id="heroCount">263</b> print-ready documents, with the index, the preview and the result in one ZIP file that downloads to your machine.</p>
       <div class="spec">
         <span><b id="specDocs">263</b> documents producing <b id="specFiles" title="263 Word + 263 PDF + 3 Excel + 17 text">546</b> files</span><i>·</i>
-        <span><b id="specPages">635</b> pages</span><i>·</i>
+        <span><b id="specPages">635</b> pages in the original library</span><i>·</i>
         <span><b id="specFolders">16</b> folders</span>
       </div>
     </div>
@@ -878,6 +880,44 @@
   <div class="ask-ex">جرّب: <b data-q="المستندات المطلوبة قبل صب الخرسانة">قبل صب الخرسانة</b> · <b data-q="تصريح حفر">تصريح حفر</b> · <b data-q="الاستقطاعات والغرامات">الغرامات</b> · <b data-q="تفتيش الموقع">تفتيش الموقع</b></div>
   <div id="askOut"></div>
 </div>
+</script>
+
+<script id="tpl-expiry-ar" type="text/template">
+<div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span></div>
+<main class="card">
+  <div class="card-inner">
+    <div class="card-head"><h2>صلاحية المستندات</h2></div>
+    <p class="exp-sub">حدّد تاريخ انتهاء كل مستند. الحالة بتتحسب من تاريخ اليوم على جهازك — مفيش تاريخ افتراضي.</p>
+    <div class="exp-top"><span id="expToday" class="exp-today"></span></div>
+    <div id="expStats" class="exp-stats"></div>
+    <div class="filterbar">
+      <label class="fsel"><span>الحالة</span><select id="expFilter"></select></label>
+      <label class="fsel grow"><span>بحث</span><input id="expSearch" autocomplete="off"></label>
+      <button type="button" id="expCsv" class="btn ghost"></button>
+    </div>
+    <div id="expList" class="exp-list"></div>
+    <p class="exp-note" id="expNote"></p>
+  </div>
+</main>
+</script>
+
+<script id="tpl-expiry-en" type="text/template">
+<div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span></div>
+<main class="card">
+  <div class="card-inner">
+    <div class="card-head"><h2>Document expiry</h2></div>
+    <p class="exp-sub">Set an expiry date per document. Status is computed from today on your device — no default dates.</p>
+    <div class="exp-top"><span id="expToday" class="exp-today"></span></div>
+    <div id="expStats" class="exp-stats"></div>
+    <div class="filterbar">
+      <label class="fsel"><span>Status</span><select id="expFilter"></select></label>
+      <label class="fsel grow"><span>Search</span><input id="expSearch" autocomplete="off"></label>
+      <button type="button" id="expCsv" class="btn ghost"></button>
+    </div>
+    <div id="expList" class="exp-list"></div>
+    <p class="exp-note" id="expNote"></p>
+  </div>
+</main>
 </script>
 
 <script id="tpl-inspect-ar" type="text/template">
