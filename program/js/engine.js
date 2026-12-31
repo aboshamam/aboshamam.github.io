@@ -93,9 +93,13 @@
     let offset = 0;
     for (const e of entries) {
       const nameBytes = enc.encode(e.name);
-      let method = 8, body;
-      try { body = await deflateRaw(e.data); } catch (err) { body = e.data; method = 0; }
-      if (body.length >= e.data.length) { body = e.data; method = 0; }
+      /* الملفات المضغوطة أصلاً (docx/pdf/xlsx/صور) بتتخزن زي ما هي:
+         ضغطها تاني بيكسب ٢–٥٪ وبيكلّف وقت أطول من الرحلة كلها. */
+      const STORE_RX = /\.(docx|docm|dotx|xlsx|xlsm|pptx|pptm|pdf|png|jpe?g|gif|zip|rar|7z|woff2?|bin|b64)$/i;
+      let method = 0, body = e.data;
+      if (!STORE_RX.test(e.name)) {
+        try { const d = await deflateRaw(e.data); if (d.length < e.data.length) { body = d; method = 8; } } catch (err) { body = e.data; method = 0; }
+      }
       const crc = crc32(e.data);
       const lh = new Uint8Array(30 + nameBytes.length);
       const ldv = new DataView(lh.buffer);
@@ -391,6 +395,79 @@
     return [v.company_ar, v.project_name, v.code]
       .map(x => String(x == null ? '' : x).trim()).filter(Boolean).join(' · ');
   }
+  /* ------------------------- لوجو الترويسة ------------------------- */
+  /* اللوجو بيتحط في ترويسة كل مستند Word. المصدر: لوجو الشركة لو المستخدم رفعه
+     (localStorage sf-logo كـdataURL)، وإلا علامة البرنامج نفسها (icons/icon-192.png).
+     بيتم تصغيره لـ96px قبل الحط عشان حجم الحزمة ما يتضخمش ٢٦٣ مرة. */
+  let __logoCache;                     // {bytes:Uint8Array, w:int, h:int} أو null
+  function userLogoDataUrl() {
+    try {
+      const v = root.localStorage && localStorage.getItem('sf-logo');
+      if (v && /^data:image\/(png|jpeg);base64,/.test(v)) return v;
+    } catch (e) {}
+    return '';
+  }
+  async function headerLogo() {
+    try { if (root.localStorage && localStorage.getItem('sf-no-logo') === '1') return null; } catch (e) {}
+    if (__logoCache !== undefined) return __logoCache;
+    __logoCache = null;
+    try {
+      let src = userLogoDataUrl();
+      let bmp;
+      if (src) {
+        bmp = await createImageBitmap(await (await fetch(src)).blob());
+      } else {
+        const r = await fetch('icons/icon-192.png', { cache: 'force-cache' });
+        if (!r.ok) return __logoCache;
+        bmp = await createImageBitmap(await r.blob());
+      }
+      const H = 96, W = Math.max(1, Math.round(H * bmp.width / bmp.height));
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      cv.getContext('2d').drawImage(bmp, 0, 0, W, H);
+      const blob = await new Promise(function (res) { cv.toBlob(res, 'image/png'); });
+      if (!blob) return __logoCache;
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      __logoCache = { bytes: bytes, w: W, h: H };
+    } catch (e) { __logoCache = null; }
+    return __logoCache;
+  }
+  /* اللوجو عائم (anchor) مش inline — عشان ما يزوّدش ارتفاع سطر الترويسة
+     وما يغيّرش ترقيم الصفحات. بيتحط على ناحية النهاية من الهامش (شمال في RTL)
+     في المساحة الفاضية جانب سطر الهوية. EMU = بكسل × 9525 */
+  function logoAnchorRun(relId, w, h) {
+    const H = 20, W = Math.max(1, Math.round(H * w / h));
+    const cx = W * 9525, cy = H * 9525;
+    return '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0"'
+      + ' relativeHeight="251658240" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">'
+      + '<wp:simplePos x="0" y="0"/>'
+      + '<wp:positionH relativeFrom="margin"><wp:align>left</wp:align></wp:positionH>'
+      + '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>'
+      + '<wp:extent cx="' + cx + '" cy="' + cy + '"/>'
+      + '<wp:effectExtent l="0" t="0" r="0" b="0"/>'
+      + '<wp:wrapNone/>'
+      + '<wp:docPr id="9001" name="SF Logo"/>'
+      + '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+      + '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+      + '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+      + '<pic:nvPicPr><pic:cNvPr id="9001" name="SF Logo"/><pic:cNvPicPr/></pic:nvPicPr>'
+      + '<pic:blipFill><a:blip r:embed="' + relId + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+      + '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm>'
+      + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+      + '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>';
+  }
+  /* بيرجّع الترويسة بعد ما يحط اللوجو أول سطر (بداية السطر = يمين في RTL) */
+  function stampHeader(xml, logo) {
+    if (!logo || !xml || xml.indexOf('name="SF Logo"') >= 0) return xml;
+    const m = xml.match(/<w:p\b[^>]*>/);
+    if (!m) return xml;
+    const at = m.index + m[0].length;
+    const rest = xml.slice(at);
+    const ppr = rest.match(/^<w:pPr>[\s\S]*?<\/w:pPr>/);
+    const ins = ppr ? ppr[0].length : 0;
+    return xml.slice(0, at + ins) + logoAnchorRun('rIdSfLogo1', logo.w, logo.h) + xml.slice(at + ins);
+  }
+
   function prependIdentity(xml, values) {
     const txt = identityText(values);
     if (!txt || !xml) return xml;
@@ -426,7 +503,7 @@
   async function processDocx(srcBytes, map, values, code, ownCode) {
     const entries = await unzip(srcBytes);
     const outEntries = [];
-    let filled = 0, left = 0, codes = 0, docHtml = '', glimpse = '';
+    let filled = 0, left = 0, codes = 0, docHtml = '', glimpse = '', logoUsed = false;
     const unknown = new Map();
     const used = new Set();
     for (const e of entries) {
@@ -454,6 +531,17 @@
         xml = res2.xml;
         codes += res2.count;
       }
+      /* كود المشروع التجريبي المحفور في القالب — لازم يتحول لكود المشروع الحقيقي */
+      if (isHF && code && String(code) !== 'PRJ-DEMO-001' && xml.indexOf('PRJ-DEMO-001') >= 0) {
+        const b4 = xml;
+        xml = xml.split('PRJ-DEMO-001').join(escapeXml(String(code)));
+        if (xml !== b4) codes += 1;
+      }
+      /* لوجو الترويسة — مرة واحدة لكل مستند */
+      if (/^word\/header\d*\.xml$/.test(e.name)) {
+        xml = stampHeader(xml, await headerLogo());
+        if (xml.indexOf('name="SF Logo"') >= 0) logoUsed = true;
+      }
       if (isHF && /^word\/header\d*\.xml$/.test(e.name)) {
         xml = inlineIdentity(xml, values);
       }
@@ -473,8 +561,38 @@
       }
       outEntries.push({ name: e.name, data: enc.encode(xml) });
     }
+    /* اللوجو: ملف الصورة + علاقة الترويسة + نوع المحتوى — تلاتتهم لازمة مع بعض */
+    if (logoUsed) {
+      const logo = await headerLogo();
+      const mediaName = 'word/media/sf-logo.png';
+      if (!outEntries.some(x => x.name === mediaName)) {
+        outEntries.push({ name: mediaName, data: logo.bytes });
+      }
+      const relsName = 'word/_rels/header1.xml.rels';
+      const relEntry = outEntries.find(x => x.name === relsName);
+      const relXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rIdSfLogo1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/sf-logo.png"/>'
+        + '</Relationships>';
+      if (!relEntry) outEntries.push({ name: relsName, data: enc.encode(relXml) });
+      else {
+        const old = dec.decode(relEntry.data);
+        if (old.indexOf('rIdSfLogo1') < 0) {
+          const merged = old.replace('</Relationships>',
+            '<Relationship Id="rIdSfLogo1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/sf-logo.png"/></Relationships>');
+          relEntry.data = enc.encode(merged);
+        }
+      }
+      const ctEntry = outEntries.find(x => x.name === '[Content_Types].xml');
+      if (ctEntry) {
+        const ct = dec.decode(ctEntry.data);
+        if (!/Extension="png"/i.test(ct)) {
+          ctEntry.data = enc.encode(ct.replace('<Types', '<Types').replace(/(<Types[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>'));
+        }
+      }
+    }
     const bytes = await zip(outEntries);
-    return { bytes, filled, left, codes, unknown, docHtml, glimpse, used: [...used] };
+    return { bytes, filled, left, codes, unknown, docHtml, glimpse, used: [...used], logo: logoUsed };
   }
 
   /* ------------------------- xlsx + معاينة ------------------------- */
@@ -903,8 +1021,14 @@
     ];
     // الفهرس المولَّد اتشال: الفهرس الوحيد اللي المستخدم بيقراه هو HSE-IDX-003 (Word)
 
-    const previewHtml = await buildPreview(docs, idxRows, edition, values.company_ar, isoStamp.slice(0, 10), opts.fieldLabels || {}, opts.lang || 'ar');
-    outEntries.push({ name: safeCode + '/معاينة.html', data: enc.encode(previewHtml) });
+    /* المعاينة **عند الطلب** — مش في مسار التصدير.
+       بناء المعاينة ثقيل (بيقفل الواجهة)، واللي المستخدم مستنيه الملفات مش المعاينة. */
+    let previewHtml = '', previewSkipped = !opts.withPreview;
+    if (opts.withPreview) {
+      try { previewHtml = await buildPreview(docs, idxRows, edition, values.company_ar, isoStamp.slice(0, 10), opts.fieldLabels || {}, opts.lang || 'ar'); }
+      catch (e) { previewHtml = ''; previewSkipped = true; }
+    }
+    if (previewHtml) outEntries.push({ name: safeCode + '/معاينة.html', data: enc.encode(previewHtml) });
 
     const topLeft = [...leftLabels.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
     const L = [];
@@ -921,7 +1045,7 @@
     L.push('أكتر التسميات اللي اتسابت (عشان تعرف لو فيه حاجة ناقصة):');
     topLeft.forEach(([k, v]) => L.push('   ' + v + '   ' + k));
     L.push('', 'الملفات:', '   المستندات: مجلد ' + safeCode, '   الفهرس: فهرس الأرشيف HSE-IDX-003 داخل مجلد 00',
-      '   المعاينة: معاينة.html (بتفتح في المتصفح)', '');
+      previewSkipped ? '   المعاينة: اتجاهلت في التشغيل ده (علّقت) — الملفات كلها موجودة.' : '   المعاينة: معاينة.html (بتفتح في المتصفح)', '');
     L.push('اللي بيتغير: اسم الشركة، المشروع، الموقع، العميل، مسؤول السلامة، مدير المشروع،',
       'وكود المشروع في ترويسة وتذييل كل مستند.',
       'اللي مبيتغيرش: رقم المستند، رقم المراجعة، التاريخ، عدد الصفحات.',
@@ -939,7 +1063,7 @@
 
     const zipBytes = await zip(outEntries);
     return {
-      zipBytes, safeCode, previewHtml, rows, docsCount: files.length,
+      zipBytes, safeCode, previewHtml, previewSkipped, rows, docsCount: files.length,
       stats: { docx: docxCount, xlsx: xlsxCount, copied, filled: totalFilled, left: totalLeft, withCode, total: docxCount },
       topLeft
     };
