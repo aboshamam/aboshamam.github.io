@@ -1027,6 +1027,39 @@ var __SF_UI = {
     } catch (x) {}
   }
   /* ---------- تنفيذ التصدير: worker لو متاح، وإلا الخيط الرئيسي ---------- */
+  /* مكتبة PDF: بتتحمّل مرة واحدة عند أول تصدير (مش مع تحميل الصفحة) */
+  var __pdfsCache = null;
+  function loadPdfs() {
+    if (__pdfsCache) return Promise.resolve(__pdfsCache);
+    return fetch('data/pdfs.b64').then(function (r) {
+      if (!r.ok) throw new Error('pdfs ' + r.status);
+      return r.text();
+    }).then(function (t) {
+      var bin = atob(t.replace(/\s+/g, ''));
+      var u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      __pdfsCache = u8;
+      return u8;
+    }).catch(function () { window.SF_PDF_UNAVAILABLE = true; return null; });
+  }
+  /* شريط الهوية: بيتحول صورة عشان العربي يتشكّل صح جوه PDF */
+  function makeBand(values) {
+    try {
+      var line = [values.company_ar, values.project_name, values.code].filter(Boolean).join(' · ');
+      var cv = document.createElement('canvas');
+      cv.width = 1400; cv.height = 64;
+      var g = cv.getContext('2d');
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, cv.width, cv.height);
+      g.fillStyle = '#16333C';
+      g.font = 'bold 30px Arial';
+      g.textAlign = 'right';
+      try { g.direction = 'rtl'; } catch (e) {}
+      g.fillText(line, cv.width - 16, 42);
+      g.strokeStyle = '#C8A24A'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(0, 60); g.lineTo(cv.width, 60); g.stroke();
+      return cv.toDataURL('image/png');
+    } catch (e) { return null; }
+  }
   function runExport(archive, edition, values, labelMap, extraDocs, labelByEk, onProgress) {
     /* اللوجو بيتجهّز مرة واحدة على الخيط الرئيسي وبعدين يتبعت للـworker جاهز */
     if (window.SF_ENGINE_LOGO === undefined && SFEngine.prepareLogo) {
@@ -1051,6 +1084,7 @@ var __SF_UI = {
         if (m.type === 'progress') { try { onProgress(m.done, m.total, m.title); } catch (e) {} return; }
         if (m.type === 'done') {
           settled = true;
+          try { window.__sfLastStats = m.stats; } catch (e) {}
           resolve({
             zipBytes: new Uint8Array(m.zipBytes), safeCode: m.safeCode, rows: m.rows,
             docsCount: m.docsCount, stats: m.stats, topLeft: m.topLeft,
@@ -1083,7 +1117,19 @@ var __SF_UI = {
       };
       var logo = (window.SF_ENGINE_LOGO || null);
       if (logo) payload.logo = logo;
-      w.postMessage(payload);
+      payload.band = makeBand(values);
+      /* Word مقفول = الحزمة PDF بس */
+      try {
+        payload.pdfOnly = !(window.SF_LICENSE && SF_LICENSE.wordOk && SF_LICENSE.wordOk(edition));
+      } catch (e) { payload.pdfOnly = true; }
+      var go = function (pdfs) {
+        if (pdfs) { payload.pdfsZip = pdfs; }
+        var transfer = [];
+        if (payload.pdfsZip) transfer.push(payload.pdfsZip.buffer);
+        try { w.postMessage(payload, transfer); } catch (e) { w.postMessage(payload); }
+      };
+      if (window.SF_PDF_MODE === false) go(null);
+      else loadPdfs().then(go);
     });
   }
 
@@ -1205,7 +1251,10 @@ var __SF_UI = {
       + s.xlsx + ' ملفات Excel منقولة زي ما هي · الملف ' + (res.zipBytes.length / 1048576).toFixed(1) + ' ميجا';
     $('doneCode').textContent = res.safeCode;
 var warn = $('codeWarn');
-    if (warn) {
+    if (warn && s.pdfAvailable === false && s.pdfOnlyFlag) {
+      warn.hidden = false;
+      $('codeWarnTxt').textContent = 'الحزمة دي طلعت Word مش PDF: ملف مكتبة نسخ PDF مش موجود في النسخة اللي شغالة. لو ده العرض التجريبي على الموقع فده متوقع؛ لو العميل دافع، متسلّمهاش.';
+    } else if (warn) {
       var ratio = s.docx ? (s.withCode / s.docx) : 0;
       if (s.docx && ratio === 0) {
         warn.hidden = false;
@@ -2394,7 +2443,10 @@ var warn = $('codeWarn');
     renderDash(res.rows);
     renderScope();
 var warn = $('codeWarn');
-    if (warn) {
+    if (warn && s.pdfAvailable === false && s.pdfOnlyFlag) {
+      warn.hidden = false;
+      $('codeWarnTxt').textContent = 'This package came out as Word, not PDF: the stamped-PDF library file is not present in this build. Expected on the demo site; do not deliver it to a paying client.';
+    } else if (warn) {
       var ratio = s.docx ? (s.withCode / s.docx) : 0;
       if (s.docx && ratio === 0) {
         warn.hidden = false;
