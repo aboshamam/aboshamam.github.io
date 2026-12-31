@@ -267,8 +267,8 @@ var __SF_UI = {
       var okAll = dN && fN && pN;
       $('specNote').textContent = okAll
         ? (window.__SF_LANG === 'en'
-            ? (fmt(dN) + ' documents · ' + fmt(fN) + ' files in the library (Word, Excel and text) — plus ' + fmt(pN) + ' print-ready PDFs in the full package. The export adds the result and report files, so the package has ' + fmt(fN + 2) + ' entries.')
-            : ('\u2068' + fmt(dN) + '\u2069 مستندًا · \u2068' + fmt(fN) + '\u2069 ملفًا في المكتبة (وورد وإكسل ونصوص) — و\u2068' + fmt(pN) + '\u2069 نسخة طباعة جاهزة في الحزمة الكاملة. التصدير بيضيف النتيجة والتقرير، فالحزمة بتطلع \u2068' + fmt(fN + 2) + '\u2069 مدخل.'))
+            ? (fmt(dN) + ' documents · ' + fmt(fN) + ' files in the library (Word, Excel and text) — plus ' + fmt(pN) + ' print-ready PDFs in the full package. The export adds the result and report files, so the package has ' + fmt(fN + 2) + ' entries. Those pages are the original library; the exported package renders more pages because every document takes the identity line and the filled data.')
+            : ('\u2068' + fmt(dN) + '\u2069 مستندًا · \u2068' + fmt(fN) + '\u2069 ملفًا في المكتبة (وورد وإكسل ونصوص) — و\u2068' + fmt(pN) + '\u2069 نسخة طباعة جاهزة في الحزمة الكاملة. التصدير بيضيف النتيجة والتقرير، فالحزمة بتطلع \u2068' + fmt(fN + 2) + '\u2069 مدخل. الصفحات دي صفحات المكتبة الأصلية؛ الحزمة المصدَّرة بعد التعبئة بتطلع صفحات أكتر، لأن كل مستند بياخد سطر الهوية والبيانات.'))
         : '';
     }
     if ($('zipSize') && state.bytes && state.bytes.length) {
@@ -3002,13 +3002,29 @@ var warn = $('codeWarn');
         lines.push([cells[0].childNodes[0].textContent.trim(), inp.value, tr.querySelector('[data-k=rate]').value, cells[3].textContent, cells[4].textContent].join(';'));
       });
     }
+    /* الخامات في الملف المصدَّر — نفس اللي على الشاشة بالحرف */
+    if (r.materials && r.materials.length) {
+      lines.push('');
+      lines.push([d.matItem, d.matQty, d.matWaste, d.matCost].join(';'));
+      var mrows = document.querySelectorAll('#matTable tbody tr');
+      r.materials.forEach(function (m, i) {
+        var nm = m.id;
+        try {
+          var sel = mrows[i] && mrows[i].querySelector('[data-mk=item]');
+          if (sel && sel.selectedIndex >= 0) nm = sel.options[sel.selectedIndex].textContent.replace(/\s*\((محتاج سعر|needs a price)\)\s*$/, '');
+        } catch (e) {}
+        lines.push([nm, m.qty, m.waste, (m.cost != null ? (Math.round(m.cost * 100) / 100) : d.matNeed)].join(';'));
+      });
+    }
     lines.push('');
-    lines.push([d.rLab, r.labour].join(';'));
-    lines.push([d.rEqc, r.eqCost].join(';'));
-    lines.push([d.rFix, r.fixed].join(';'));
-    lines.push([d.rCost, r.total].join(';'));
-    lines.push([d.rPrice, r.price].join(';'));
-    lines.push([d.rProfit, r.profit].join(';'));
+    var r2 = function (v) { return Math.round((Number(v) || 0) * 100) / 100; };
+    lines.push([d.rLab, r2(r.labour)].join(';'));
+    lines.push([d.rEqc, r2(r.eqCost)].join(';'));
+    if (r.materials && r.materials.length) lines.push([d.rMat, r2(r.matCost)].join(';'));
+    lines.push([d.rFix, r2(r.fixed)].join(';'));
+    lines.push([d.rCost, r2(r.total)].join(';'));
+    lines.push([d.rPrice, r2(r.price)].join(';'));
+    lines.push([d.rProfit, r2(r.profit)].join(';'));
     lines.push([d.rProfitPrice, Math.round(r.pctPrice * 100) / 100].join(';'));
     lines.push([d.rProfitCost, Math.round(r.pctCost * 100) / 100].join(';'));
     lines.push([d.fBasis, BASIS === 'margin' ? d.basisMargin : d.basisMarkup].join(';'));
@@ -3248,7 +3264,7 @@ function __SF_MOUNT_ONE(mod, lang) {
     || document.getElementById('tpl-' + mod)
     || document.getElementById('tpl-safety-ar');
   document.getElementById('sfroot').innerHTML = tpl.innerHTML;
-  if (mod === 'project' || mod === 'calc' || mod === 'inspect' || mod === 'ask' || mod === 'compare') {
+  if (mod === 'project' || mod === 'calc' || mod === 'inspect' || mod === 'ask' || mod === 'compare' || mod === 'expiry') {
     var b0 = document.getElementById('boot');
     if (b0) { b0.classList.add('gone'); setTimeout(function () { if (b0 && b0.parentNode) b0.parentNode.removeChild(b0); }, 500); }
   }
@@ -3288,11 +3304,12 @@ function __SF_MOUNT_ONE(mod, lang) {
   else if (mod === 'inspect') { var IN = (lang === 'en' && window.SF_INSPECT_EN) ? window.SF_INSPECT_EN : window.SF_INSPECT; if (IN) IN.init(lang); }
   else if (mod === 'ask') { if (window.SF_ASK) window.SF_ASK.init(lang); }
   else if (mod === 'compare') { if (window.SF_DIFF) window.SF_DIFF.init(lang); }
+  else if (mod === 'expiry') { if (window.SF_EXPIRY) window.SF_EXPIRY.init(lang); }
   else { __SF_UI[lang](); }
   if (mod === 'safety') setTimeout(function () { if (window.__sfProjectUI) window.__sfProjectUI(); }, 120);
   if (mod === 'calc') setTimeout(function () { if (window.__sfCalcIndicators) window.__sfCalcIndicators(); }, 900);
 }
-var __SF_EN_OK = ['safety', 'calc', 'ask', 'compare', 'inspect'];
+var __SF_EN_OK = ['safety', 'calc', 'ask', 'compare', 'inspect', 'expiry'];
 function __sfMount(mod, lang) {
   if (lang === 'en' && __SF_EN_OK.indexOf(mod) < 0) mod = 'safety';   // شاشة مش مترجمة بالكامل متتفتحش مكسورة
   __SF_MOUNT_ONE(mod, lang);
@@ -3313,7 +3330,7 @@ window.__sfSetLang = __sfSetLang;
     mod = localStorage.getItem('sf-mod') || 'safety';
   } catch (e) {}
   if (lang !== 'en') lang = 'ar';
-  if (['calc','project','inspect','ask','compare'].indexOf(mod) < 0) mod = 'safety';
+  if (['calc','project','inspect','ask','compare','expiry'].indexOf(mod) < 0) mod = 'safety';
   document.querySelectorAll('.ab-tabs button').forEach(function (b) {
     b.onclick = function () { __sfMount(b.getAttribute('data-mod'), __SF_LANG); };
   });
