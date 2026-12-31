@@ -879,3 +879,6 @@ html[dir=ltr] .sel{background-position:calc(100% - 18px) 55%,calc(100% - 23px) 5
   .exp-row .s{order:2; justify-self:end}
   .exp-row .d{justify-self:end}
 }
+.exp-more{margin:10px auto 4px; display:block}
+.pm-more{width:100%; padding:8px; border:1px dashed var(--line,#E6DECD); background:#FBF8F1; color:#3D4B58; font:inherit; font-size:12px; border-radius:8px; cursor:pointer}
+.pm-more-row td{padding:6px}
