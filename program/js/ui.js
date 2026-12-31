@@ -37,8 +37,9 @@ var __SF_UI = {
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
-  function toast(msg) {
+  function toast(msg, warn) {
     toastEl.textContent = msg;
+    try { toastEl.classList.toggle('warn', !!warn); } catch (e) {}
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 4400);
@@ -1285,7 +1286,11 @@ var warn = $('codeWarn');
     try { renderScope(); } catch (e) { console.warn('scope', e); }
     show('done');
     setProgress(100, '', '');
-    toast('خلصت التعبئة — الملف جاهز للتنزيل.');
+    if (s && s.pdfAvailable === false && s.pdfOnlyFlag) {
+      toast('الحزمة اتجهزت بس ناقصة نسخ PDF — راجع التحذير فوق قبل التنزيل.', true);
+    } else {
+      toast('خلصت التعبئة — الملف جاهز للتنزيل.');
+    }
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
@@ -1456,8 +1461,9 @@ var warn = $('codeWarn');
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
-  function toast(msg) {
+  function toast(msg, warn) {
     toastEl.textContent = msg;
+    try { toastEl.classList.toggle('warn', !!warn); } catch (e) {}
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 4400);
@@ -2475,7 +2481,11 @@ var warn = $('codeWarn');
     $('leftTags').closest('.ll').hidden = !shown.length;
     show('done');
     setProgress(100, '', '');
-    toast('Generation finished — your file is ready to download.');
+    if (s && s.pdfAvailable === false && s.pdfOnlyFlag) {
+      toast('Package ready, but the stamped PDFs are missing — read the warning above before downloading.', true);
+    } else {
+      toast('Generation finished — your file is ready to download.');
+    }
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
