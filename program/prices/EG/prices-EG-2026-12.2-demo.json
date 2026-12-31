@@ -1,0 +1,42 @@
+{
+ "schema": "1.4",
+ "layer": "country",
+ "country": "EG",
+ "version": "2026-12.2-demo",
+ "generated_at": "2026-12-31T00:00:00Z",
+ "trial": true,
+ "note_ar": "نسخة تجريبية — مفيش أسعار حقيقية. الأسعار بتفتح بكود الترخيص.",
+ "note_en": "Trial build — no real prices. Prices unlock with a license code.",
+ "items": [
+  {
+   "id": "demo_item_1",
+   "name_ar": "بند تجريبي ١",
+   "name_en": "Demo item 1",
+   "category": "demo",
+   "unit": "tonne",
+   "benchmark": {
+    "status": "unverified"
+   }
+  },
+  {
+   "id": "demo_item_2",
+   "name_ar": "بند تجريبي ٢",
+   "name_en": "Demo item 2",
+   "category": "demo",
+   "unit": "cubic_metre",
+   "benchmark": {
+    "status": "unverified"
+   }
+  },
+  {
+   "id": "demo_item_3",
+   "name_ar": "بند تجريبي ٣",
+   "name_en": "Demo item 3",
+   "category": "demo",
+   "unit": "day",
+   "benchmark": {
+    "status": "unverified"
+   }
+  }
+ ]
+}
