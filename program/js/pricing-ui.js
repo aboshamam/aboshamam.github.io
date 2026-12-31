@@ -51,6 +51,28 @@
       wo.options[1].text = L('خامات + عمالة', 'Materials + labour');
     }
     var go = $('prGo'); if (go) go.textContent = L('احسب', 'Calculate');
+    /* سطر سعر البند المختار: محلي + عالمي + تاريخ + مصدر + قديم + الفرق */
+    var sel = $('prItem');
+    if (sel && !$('prPrice')) {
+      var box = document.createElement('div');
+      box.id = 'prPrice';
+      box.className = 'pr-price';
+      var host = sel.closest('label') || sel.parentNode;
+      if (host && host.parentNode) host.parentNode.insertBefore(box, host.nextSibling);
+    }
+    if (sel && !sel.__sfPriceBound) {
+      sel.__sfPriceBound = true;
+      sel.addEventListener('change', function () { paintPrice(); });
+    }
+    paintPrice();
+  }
+
+  function paintPrice() {
+    var box = $('prPrice');
+    if (!box || !DB) return;
+    var id = ($('prItem') || {}).value;
+    var item = root.SF_PRICING && id ? root.SF_PRICING.itemById(DB, id) : null;
+    box.innerHTML = item ? priceLine(item) : '';
   }
 
   function fillItems() {
@@ -64,8 +86,68 @@
       return '<option value="' + it.id + '">' + (EN() && it.name_en ? it.name_en : (it.name_ar || it.id)) + ' — ' + (window.SF_UNIT ? window.SF_UNIT(it.unit) : it.unit) +
         (locked ? L(' (بالترخيص)', ' (license only)') : (ok ? '' : L(' (غير موثّق)', ' (undocumented)'))) + '</option>';
     }).join('');
+    paintPrice();
   }
 
+
+  /* ---------- سطر سعر البند: محلي + عالمي + تاريخ + مصدر + قديم + الفرق ---------- */
+  function money(v, cur) {
+    if (v == null || !isFinite(v)) return null;
+    return fmt(v) + ' ' + (cur || 'EGP');
+  }
+  function priceLine(item) {
+    if (!item) return '';
+    var b = item.benchmark || {};
+    var rel = (DB && DB.release) || {};
+    var cur = item.currency || rel.currency || 'EGP';
+    var asOf = b.price_date || b.as_of || item.as_of || null;
+    var stale = b.stale === true || item.stale === true || (b.status && b.status === 'stale');
+    var val = (typeof b.value === 'number') ? b.value : (typeof item.value === 'number' ? item.value : null);
+    var g = item.global || item.world || null;      // السعر العالمي لو موجود في الإصدار
+    var src = b.source || b.source_name || item.source || null;
+    if (!src) {
+      var basisTxt = b.basis === 'official' ? L('نشرة رسمية', 'Official bulletin')
+        : (b.basis === 'market' ? L('سوق', 'Market') : null);
+      if (basisTxt) {
+        src = basisTxt;
+        if (typeof b.sources_count === 'number' && b.sources_count > 1) src += ' · ' + b.sources_count + L(' مصادر', ' sources');
+      }
+    }
+    var ms = b.market_snapshot || null;
+    var prev = (typeof b.prev_value === 'number') ? b.prev_value : (typeof item.prev_value === 'number' ? item.prev_value : null);
+    var chg = (typeof b.change === 'number') ? b.change : (typeof item.change === 'number' ? item.change : null);
+    if (chg == null && prev != null && val != null && prev !== 0) chg = (val - prev) / prev * 100;
+
+    var h = '<div class="pr-price">';
+    if (val == null) {
+      h += '<div class="pr-prow"><span class="pr-tag need">' + L('محتاج سعر', 'Needs a price') + '</span>' +
+           '<span class="pr-pval">' + L('البند ده مش متسعّر في القاعدة — مش هيحسب.', 'This item has no price in the base — it will not be calculated.') + '</span></div>';
+    } else {
+      h += '<div class="pr-prow"><span class="pr-lab">' + L('المحلي', 'Local') + '</span><b class="pr-pval">' + money(val, cur) + '</b>' +
+           (asOf ? '<span class="pr-date">' + iso(asOf) + '</span>' : '') +
+           (stale ? '<span class="pr-tag stale">' + L('قديم', 'Stale') + '</span>' : '') + '</div>';
+      if (g && (typeof g.value === 'number')) {
+        h += '<div class="pr-prow"><span class="pr-lab">' + L('العالمي', 'Global') + '</span><b class="pr-pval">' + money(g.value, g.currency || 'USD') + '</b>' +
+             (g.as_of || g.price_date ? '<span class="pr-date">' + iso(g.as_of || g.price_date) + '</span>' : '') +
+             (g.source ? '<span class="pr-src">' + g.source + '</span>' : '') + '</div>';
+      }
+      if (chg != null && isFinite(chg) && Math.abs(chg) >= 0.05) {
+        var up = chg > 0;
+        h += '<div class="pr-prow"><span class="pr-tag ' + (up ? 'up' : 'down') + '">' +
+             (up ? L('أغلى من آخر سعر بـ', 'Up from the last price by ') : L('أرخص من آخر سعر بـ', 'Down from the last price by ')) +
+             Math.abs(chg).toFixed(1) + '%</span></div>';
+      }
+    }
+    if (ms && typeof ms.min === 'number' && typeof ms.max === 'number') {
+        h += '<div class="pr-prow"><span class="pr-lab">' + L('السوق', 'Market') + '</span><b class="pr-pval">' +
+             money(ms.min, cur) + ' – ' + money(ms.max, cur) + '</b>' +
+             (ms.date ? '<span class="pr-date">' + iso(ms.date) + '</span>' : '') +
+             (ms.relation === 'below_official' ? '<span class="pr-tag need">' + L('أقل من الرسمي', 'Below official') + '</span>' : '') + '</div>';
+    }
+    if (src) h += '<div class="pr-prow pr-srcrow"><span class="pr-lab">' + L('المصدر', 'Source') + '</span><span class="pr-src">' + src + '</span></div>';
+    h += '</div>';
+    return h;
+  }
   function render(res) {
     var out = $('prOut');
     if (!out) return;
