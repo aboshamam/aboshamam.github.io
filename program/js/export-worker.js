@@ -1,6 +1,7 @@
 /* عامل التصدير: بينفّذ نفس محرّك التعبئة بره الخيط الرئيسي عشان الشاشة تفضل بتستجيب.
    بيستقبل: {type:'run', archive, edition, values, labelMap, extraDocs, fieldLabels, logo, only}
    بيبعت: {type:'progress', done, total, title} · {type:'done', zipBytes, ...} · {type:'error', message} */
+importScripts('vendor-pdf-lib.js');
 importScripts('engine.js');
 
 self.onmessage = function (ev) {
@@ -14,8 +15,23 @@ self.onmessage = function (ev) {
     var archive = (d.archive || []).map(function (f) {
       return { path: f.path, data: f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data) };
     });
+    /* مكتبة PDF: نفس أسماء المستندات بامتداد .pdf — بتتفك هنا مرة واحدة */
+    var pdfs = new Map();
+    if (d.pdfsZip) {
+      var entries = null;
+      self.SFEngine.unzip(new Uint8Array(d.pdfsZip)).then(function (list) {
+        list.forEach(function (e) { if (/\.pdf$/i.test(e.name)) pdfs.set(e.name, e.data); });
+        start(archive, pdfs);
+      }).catch(function (e) { postMessage({ type: 'error', message: 'pdfs: ' + ((e && e.message) || e) }); });
+      return;
+    }
+    start(archive, pdfs);
+    function start(archive, pdfs) {
     self.SFEngine.run({
       archive: archive,
+      pdfs: pdfs,
+      band: d.band || null,
+      pdfOnly: !!d.pdfOnly,   /* dataURL string — pdf-lib بيقبلها زي ما هي */
       edition: d.edition,
       values: d.values,
       labelMap: d.labelMap,
@@ -39,6 +55,7 @@ self.onmessage = function (ev) {
     }).catch(function (e) {
       self.postMessage({ type: 'error', message: (e && e.message) || String(e) });
     });
+    }
   } catch (e) {
     self.postMessage({ type: 'error', message: (e && e.message) || String(e) });
   }
