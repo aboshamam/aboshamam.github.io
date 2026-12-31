@@ -28,11 +28,14 @@
       b.appendChild(el('span', 'pm-note', 'الأرقام اللي تحت محسوبة على الأنشطة المحددة بس، ومش تعبير عن المشروع كامل.'));
     }
   }
+  var PM_PAGE = 25, pmShown = PM_PAGE;   /* الرسم على دفعات: أول ٤٠ صف والباقي بزر — نفس الأعمدة والترتيب */
   function renderTable() {
     var host = document.getElementById('pmTblBody');
     if (!host) return;
     var h = [];
-    readActs().forEach(function (a) {
+    var _allActs = readActs();
+    var _acts = _allActs.slice(0, pmShown);
+    _acts.forEach(function (a) {
       var rec = (P.activities || {})[a.code] || {};
       var dur = (rec.dur === null || rec.dur === undefined) ? '' : rec.dur;
       var src = rec.dur_source === 'manual' ? 'يدوي' : (rec.dur_source === 'suggested' ? 'مقترح' : 'مش متحدد');
@@ -47,6 +50,13 @@
         '</tr>');
     });
     host.innerHTML = h.join('');
+    if (_allActs.length > pmShown) {
+      var _tr = document.createElement('tr');
+      _tr.className = 'pm-more-row';
+      _tr.innerHTML = '<td colspan="6"><button type="button" class="pm-more">اعرض المزيد (' + (_allActs.length - pmShown) + ')</button></td>';
+      host.appendChild(_tr);
+      _tr.querySelector('.pm-more').onclick = function () { pmShown += PM_PAGE; renderTable(); };
+    }
     host.querySelectorAll('[data-dur]').forEach(function (inp) {
       inp.onchange = function () {
         var c = inp.getAttribute('data-dur');
@@ -105,10 +115,74 @@
     h.push('<div class="pm-kv"><span>AC مصروف</span><b>' + (e.ac === null ? '—' : e.ac.toLocaleString('en-US')) + '</b></div>');
     h.push('<div class="pm-kv"><span>SPI</span><b>' + (e.spi === undefined ? '—' : e.spi) + '</b></div>');
     h.push('<div class="pm-kv"><span>CPI</span><b>' + (e.cpi === undefined ? '—' : e.cpi) + '</b></div>');
+    if (root.SF_IND) {
+      var acv = (ac === '' || ac === null || ac === undefined) ? null : +ac;
+      var cd = root.SF_IND.costDeviation(acv, (e.ev || null));
+      h.push('<div class="pm-kv"><span>انحراف التكلفة (مصروف مقابل مكتسب)</span><b>' + root.SF_IND.chip(cd) + '</b></div>');
+      h.push('<div style="font-size:10px;color:#7C8B9C;line-height:1.6;margin:-2px 0 6px">' + (cd.why || '') + '</div>');
+    }
     if (e.partial) h.push('<div class="pm-warn">' + (e.note_ar || 'النتيجة جزئية.') + '</div>');
     if (!s.total_cost) h.push('<div class="pm-warn">مفيش تكاليف مسجلة على الأنشطة — منحنى التكلفة والقيمة المكتسبة = صفر. املأ التكلفة من الحاسبة.</div>');
     host.innerHTML = h.join('');
   }
+
+  /* ---------- المستخلص والتدفق النقدي ---------- */
+  function certInputs() {
+    var g = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
+    return { month: g('ctMonth'), retention_pct: g('ctRet'), advance_amount: g('ctAdv'),
+      advance_recovery_pct: g('ctAdvPct'), deductions: g('ctDed'), vat_pct: g('ctVat'), term: g('ctTerm') };
+  }
+  function money(n) { return (n === null || n === undefined) ? '—' : Number(n).toLocaleString('en-US'); }
+  function renderCert() {
+    var host = document.getElementById('ctOut');
+    if (!host) return;
+    var codes = readActs().map(function (a) { return a.code; });
+    var v = certInputs();
+    var week = +(document.getElementById('pmWeeks') || {}).value || null;
+    var c = root.SF_PM.certificate(P, codes, { retention_pct: v.retention_pct, advance_amount: v.advance_amount,
+      advance_recovery_pct: v.advance_recovery_pct, deductions: v.deductions, vat_pct: v.vat_pct, upto_week: week });
+    var store = certStore();
+    if (v.month && c.due !== null) store[v.month] = { month: v.month, due: c.due, paid: (store[v.month] || {}).paid || null };
+    saveCertStore(store);
+    var cf = root.SF_PM.cashflow(P, Object.keys(store).sort().map(function (k) { return store[k]; }), v.term);
+    var h = [];
+    h.push('<div class="cert-kv"><span>قيمة الأعمال المنفذة</span><b>' + money(c.executed) + '</b></div>');
+    h.push('<div class="cert-kv"><span>المحتجز</span><b>' + money(c.retention) + '</b></div>');
+    h.push('<div class="cert-kv"><span>استرداد المقدمة</span><b>' + money(c.advance_recovery) + '</b></div>');
+    h.push('<div class="cert-kv"><span>استقطاعات أخرى</span><b>' + money(c.deductions) + '</b></div>');
+    h.push('<div class="cert-kv"><span>الصافي قبل الضريبة</span><b>' + money(c.net) + '</b></div>');
+    h.push('<div class="cert-kv"><span>الضريبة</span><b>' + money(c.vat) + '</b></div>');
+    h.push('<div class="cert-kv" style="font-size:13px"><span><b>المستحق</b></span><b>' + money(c.due) + '</b></div>');
+    var both = c.rows.filter(function (r) { return r.cost !== null && r.pct !== null; }).length;
+    var gap = c.total - both;
+    var line1 = 'الحساب مبني على ' + both + (both === 1 ? ' نشاط مسجل' : ' نشاط مسجل') + ' (تكلفة وإنجاز)' +
+      (gap > 0 ? ' · ' + gap + ' نشاط ناقص البيانات ومش داخل في الحساب.' : ' من أصل ' + c.total + '.');
+    h.push('<div class="cert-warn">' + line1 + '</div>');
+    var missTerms = [];
+    if (!v.retention_pct) missTerms.push('نسبة المحتجز');
+    if (!v.advance_amount) missTerms.push('الدفعة المقدمة');
+    if (!v.advance_recovery_pct) missTerms.push('استرداد المقدمة');
+    if (!v.deductions) missTerms.push('استقطاعات أخرى');
+    if (!v.vat_pct) missTerms.push('ضريبة القيمة المضافة');
+    if (!v.term) missTerms.push('مدة السداد');
+    if (missTerms.length) h.push('<div class="cert-warn">شروط تعاقد لسه مش مدخلة: ' + missTerms.join('، ') + '.</div>');
+    h.push('<h4 style="font-size:11.5px;margin:12px 0 4px;color:#0B3A5B">التدفق النقدي (من المستخلصات المسجلة)</h4>');
+    if (!cf.rows.length) h.push('<div class="cert-warn">مفيش مستخلصات مسجلة — اكتب الشهر واحسب.</div>');
+    else {
+      h.push('<table><thead><tr><th>شهر المستخلص</th><th>المستحق</th><th>متوقع التحصيل</th><th>مدفوع</th><th>تراكمي</th></tr></thead><tbody>');
+      cf.rows.forEach(function (r) {
+        h.push('<tr><td>' + r.month + '</td><td>' + money(r.due) + '</td><td>' + (r.expected_month || '—') + '</td><td>' + money(r.paid) + '</td><td>' + money(r.cum) + '</td></tr>');
+      });
+      h.push('</tbody></table>');
+      if (cf.note_ar) h.push('<div class="cert-warn">' + cf.note_ar + '</div>');
+    }
+    host.innerHTML = h.join('');
+  }
+  function certStore() {
+    try { return JSON.parse(root.localStorage.getItem('sf-certs-v1') || '{}'); } catch (e) { return {}; }
+  }
+  function saveCertStore(o) { try { root.localStorage.setItem('sf-certs-v1', JSON.stringify(o)); } catch (e) {} }
+
   function init() {
     P = root.SF_PM.load();
     readActs();
@@ -131,6 +205,12 @@
       if (i) i.onchange = function () { renderRes(); };
     });
     renderTable(); recalc();
+    if (root.SF_PRICES && root.SF_PRICES.policy && !root.SF_PRICES.policy()) {
+      try { root.SF_PRICES.loadCountry('EG').then(function () { if (RES) renderRes(); }).catch(function () {}); } catch (e) {}
+    }
+    var cb = document.getElementById('ctCalc');
+    if (cb) cb.onclick = function () { renderCert(); };
+    if (document.getElementById('ctOut')) renderCert();
   }
   root.__SF_PM_UI = function () { init(); };
 })(typeof window !== 'undefined' ? window : this);
