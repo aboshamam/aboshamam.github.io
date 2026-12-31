@@ -1,0 +1,12 @@
+{
+ "build": "2027.01.01-64",
+ "published": "2027-01-01T00:44:37+02:00",
+ "prices": {
+  "release": "2026-12.2",
+  "date": "2026-10-31",
+  "generated_at": "2026-12-30T17:35:00+02:00",
+  "path": "EG/prices-EG-2026-12.2.json",
+  "sha256": "b67207c87ff6ca9042b80ae0a3593d15f3283d15b250f465ccc138f1fa0df6d4"
+ },
+ "schema": "sf-version-1"
+}
