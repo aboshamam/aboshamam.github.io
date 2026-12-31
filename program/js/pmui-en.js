@@ -99,30 +99,37 @@
     var e = root.SF_PM.evm(P, readActs().map(function (a) { return a.code; }), w, ac);
     var h = [];
     h.push('<h3>Critical path</h3>');
-    h.push('<div class="pm-kv"><span>مدى المشروع</span><b>' + (RES.horizon_days || 0) + ' days (' + (RES.weeks || 0) + ' weeks)</b></div>');
-    h.push('<div class="pm-kv"><span>أنشطة محسوبة</span><b>' + RES.dated + ' of ' + RES.total + '</b></div>');
-    h.push('<div class="pm-kv"><span>على المسار الحرج</span><b>' + RES.critical.length + '</b></div>');
+    h.push('<div class="pm-kv"><span>Project span</span><b>' + (RES.horizon_days || 0) + ' days (' + (RES.weeks || 0) + ' weeks)</b></div>');
+    h.push('<div class="pm-kv"><span>Activities computed</span><b>' + RES.dated + ' of ' + RES.total + '</b></div>');
+    h.push('<div class="pm-kv"><span>On the critical path</span><b>' + RES.critical.length + '</b></div>');
     if (RES.undated.length) h.push('<div class="pm-warn">' + RES.undated.length + ' activities without duration: ' + RES.undated.slice(0, 8).join(', ') + (RES.undated.length > 8 ? ' …' : '') + '</div>');
-    if (RES.cycles.length) h.push('<div class="pm-bad">دورة: ' + RES.cycles[0] + '</div>');
-    h.push('<h3>منحنى S (مخطط)</h3><table class="pm-mini"><thead><tr><th>أسبوع</th><th>تراكمي %</th><th>تكلفة تراكمية</th></tr></thead><tbody>');
+    if (RES.cycles.length) h.push('<div class="pm-bad">Cycle: ' + RES.cycles[0] + '</div>');
+    h.push('<h3>S-curve (planned)</h3><table class="pm-mini"><thead><tr><th>Week</th><th>Cumulative %</th><th>Cumulative cost</th></tr></thead><tbody>');
     (s.planned_pct_cum || []).slice(0, 12).forEach(function (v, i) {
       h.push('<tr><td>' + (i + 1) + '</td><td>' + v + '%</td><td>' + ((s.planned_cost_cum || [])[i] || 0).toLocaleString('en-US') + '</td></tr>');
     });
     h.push('</tbody></table>');
     h.push('<h3>Earned value</h3>');
-    h.push('<div class="pm-kv"><span>PV مخطط</span><b>' + e.pv.toLocaleString('en-US') + '</b></div>');
-    h.push('<div class="pm-kv"><span>EV مكتسب</span><b>' + e.ev.toLocaleString('en-US') + '</b></div>');
-    h.push('<div class="pm-kv"><span>AC مصروف</span><b>' + (e.ac === null ? '—' : e.ac.toLocaleString('en-US')) + '</b></div>');
+    h.push('<div class="pm-kv"><span>PV planned</span><b>' + e.pv.toLocaleString('en-US') + '</b></div>');
+    h.push('<div class="pm-kv"><span>EV earned</span><b>' + e.ev.toLocaleString('en-US') + '</b></div>');
+    h.push('<div class="pm-kv"><span>AC actual</span><b>' + (e.ac === null ? '—' : e.ac.toLocaleString('en-US')) + '</b></div>');
     h.push('<div class="pm-kv"><span>SPI</span><b>' + (e.spi === undefined ? '—' : e.spi) + '</b></div>');
     h.push('<div class="pm-kv"><span>CPI</span><b>' + (e.cpi === undefined ? '—' : e.cpi) + '</b></div>');
     if (root.SF_IND) {
       var acv = (ac === '' || ac === null || ac === undefined) ? null : +ac;
       var cd = root.SF_IND.costDeviation(acv, (e.ev || null));
-      h.push('<div class="pm-kv"><span>انحراف التكلفة (مصروف مقابل مكتسب)</span><b>' + root.SF_IND.chip(cd) + '</b></div>');
-      h.push('<div style="font-size:10px;color:#7C8B9C;line-height:1.6;margin:-2px 0 6px">' + (cd.why || '') + '</div>');
+      /* الشريحة بالعربي جاية من SF_IND — في الإنجليزي بنبني نص إنجليزي بنفس اللون والأيقونة */
+      var _chipEn = function (r) {
+        if (!r || !r.level) return '<span class="ind ind-none">—</span>';
+        var ic = r.level === 'green' ? '●' : (r.level === 'amber' ? '▲' : '▼');
+        var tx = r.level === 'green' ? 'Safe' : (r.level === 'amber' ? 'Near the limit' : 'Below the limit');
+        return '<span class="ind ind-' + r.level + '"><b>' + ic + '</b> ' + tx + '</span>';
+      };
+      h.push('<div class="pm-kv"><span>Cost variance (actual vs earned)</span><b>' + _chipEn(cd) + '</b></div>');
+      h.push('<div style="font-size:10px;color:#7C8B9C;line-height:1.6;margin:-2px 0 6px">' + (cd.level ? '' : 'No actual cost recorded yet.') + '</div>');
     }
     if (e.partial) h.push('<div class="pm-warn">' + (e.note_ar || 'The result is partial.') + '</div>');
-    if (!s.total_cost) h.push('<div class="pm-warn">مفيش تكاليف مسجلة على الأنشطة — منحنى التكلفة والقيمة المكتسبة = صفر. املأ التكلفة of الحاسبة.</div>');
+    if (!s.total_cost) h.push('<div class="pm-warn">No costs recorded on the activities — the cost curve and earned value are zero. Enter the cost in the calculator.</div>');
     host.innerHTML = h.join('');
   }
 
@@ -146,13 +153,13 @@
     saveCertStore(store);
     var cf = root.SF_PM.cashflow(P, Object.keys(store).sort().map(function (k) { return store[k]; }), v.term);
     var h = [];
-    h.push('<div class="cert-kv"><span>قيمة الأعمال المنفذة</span><b>' + money(c.executed) + '</b></div>');
-    h.push('<div class="cert-kv"><span>المحتجز</span><b>' + money(c.retention) + '</b></div>');
+    h.push('<div class="cert-kv"><span>Value of work done</span><b>' + money(c.executed) + '</b></div>');
+    h.push('<div class="cert-kv"><span>Retention</span><b>' + money(c.retention) + '</b></div>');
     h.push('<div class="cert-kv"><span>Advance recovery</span><b>' + money(c.advance_recovery) + '</b></div>');
     h.push('<div class="cert-kv"><span>Other deductions</span><b>' + money(c.deductions) + '</b></div>');
-    h.push('<div class="cert-kv"><span>الصافي قبل الضريبة</span><b>' + money(c.net) + '</b></div>');
-    h.push('<div class="cert-kv"><span>الضريبة</span><b>' + money(c.vat) + '</b></div>');
-    h.push('<div class="cert-kv" style="font-size:13px"><span><b>المستحق</b></span><b>' + money(c.due) + '</b></div>');
+    h.push('<div class="cert-kv"><span>Net before tax</span><b>' + money(c.net) + '</b></div>');
+    h.push('<div class="cert-kv"><span>Tax</span><b>' + money(c.vat) + '</b></div>');
+    h.push('<div class="cert-kv" style="font-size:13px"><span><b>Due</b></span><b>' + money(c.due) + '</b></div>');
     var both = c.rows.filter(function (r) { return r.cost !== null && r.pct !== null; }).length;
     var gap = c.total - both;
     var line1 = 'The calculation is based on ' + both + (both === 1 ? ' recorded activities' : ' recorded activities') + ' (cost and progress)' +
@@ -165,9 +172,9 @@
     if (!v.deductions) missTerms.push('Other deductions');
     if (!v.vat_pct) missTerms.push('VAT');
     if (!v.term) missTerms.push('Payment term');
-    if (missTerms.length) h.push('<div class="cert-warn">شروط تعاقد لسه مش مدخلة: ' + missTerms.join(', ') + '.</div>');
-    h.push('<h4 style="font-size:11.5px;margin:12px 0 4px;color:#0B3A5B">التدفق النقدي (من المستخلصات المسجلة)</h4>');
-    if (!cf.rows.length) h.push('<div class="cert-warn">مفيش مستخلصات مسجلة — اكتب الشهر واحسب.</div>');
+    if (missTerms.length) h.push('<div class="cert-warn">Contract terms not entered yet: ' + missTerms.join(', ') + '.</div>');
+    h.push('<h4 style="font-size:11.5px;margin:12px 0 4px;color:#0B3A5B">Cash flow (from recorded certificates)</h4>');
+    if (!cf.rows.length) h.push('<div class="cert-warn">No certificates recorded — enter the month and calculate.</div>');
     else {
       h.push('<table><thead><tr><th>Certificate month</th><th>Due</th><th>Expected collection</th><th>Paid</th><th>Cumulative</th></tr></thead><tbody>');
       cf.rows.forEach(function (r) {
