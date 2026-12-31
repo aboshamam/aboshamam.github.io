@@ -390,6 +390,42 @@
   /* ---------- هوية الشركة في ترويسة كل مستند ---------- */
   /* الاسم · المشروع · كود المشروع — نص واحد في أول الترويسة، مقاس 8pt رمادي.
      مفيش أي قيمة بتتكتب بالإيد: كلها من مدخلات المشروع. */
+  /* فوتر المستند الإنجليزي: تسميات التوقيع بالإنجليزي بدل العربي */
+  /* أي توكن متغيّر لسه في النص بيتحوّل لقيمته — المصادر القديمة بتشتغل زي الجديدة */
+  function fillTokens(xml, values) {
+    const v = values || {};
+    const map = {
+      'PRJCODE': v.code, 'PROJECT_CODE': v.code, 'CODE': v.code,
+      'PROJECTNAME': v.project_name, 'PROJECT_NAME': v.project_name,
+      'COMPANY': v.company_ar, 'COMPANY_AR': v.company_ar,
+      'SITE': v.site, 'CLIENT': v.client,
+      'SAFETY_OFFICER': v.safety_officer, 'PROJECT_MANAGER': v.project_manager
+    };
+    let out = xml, hit = 0;
+    Object.keys(map).forEach(function (k) {
+      const val = map[k];
+      if (!val) return;
+      const rx = new RegExp('\\{\\{\\s*' + k + '\\s*\\}\\}|\\[\\[?' + k + '\\]?\\]', 'g');
+      const before = out;
+      out = out.replace(rx, escapeXml(String(val)));
+      if (out !== before) hit++;
+    });
+    return { xml: out, hits: hit };
+  }
+  function englishFooter(xml, editionEn) {
+    const pairs = [
+      ['أُعدّ: ', 'Prepared by: '],
+      ['رُوجع: ', 'Reviewed by: '],
+      ['اعتمد: ', 'Approved by: '],
+      ['الاسم: .........  التاريخ: .........', 'Name: .........  Date: .........'],
+      ['صفحة ', 'Page ']
+    ];
+    let out = xml;
+    pairs.forEach(function (p) { out = out.split(p[0]).join(p[1]); });
+    /* اسم الإصدار جوه الفوتر ثابت في القالب بالعربي — يتحوّل للإنجليزي لو الإصدار معروف */
+    if (editionEn) out = out.replace(/النسخة\s+\S+?ية/g, editionEn + ' edition');
+    return out;
+  }
   function identityText(values) {
     const v = values || {};
     return [v.company_ar, v.project_name, v.code]
@@ -502,7 +538,7 @@
   }
 
 
-  async function processDocx(srcBytes, map, values, code, ownCode) {
+  async function processDocx(srcBytes, map, values, code, ownCode, footerLang, editionEn) {
     const entries = await unzip(srcBytes);
     const outEntries = [];
     let filled = 0, left = 0, codes = 0, docHtml = '', glimpse = '', logoUsed = false;
@@ -549,6 +585,11 @@
       }
       if (isHF && /^word\/footer\d*\.xml$/.test(e.name)) {
         xml = prependIdentity(xml, values);
+        if (footerLang === 'en') xml = englishFooter(xml, editionEn);
+      }
+      if (isHF) {
+        const ft = fillTokens(xml, values);
+        if (ft.hits) { xml = ft.xml; }
       }
       if (isHF && ownCode) {
         // كود المستند في الترويسة/التذييل لازم يطابق كود اسم الملف (EG-HSE-FRM-001 مش HSE-FRM-001)
@@ -968,7 +1009,7 @@
           done++;
           continue;
         }
-        const res = await processDocx(f.data, map, values, values.code, meta.docCode);
+        const res = await processDocx(f.data, map, values, values.code, meta.docCode, opts.footerLang, opts.editionEn);
         totalFilled += res.filled; totalLeft += res.left;
         if (res.codes > 0) withCode++;
         for (const [k, v] of res.unknown) leftLabels.set(k, (leftLabels.get(k) || 0) + v);
