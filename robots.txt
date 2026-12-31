@@ -1,4 +1,14 @@
 User-agent: *
 Allow: /
+Disallow: /portfolio/web/
+Disallow: /en/portfolio/web/
+Disallow: /packages/
+Disallow: /clinic/
+Disallow: /gym/
+Disallow: /law-office/
+Disallow: /cafe/
+Disallow: /real-estate/
+Disallow: /gifts-silver/
+Disallow: /finishing/
 
 Sitemap: https://aboshamam.github.io/sitemap.xml
