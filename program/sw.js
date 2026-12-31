@@ -1,9 +1,9 @@
 /* service worker — ملف السلامة. مبيلمسش أي حاجة بره نطاق البرنامج ومبيخدمش بيانات من أصل تاني */
-const BUILD = '2026.12.31-6';
+const BUILD = '2026.12.31-8';
 const CACHE = 'sf-' + BUILD;
 const SCOPE = new URL(self.registration.scope).pathname;
-const SHELL = ["css/app.css", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon128.png", "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "index.html", "js/ask.js", "js/backup.js", "js/data.js", "js/diff.js", "js/docx-viewer.js", "js/editions.js", "js/engine.js", "js/i18n.js", "js/indicators.js", "js/inspect-en.js", "js/inspect.js", "js/license-ui.js", "js/license.js", "js/payload.js", "js/pm.js", "js/pmui-en.js", "js/pmui.js", "js/prices.js", "js/pricing-ui.js", "js/pricing.js", "js/project.js", "js/pwa.js", "js/qr.js", "js/ui.js", "js/vendor-qrcode.js", "js/version.js", "manifest.webmanifest", "prices/manifest.json", "version.json"];
-const OPTIONAL = ["data/archive.b64", "data/ask.json", "data/demo-meta.json", "data/demo.bin", "data/docsHtml.json", "data/pm-suggest.json", "prices/EG/prices-EG-2026-12.2-demo.json"];
+const SHELL = ["css/app.css", "css/fonts/sf-font-0.woff2", "css/fonts/sf-font-1.woff2", "css/fonts/sf-font-2.woff2", "css/fonts/sf-font-3.woff2", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon128.png", "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "index.html", "js/ask.js", "js/backup.js", "js/data.js", "js/diff.js", "js/docx-viewer.js", "js/editions.js", "js/engine.js", "js/i18n.js", "js/indicators.js", "js/inspect-en.js", "js/inspect.js", "js/license-ui.js", "js/license.js", "js/payload.js", "js/pm.js", "js/pmui-en.js", "js/pmui.js", "js/prices.js", "js/pricing-ui.js", "js/pricing.js", "js/project.js", "js/pwa.js", "js/qr.js", "js/ui.js", "js/vendor-qrcode.js", "js/version.js", "manifest.webmanifest", "prices/manifest.json", "version.json"];
+const OPTIONAL = ["data/archive.b64", "data/ask.json", "data/demo-meta.json", "data/demo.bin", "data/docs-x.json", "data/docsHtml.json", "data/pm-suggest.json", "prices/EG/prices-EG-2026-12.2-demo.json"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
@@ -55,7 +55,8 @@ self.addEventListener('fetch', (e) => {
   }
 
   // الأسعار: الكاش بيحترم إصدار الملف (الاسم فيه الإصدار)، والمانيفست نفسه بيتجاب من الشبكة الأول
-  const fresh = /\/prices\/manifest\.json$/.test(u.pathname) || /\/version\.json$/.test(u.pathname);
+  /* شبكة-أول: المانيفست والإصدار ونصوص المستندات (ملف كبير بيتحمّل عند الطلب) */
+  const fresh = /\/prices\/manifest\.json$/.test(u.pathname) || /\/version\.json$/.test(u.pathname) || /\/data\/docs-x\.json$/.test(u.pathname);
   if (fresh) {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
