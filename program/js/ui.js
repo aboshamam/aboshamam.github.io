@@ -1175,7 +1175,7 @@ var __SF_UI = {
           resolve({
             zipBytes: new Uint8Array(m.zipBytes), safeCode: m.safeCode, rows: m.rows,
             docsCount: m.docsCount, stats: m.stats, topLeft: m.topLeft,
-            previewHtml: '', previewSkipped: true
+            previewHtml: m.previewHtml || '', previewSkipped: !!m.previewSkipped
           });
           try { w.terminate(); } catch (e) {}
           return;
