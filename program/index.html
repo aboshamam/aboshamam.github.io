@@ -17,33 +17,7 @@
 <link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/version.js"></script>
-<script src="js/data.js" defer></script>
-<script src="js/indicators.js" defer></script>
-<script src="js/project.js" defer></script>
-<script src="js/pm.js" defer></script>
-<script src="js/pmui.js" defer></script>
-<script src="js/pmui-en.js"></script>
-<script src="js/vendor-qrcode.js" defer></script>
-<script src="js/qr.js" defer></script>
-<script src="js/inspect.js" defer></script>
-<script src="js/inspect-en.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/ask.js" defer></script>
-<script src="js/diff.js" defer></script>
-<script src="js/vendor-pdf-lib.js"></script>
-<script src="js/device.js"></script>
-<script src="js/license-ui.js" defer></script>
-<script src="js/backup.js" defer></script>
-<script src="js/license.js" defer></script>
-<script src="js/payload.js" defer></script>
-<script src="js/prices.js" defer></script>
-<script src="js/pricing.js"></script>
-<script src="js/pricing-ui.js"></script>
-<script src="js/editions.js" defer></script>
-<script src="js/docx-viewer.js" defer></script>
-<script src="js/engine.js" defer></script>
-<script src="js/expiry.js" defer></script>
-<script src="js/ui.js" defer></script>
+<script src="js/bundle.js" defer></script>
 </head>
 <body>
 <div id="appbar">
@@ -836,6 +810,15 @@
         </table>
         <em class="msg" id="scenNote" data-i18n="scenHint">الهوامش من سياسة الأسعار المقفولة — مش أرقام مكتوبة في البرنامج.</em>
       </div>
+      <div class="rail-card light" id="polCard">
+        <div class="rail-head"><div class="t"><i></i> <span>نسب التسعير المقفولة</span></div></div>
+        <div class="krow"><span>إداريات</span><b id="polOh">—</b></div>
+        <div class="krow"><span>تجهيز موقع</span><b id="polSite">—</b></div>
+        <div class="krow"><span>مخاطرة</span><b id="polRisk">—</b></div>
+        <div class="krow"><span>حد تنبيه الانحراف</span><b id="polDev">—</b></div>
+        <div class="krow"><span>الفئات المفتوحة للكل</span><b id="polOpen">—</b></div>
+        <div class="src" id="polMeta"></div>
+      </div>
       <div class="rail-card light">
         <div class="rail-head"><div class="t"><i></i> <span data-i18n="howTitle">إزاي بيحسب</span></div></div>
         <ul class="calc-how">
@@ -861,6 +844,7 @@
       <label>معدل الساعة (ج.م)<input id="prRate" type="number" min="0" step="any" placeholder="0"></label>
       <label>أساس الفقد<select id="prWasteOn"><option value="materials">خامات فقط</option><option value="all">خامات + عمالة</option></select></label>
       <label>نسبة الفقد %<input id="prWaste" type="number" min="0" step="any" placeholder="إلزامية لو الفئة مش موثّقة"></label>
+      <label id="prOverWrap">سعرك للوحدة (اختياري)<input id="prOver" type="number" min="0" step="any" placeholder="للفئات المفتوحة فقط"></label>
     </div>
     <button type="button" id="prGo">احسب</button>
     <div id="prOut"></div>
@@ -1072,6 +1056,5 @@
   </div>
 </div>
 
-<script src="js/pwa.js" defer></script>
 </body>
 </html>
