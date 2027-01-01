@@ -705,7 +705,7 @@
   }
 
   const docMeta = (name) => {
-    const base = name.replace(/\.(docx|xlsx)$/i, '');
+    const base = name.replace(/\.(docx|xlsx|pdf)$/i, '');
     const codeM = base.match(/\b([A-Z]{2,6}(?:-[A-Z0-9]{2,8}){1,4})\b/);
     const docCode = codeM ? codeM[1] : '';
     const revM = base.match(/\bRev\s*0*(\d+)\b/i);
@@ -719,7 +719,7 @@
     return { base, docCode, rev, title };
   };
 
-  async function buildPreview(docs, idxRows, edition, company, stamp, fieldLabels, lang) {
+  async function buildPreview(docs, idxRows, edition, company, stamp, fieldLabels, lang, fieldKeys) {
     const EN = lang === 'en';
     const L = EN ? {
       title: 'Preview ', h1: 'Preview — edition ', docsInIndex: ' documents in the index',
@@ -823,7 +823,8 @@
     for (const r of idxRows) {
       const d = byCode[r.code];
       const demoLocked = !!(root.SF_DEMO && root.SF_DEMO.real_codes && root.SF_DEMO.real_codes.indexOf(r.code) < 0);
-      s += '<div class="doc' + (demoLocked ? ' demo-locked' : '') + '" data-k="' + escapeXml(d ? (d.fields || []).join(' ') : '') + '">';
+      const _fk = (fieldKeys && fieldKeys[r.code]) || (d && (d.k || d.fields)) || [];
+      s += '<div class="doc' + (demoLocked ? ' demo-locked' : '') + '" data-k="' + escapeXml(_fk.join(' ')) + '">';
       s += '<div class="docbar"><span class="t">' + escapeXml(r.title) + '</span><span class="m code" dir="ltr">' + escapeXml(r.code) + '</span><span class="m">· ' + escapeXml(r.folder) + '</span>' +
            (demoLocked ? '<span class="m demo-tag">نسخة تجربة</span>' : '') + '</div>';
       if (demoLocked) s += '<div class="paper pvskip demo-lockmsg">نسخة تجربة — المستند ده مش متاح. النسخة التجريبية فيها ٥ مستندات مفتوحة.</div>';
@@ -1121,7 +1122,7 @@
        بناء المعاينة ثقيل (بيقفل الواجهة)، واللي المستخدم مستنيه الملفات مش المعاينة. */
     let previewHtml = '', previewSkipped = !opts.withPreview;
     if (opts.withPreview) {
-      try { previewHtml = await buildPreview(docs, idxRows, edition, values.company_ar, isoStamp.slice(0, 10), opts.fieldLabels || {}, opts.lang || 'ar'); }
+      try { previewHtml = await buildPreview(docs, idxRows, edition, values.company_ar, isoStamp.slice(0, 10), opts.fieldLabels || {}, opts.lang || 'ar', opts.fieldKeys || {}); }
       catch (e) { previewHtml = ''; previewSkipped = true; }
     }
     if (previewHtml) outEntries.push({ name: safeCode + '/معاينة.html', data: enc.encode(previewHtml) });

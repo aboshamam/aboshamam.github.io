@@ -1158,13 +1158,13 @@ var __SF_UI = {
     var canWorker = (typeof Worker !== 'undefined') && (window.SF_USE_WORKER !== false);
     if (!canWorker) {
       return SFEngine.run({ archive: archive, edition: edition, values: values, labelMap: labelMap, footerLang: (window.__SF_LANG === 'en') ? 'en' : 'ar', editionEn: edLabel(edition),
-        extraDocs: extraDocs, fieldLabels: labelByEk, withPreview: true, onProgress: onProgress });
+        extraDocs: extraDocs, fieldLabels: labelByEk, withPreview: true, fieldKeys: _fk, onProgress: onProgress });
     }
     return new Promise(function (resolve, reject) {
       var w;
       try { w = new Worker('js/export-worker.js'); }
       catch (e) { return resolve(SFEngine.run({ archive: archive, edition: edition, values: values, labelMap: labelMap,
-        extraDocs: extraDocs, fieldLabels: labelByEk, withPreview: true, onProgress: onProgress })); }
+        extraDocs: extraDocs, fieldLabels: labelByEk, withPreview: true, fieldKeys: _fk, onProgress: onProgress })); }
       var settled = false;
       w.onmessage = function (ev) {
         var m = ev.data || {};
@@ -1201,6 +1201,7 @@ var __SF_UI = {
         extraDocs: extraDocs, fieldLabels: labelByEk,
         only: (typeof window !== 'undefined' && window.SF_ONLY_CODES) || null,
         archive: archive.map(function (f) { return { path: f.path, data: f.data }; }),
+        fieldKeys: _fk,
         withPreview: true
       };
       var logo = (window.SF_ENGINE_LOGO || null);
@@ -1253,6 +1254,9 @@ var __SF_UI = {
     var cur = currentEdition() || { docx: 0 };
     setProgress(0, '0 / ' + fmt(cur.docx));
 
+    /* مفاتيح الحقول لكل مستند — المعاينة بتبني منها فلتر الحقول (data-k) */
+    var _fk = {};
+    try { (DOCS || []).forEach(function (d) { if (d && d.c) _fk[d.c] = d.k || []; }); } catch (e) {}
     var labelMap = JSON.parse($('labelmap').textContent);
     var values = {};
     FIELDS.forEach(function (f) {
@@ -2548,6 +2552,9 @@ var warn = $('codeWarn');
     var cur = currentEdition() || { docx: 0 };
     setProgress(0, '0 / ' + fmt(cur.docx));
 
+    /* مفاتيح الحقول لكل مستند — المعاينة بتبني منها فلتر الحقول (data-k) */
+    var _fk = {};
+    try { (DOCS || []).forEach(function (d) { if (d && d.c) _fk[d.c] = d.k || []; }); } catch (e) {}
     var labelMap = JSON.parse($('labelmap').textContent);
     var values = {};
     FIELDS.forEach(function (f) { values[VALUE_KEY[f.key] || f.key] = v[f.key] || ''; });
