@@ -1146,7 +1146,11 @@
         'لو العميل دافع، متسلّمهاش كده: النسخة الكاملة فيها ملف المكتبة (data/pdfs.b64).');
     }
     if (xlsxFromExcel) L.push('نسخ PDF للإكسل (من الإكسل نفسه): ' + xlsxFromExcel);
-    L.push('مستندات Word: ' + docxCount, 'ملفات Excel: ' + xlsxCount + ' (منقولة زي ما هي)',
+    /* الأعداد من اللي طلع فعلاً في الحزمة، مش من اللي اتقرأ — عشان ما نقولش «١٢ Word» والزيب PDF بس */
+    const _outDocx = outEntries.filter(e => /\.docx$/i.test(e.name)).length;
+    const _outPdf = outEntries.filter(e => /\.pdf$/i.test(e.name)).length;
+    const _outXlsx = outEntries.filter(e => /\.xlsx$/i.test(e.name)).length;
+    L.push('مستندات PDF: ' + _outPdf, 'مستندات Word: ' + _outDocx, 'ملفات Excel: ' + _outXlsx + ' (منقولة زي ما هي)',
       'خانات مملوءة: ' + totalFilled, 'خانات سايبينها زي ما هي: ' + totalLeft,
       'مستندات فيها كود المشروع: ' + withCode + ' من ' + docxCount, '');
     L.push('أكتر التسميات اللي اتسابت (عشان تعرف لو فيه حاجة ناقصة):');
