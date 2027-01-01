@@ -728,7 +728,7 @@
       sec2sub: 'Same formatting: tables as tables, headings as headings',
       sec3sub: 'From the first line to the last',
       lead: 'This is not an image and not extracted text: the same Word structure — cells in their tables, borders, shading and font sizes as in the file.',
-      thNo: 'No.', thCode: 'Code', thTitle: 'Document', thFolder: 'Folder',
+      thNo: 'No.', thCode: 'Code', thTitle: 'Document', thRev: 'Revision', thFolder: 'Folder',
       papernote: 'Header and footer are not shown here. The file itself in the documents folder keeps its full formatting and fonts.',
       foot: 'On-screen preview only. No Word or Excel file is downloaded from here.',
       skipExcel: 'Excel file — opens from the archive folder.', skipPdf: 'Official legal text (PDF) — copied as is.'
@@ -738,7 +738,7 @@
       sec1: '١. الفهرس الكامل', sec2: '٢. أول جزء من كل مستند', sec3: '٣. مستندات كاملة',
       sec2sub: 'بالتنسيق نفسه: جداول كجداول وعناوين كعناوين', sec3sub: 'من أول سطر لآخر سطر',
       lead: 'دي مش صورة ولا نص مسحوب: نفس هيكل ملف Word — الخلايا في جداولها، الحدود والتظليل وأحجام الخطوط زي الملف.',
-      thNo: 'م', thCode: 'الكود', thTitle: 'اسم المستند', thFolder: 'المجلد',
+      thNo: 'م', thCode: 'الكود', thTitle: 'اسم المستند', thRev: 'المراجعة', thFolder: 'المجلد',
       papernote: 'الترويسة والتذييل مش معروضين هنا. الملف نفسه في مجلد المستندات فيه تنسيقه وخطوطه كاملة.',
       foot: 'معاينة للعرض على الشاشة. مفيش ملف Word أو Excel بيتنزّل من هنا.',
       skipExcel: 'ملف Excel — يُفتح من مجلد الأرشيف.', skipPdf: 'قانون رسمي PDF — منقول كما هو.'
@@ -800,15 +800,16 @@
     let s = '<!doctype html><html lang="' + (EN ? 'en' : 'ar') + '" dir="' + (EN ? 'ltr' : 'rtl') + '"><head><meta charset="utf-8"><title>' + L.title + escapeXml(edition) + '</title><style>' + CSS + '</style></head><body>';
     s += '<div class="wm"><span>معاينة · ' + escapeXml(company) + ' · ' + stamp + '</span></div><div class="wrap">';
     s += '<h1>' + L.h1 + escapeXml(edition) + '</h1>';
-    s += '<div class="sub">' + escapeXml(company) + ' — ' + stamp + ' · ' + idxRows.length + L.docsInIndex + ' · ' + picked.length + L.docsFull + '</div>';
+    s += '<div class="sub">' + escapeXml(company) + ' — ' + stamp + ' · ' + idxRows.length + L.docsInIndex + '</div>';
 
     s += '<div class="pvnote">' + L.note + '</div>';
     s += '<h2>' + L.sec1 + ' \u2014 <small>' + idxRows.length + L.docsInIndex + '</small></h2>';
-    s += '<table class="idx"><colgroup><col style="width:48px"><col style="width:124px"><col><col style="width:260px"></colgroup>' +
-         '<thead><tr><th class="c">' + L.thNo + '</th><th class="c">' + L.thCode + '</th><th>' + L.thTitle + '</th><th>' + L.thFolder + '</th></tr></thead><tbody>';
+    s += '<table class="idx"><colgroup><col style="width:44px"><col style="width:118px"><col><col style="width:92px"><col style="width:230px"></colgroup>' +
+         '<thead><tr><th class="c">' + L.thNo + '</th><th class="c">' + L.thCode + '</th><th>' + L.thTitle + '</th><th class="c">' + L.thRev + '</th><th>' + L.thFolder + '</th></tr></thead><tbody>';
     idxRows.forEach(r => {
       s += '<tr><td class="c num">' + r.seq + '</td><td class="c code" dir="auto">' + escapeXml(r.code) +
-           '</td><td>' + escapeXml(r.title) + '</td><td class="fold" dir="auto">' + escapeXml(r.folder) + '</td></tr>';
+           '</td><td>' + escapeXml(r.title) + '</td><td class="c code" dir="auto">' + escapeXml(r.rev || '') +
+           '</td><td class="fold" dir="auto">' + escapeXml(r.folder) + '</td></tr>';
     });
     s += '</tbody></table>';
 
@@ -1006,7 +1007,7 @@
           // نسخة تجربة: المستند موجود بالاسم والكود لكن محتواه مش في الملف
           seq++;
           rows.push([seq, meta.docCode, meta.title, meta.rev, folder, 'Word', 0, 0, 'نسخة تجربة — مقفول']);
-          idxRows.push({ seq, code: meta.docCode, title: meta.title, folder, type: 'Word' });
+          idxRows.push({ seq, code: meta.docCode, title: meta.title, rev: meta.rev, folder, type: 'Word' });
           done++;
           continue;
         }
@@ -1035,7 +1036,7 @@
         seq++;
         rows.push([seq, meta.docCode, meta.title, meta.rev, folder, 'Word', res.filled, res.left, notes]);
         docs.push({ seq, code: meta.docCode, title: meta.title, folder, html: res.docHtml, glimpse: res.glimpse, fields: res.used });
-        idxRows.push({ seq, code: meta.docCode, title: meta.title, folder, type: 'Word' });
+        idxRows.push({ seq, code: meta.docCode, title: meta.title, rev: meta.rev, folder, type: 'Word' });
       } else if (/\.xlsx$/i.test(name)) {
         xlsxCount++;
         /* الإكسل كمان له PDF مختوم — العميل اللي دافع بياخد كل مستند مطبوع */
@@ -1057,7 +1058,7 @@
         if (!opts.pdfOnly || !xlsxPdf) outEntries.push({ name: safeCode + '/' + f.rel, data: f.data });
         seq++;
         rows.push([seq, meta.docCode, meta.title, meta.rev, folder, 'Excel', 0, 0, 'Excel منقول زي ما هو']);
-        idxRows.push({ seq, code: meta.docCode, title: meta.title, folder, type: 'Excel' });
+        idxRows.push({ seq, code: meta.docCode, title: meta.title, rev: meta.rev, folder, type: 'Excel' });
       } else if (/\.pdf$/i.test(name)) {
         copied++;
         outEntries.push({ name: safeCode + '/' + f.rel, data: f.data });
@@ -1067,7 +1068,7 @@
           pdfOnly++;
           seq++;
           rows.push([seq, meta.docCode, meta.title, meta.rev, folder, 'PDF', 0, 0, 'PDF منقول زي ما هو']);
-          idxRows.push({ seq, code: meta.docCode, title: meta.title, folder, type: 'PDF' });
+          idxRows.push({ seq, code: meta.docCode, title: meta.title, rev: meta.rev, folder, type: 'PDF' });
         }
       } else {
         copied++;
@@ -1086,7 +1087,7 @@
       if (idxRows.some(r => r.code === ex.code)) continue;
       seq++;
       rows.push([seq, ex.code, ex.title, ex.rev || '', ex.folder || '', ex.type || 'PDF', 0, 0, 'PDF منقول زي ما هو']);
-      idxRows.push({ seq, code: ex.code, title: ex.title, folder: ex.folder || '', type: ex.type || 'PDF' });
+      idxRows.push({ seq, code: ex.code, title: ex.title, rev: ex.rev || '', folder: ex.folder || '', type: ex.type || 'PDF' });
     }
 
     // إجماليات مستند الفهرس: محسوبة من الملفات المولّدة — مفيش رقم مكتوب بالإيد
