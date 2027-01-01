@@ -191,7 +191,7 @@ var __SF_UI = {
       if (!e) return;
       counts[e] = counts[e] || { all: 0, docx: 0, xlsx: 0, folders: {} };
       counts[e].all++;
-      if (/\.docx$/i.test(n)) counts[e].docx++;
+      if (/\.(docx|pdf)$/i.test(n)) counts[e].docx++;
       if (/\.xlsx$/i.test(n)) counts[e].xlsx++;
       var parts = n.split('/');
       if (parts.length > 2) counts[e].folders[parts[1]] = 1;
@@ -1101,14 +1101,21 @@ var __SF_UI = {
   var __pdfsCache = null;
   function loadPdfs() {
     if (__pdfsCache) return Promise.resolve(__pdfsCache);
-    return fetch('data/pdfs.b64').then(function (r) {
-      if (!r.ok) throw new Error('pdfs ' + r.status);
-      return r.text();
+    var grab = function () {
+      return fetch('data/pdfs.b64').then(function (r) {
+        if (!r.ok) throw new Error('pdfs ' + r.status);
+        return r.text();
+      });
+    };
+    /* محاولة تانية بعد ٨٠٠ مللي: أول تحميل بعد الأوفلاين ممكن يسبق ما الـSW يخلّص الكاش */
+    return grab().catch(function () {
+      return new Promise(function (res) { setTimeout(res, 800); }).then(grab);
     }).then(function (t) {
       var bin = atob(t.replace(/\s+/g, ''));
       var u8 = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       __pdfsCache = u8;
+      window.SF_PDF_UNAVAILABLE = false;
       return u8;
     }).catch(function () { window.SF_PDF_UNAVAILABLE = true; return null; });
   }
@@ -1332,7 +1339,7 @@ var warn = $('codeWarn');
       var ratio = s.docx ? (s.withCode / s.docx) : 0;
       if (s.docx && ratio === 0) {
         warn.hidden = false;
-        $('codeWarnTxt').textContent = 'الأرشيف ده مفيهوش خانة كود المشروع (PRJCODE) في أي مستند — يعني ' + s.docx + ' مستند هيطلعوا من غير الكود في الترويسة والتذييل. الملف ده مش جاهز للتسليم؛ رجّعه للإنتاج.';
+        $('codeWarnTxt').textContent = 'المستندات دي مفيهاش خانة PRJCODE — كود المشروع اتكتب في شريط الهوية أعلى ترويسة كل مستند بدل الخانة.';
       } else if (s.docx && ratio < 0.5) {
         warn.hidden = false;
         $('codeWarnTxt').textContent = s.withCode + ' من ' + s.docx + ' مستند بس فيهم كود المشروع — المفروض يكونوا كلهم. راجع الأرشيف قبل التسليم.';
@@ -1361,6 +1368,8 @@ var warn = $('codeWarn');
     setProgress(100, '', '');
     if (s && s.pdfAvailable === false && s.pdfOnlyFlag) {
       toast('الحزمة اتجهزت بس ناقصة نسخ PDF — راجع التحذير فوق قبل التنزيل.', true);
+    } else if (s && (s.pdfFail > 0 || s.pdfMissing > 0)) {
+      toast('خلصت التعبئة، بس ' + (s.pdfFail + s.pdfMissing) + ' مستند طلع من غير ختم PDF — راجع التفاصيل قبل التنزيل.', true);
     } else {
       toast('خلصت التعبئة — الملف جاهز للتنزيل.');
     }
@@ -1691,7 +1700,7 @@ var warn = $('codeWarn');
       if (!e) return;
       counts[e] = counts[e] || { all: 0, docx: 0, xlsx: 0, folders: {} };
       counts[e].all++;
-      if (/\.docx$/i.test(n)) counts[e].docx++;
+      if (/\.(docx|pdf)$/i.test(n)) counts[e].docx++;
       if (/\.xlsx$/i.test(n)) counts[e].xlsx++;
       var parts = n.split('/');
       if (parts.length > 2) counts[e].folders[parts[1]] = 1;
@@ -2525,13 +2534,18 @@ var warn = $('codeWarn');
         setStage(1);
         $('runTitle').textContent = 'Filling the documents…';
         $('runStage').textContent = 'Each document is opened, filled and saved again';
-        return SFEngine.run({
+        return __sfPdfsMap().then(function (pdfsMap) { return SFEngine.run({
           archive: archive,
           edition: state.edition,
           values: values,
           labelMap: labelMap,
           extraDocs: (function () { try { return JSON.parse($('extraDocs').textContent || '[]'); } catch (e) { return []; } })(),
           lang: 'en',
+          pdfs: pdfsMap,
+          pdfOnly: !(window.SF_LICENSE && SF_LICENSE.wordOk && SF_LICENSE.wordOk(state.edition)),
+          withPreview: true,
+          footerLang: (window.__SF_LANG === 'en') ? 'en' : 'ar',
+          editionEn: edLabel(state.edition),
           fieldLabels: (function () {
             var m = {};
             Object.keys(FIELD_META).forEach(function (k) { m[FIELD_META[k].ek] = FIELD_META[k].label; });
@@ -2544,7 +2558,7 @@ var warn = $('codeWarn');
             if (done > 0 && done < total) $('etaText').textContent = etaText(elapsed / done * (total - done));
             else if (done >= total) { $('etaText').textContent = 'Building the final file…'; setStage(2); }
           }
-        });
+        }); });
       }).then(function (res) {
         finish(res, v);
       }).catch(function (err) {
@@ -2620,7 +2634,7 @@ var warn = $('codeWarn');
       var ratio = s.docx ? (s.withCode / s.docx) : 0;
       if (s.docx && ratio === 0) {
         warn.hidden = false;
-        $('codeWarnTxt').textContent = 'This archive has no project-code field (PRJCODE) in any document — all ' + s.docx + ' documents will come out without the code in the header and footer. Do not deliver this file; send it back to production.';
+        $('codeWarnTxt').textContent = 'These documents have no PRJCODE field — the project code is written into the identity band at the top of every document header instead.';
       } else if (s.docx && ratio < 0.5) {
         warn.hidden = false;
         $('codeWarnTxt').textContent = 'Only ' + s.withCode + ' of ' + s.docx + ' documents carry the project code — it should be all of them. Check the archive before delivery.';
@@ -2647,6 +2661,8 @@ var warn = $('codeWarn');
     setProgress(100, '', '');
     if (s && s.pdfAvailable === false && s.pdfOnlyFlag) {
       toast('Package ready, but the stamped PDFs are missing — read the warning above before downloading.', true);
+    } else if (s && (s.pdfFail > 0 || s.pdfMissing > 0)) {
+      toast('Generation finished, but ' + (s.pdfFail + s.pdfMissing) + ' document(s) came out without a PDF stamp — check the details before downloading.', true);
     } else {
       toast('Generation finished — your file is ready to download.');
     }
@@ -3706,6 +3722,23 @@ function __SF_MOUNT_ONE(mod, lang) {
     if (mod === 'safety') { try { if (window.__sfProjectUI) window.__sfProjectUI(); } catch (e) {} }
     if (mod === 'safety' && window.__sfPaintPkgLabels) try { window.__sfPaintPkgLabels(); } catch (e) {}
   }
+}
+/* مكتبة الـPDF: التحميل والفك مشتركين بين اللغتين — قبل كده مسار الإنجليزي مكانش
+   بيبعت الـpdfs خالص، فالتصدير الإنجليزي كان بيطلع Word بس وصفر PDF في صمت. */
+function __sfPdfsMap() {
+  return fetch('data/pdfs.b64').then(function (r) {
+    if (!r.ok) throw new Error('pdfs ' + r.status);
+    return r.text();
+  }).then(function (t) {
+    var bin = atob(t.replace(/\s+/g, '')), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return SFEngine.unzip(u8);
+  }).then(function (list) {
+    var m = new Map();
+    list.forEach(function (e) { if (/\.pdf$/i.test(e.name)) m.set(e.name, e.data); });
+    window.SF_PDF_UNAVAILABLE = false;
+    return m;
+  }).catch(function () { window.SF_PDF_UNAVAILABLE = true; return new Map(); });
 }
 var __SF_EN_OK = ['safety', 'calc', 'ask', 'compare', 'inspect', 'expiry', 'project'];
 function __sfMount(mod, lang) {
