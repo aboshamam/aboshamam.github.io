@@ -39,7 +39,7 @@ self.onmessage = function (ev) {
       labelMap: d.labelMap,
       extraDocs: d.extraDocs || [],
       fieldLabels: d.fieldLabels || {},
-      withPreview: false,
+      withPreview: !!d.withPreview,
       onProgress: function (done, total, title) {
         self.postMessage({ type: 'progress', done: done, total: total, title: title || '' });
       }
@@ -52,7 +52,7 @@ self.onmessage = function (ev) {
         docsCount: res.docsCount,
         stats: res.stats,
         topLeft: res.topLeft,
-        previewSkipped: true
+        previewSkipped: !!res.previewSkipped
       }, [res.zipBytes.buffer]);
     }).catch(function (e) {
       self.postMessage({ type: 'error', message: (e && e.message) || String(e) });

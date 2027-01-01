@@ -1111,7 +1111,7 @@
       ['الإصدار', edition], ['الشركة', values.company_ar], ['كود المشروع', values.code],
       ['المشروع', values.project_name], ['الموقع', values.site], ['العميل', values.client],
       ['مسؤول السلامة', values.safety_officer], ['مدير المشروع', values.project_manager],
-      ['مستندات Word', docxCount], ['ملفات Excel', xlsxCount], ['ملفات تانية', copied],
+      ['مستندات Word', docxCount], ['مستندات PDF (منقولة زي ما هي)', pdfOnly], ['ملفات Excel', xlsxCount], ['ملفات تانية', copied],
       ['خانات مملوءة', totalFilled], ['خانات سايبينها زي ما هي', totalLeft],
       ['مستندات فيها كود المشروع', withCode], ['وقت التوليد', isoStamp]
     ];
@@ -1152,7 +1152,7 @@
     const _outXlsx = outEntries.filter(e => /\.xlsx$/i.test(e.name)).length;
     L.push('مستندات PDF: ' + _outPdf, 'مستندات Word: ' + _outDocx, 'ملفات Excel: ' + _outXlsx + ' (منقولة زي ما هي)',
       'خانات مملوءة: ' + totalFilled, 'خانات سايبينها زي ما هي: ' + totalLeft,
-      'مستندات فيها كود المشروع: ' + withCode + ' من ' + docxCount, '');
+      'مستندات فيها كود المشروع: ' + withCode + ' من ' + (docxCount + pdfOnly), '');
     L.push('أكتر التسميات اللي اتسابت (عشان تعرف لو فيه حاجة ناقصة):');
     topLeft.forEach(([k, v]) => L.push('   ' + v + '   ' + k));
     L.push('', 'الملفات:', '   المستندات: مجلد ' + safeCode, '   الفهرس: فهرس الأرشيف HSE-IDX-003 داخل مجلد 00',
@@ -1175,7 +1175,7 @@
     const zipBytes = await zip(outEntries);
     return {
       zipBytes, safeCode, previewHtml, previewSkipped, rows, docsCount: files.length,
-      stats: { docx: docxCount, xlsx: xlsxCount, copied, filled: totalFilled, left: totalLeft, withCode, total: docxCount, pdf: pdfCount, pdfFail: pdfFail, pdfMissing: pdfMissing.length, pdfOnlyFlag: !!opts.pdfOnly, pdfAvailable: pdfAvail, xlsxPdf: xlsxFromExcel, pdfMissingList: pdfMissing.slice(0, 12) },
+      stats: { docx: docxCount, xlsx: xlsxCount, copied, filled: totalFilled, left: totalLeft, withCode, total: docxCount + pdfOnly, pdfOnly, pdf: pdfCount, pdfFail: pdfFail, pdfMissing: pdfMissing.length, pdfOnlyFlag: !!opts.pdfOnly, pdfAvailable: pdfAvail, xlsxPdf: xlsxFromExcel, pdfMissingList: pdfMissing.slice(0, 12) },
       topLeft
     };
   }
