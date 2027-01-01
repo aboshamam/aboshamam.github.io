@@ -2,16 +2,16 @@
  "docs": 263,
  "files": 282,
  "folders": 16,
- "pages": 624,
- "source": "v6p + السجل المولّد وقت البناء (18 صفحة بدل 28) — الإجمالي المسلّم 624",
+ "pages": 634,
+ "source": "v6q — ٦٣٤ صفحة · الزيب 31410e2343ba7872",
  "pdf": 263,
- "measured_from": "data/pdfs-full.b64 (المكتبة المسلّمة) — 263 PDF · pdfinfo · 31 ديسمبر",
+ "measured_from": "check_counts.py — عدّ من المكتبة المسلّمة data/pdfs-full.b64 (pdfinfo)",
  "files_breakdown": {
-  "docx": 262,
+  "docx": 263,
   "xlsx": 3,
   "txt": 17,
   "pdf_excluded": 263,
-  "note": "files=282 = 262 docx + 3 xlsx + 17 txt · files_total=545 = 282 + 263 pdf"
+  "note": "files=283 = docx+xlsx+txt (بدون PDF) · files_total=546 = ٢٦٣ docx + ٢٦٣ pdf + ٣ xlsx + ١٧ txt (عدد مدخلات زيب v6g — العدّ اتحسم ٣١ ديسمبر: «اقرأني أولًا» المكررة اتشالت)"
  },
  "files_total": 545
 }
