@@ -947,7 +947,22 @@
   /* ------------------------- ختم PDF باسم العميل ------------------------- */
   /* الشريط بيترسم صورة على canvas (عشان العربي يتشكّل صح) وبيتحط على كل صفحة بـpdf-lib.
      مفيش تحويل ولا لمس لنصوص القالب — بس شريط فوق. */
+  /* pdf-lib ٢٠٧ كيلو مضغوط — بيتحمّل عند أول توليد PDF، مش عند فتح البرنامج */
+  function ensurePdfLib() {
+    if (root.PDFLib) return Promise.resolve(root.PDFLib);
+    if (root.__sfPdfLibLoading) return root.__sfPdfLibLoading;
+    root.__sfPdfLibLoading = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'js/vendor-pdf-lib.js';
+      s.onload = function () { res(root.PDFLib); };
+      s.onerror = function () { rej(new Error('pdf-lib load failed')); };
+      document.head.appendChild(s);
+    });
+    return root.__sfPdfLibLoading;
+  }
+
   async function stampPdf(bytes, bandPng, pages) {
+    await ensurePdfLib();
     const PL = root.PDFLib;
     if (!PL || !bandPng) return bytes;
     const doc = await PL.PDFDocument.load(bytes);

@@ -1495,11 +1495,17 @@ var warn = $('codeWarn');
       var t0 = Date.now();
       var _rawB64 = ($('archiveB64') && $('archiveB64').textContent || '').replace(/\s+/g, '');
       if (!_rawB64) {
-        var _why = archiveWhy(window.__SF_LANG || 'ar'); archiveDev();
-        window.SF_ARCHIVE_ERROR = window.SF_ARCHIVE_ERROR || { code: 'missing' };
-        var _b = document.querySelector('#boot');
-        if (_b) { var _m = _b.querySelector('.bootmsg, p, div'); if (_m) _m.textContent = _why; }
-        toast(_why);
+        /* الأرشيف لسه ما وصلش: نعرض الهيكل وليستة الإصدارات من docs.json فورًا،
+           ونطلب الأرشيف في الخلفية، وأول ما يوصل نعيد الإقلاع مرة واحدة. */
+        try { window.__sfBooted = false; } catch (e0) {}
+        try {
+          if (typeof __SF_MOUNT_ONE === 'function') __SF_MOUNT_ONE(__SF_MOD || 'safety', window.__SF_LANG || 'ar');
+          var _en = (typeof DOCS !== 'undefined' && DOCS ? DOCS : []).map(function (d) {
+            return 'EG/' + (d.f || '') + '/' + (d.t || d.c) + '.pdf';
+          });
+          if (_en.length) setEditions(_en);
+        } catch (e1) {}
+        try { if (typeof window.__sfEnsureArchive === 'function') window.__sfEnsureArchive(); } catch (e2) {}
         return;
       }
       var bytes = b64ToBytes(_rawB64);
@@ -1551,7 +1557,20 @@ var warn = $('codeWarn');
       })(boots[i]);
     }
   }
-  if (typeof window.__sfWhenArchiveReady === 'function') window.__sfWhenArchiveReady(boot);
+  /* عرض فوري: ليستة الإصدارات من فهرس docs.json (٦٥ كيلو) — مش من الأرشيف (١٫٩ ميجا) */
+  try {
+    if (!state.editions || !state.editions.length) {
+      var _en = (typeof DOCS !== 'undefined' && DOCS ? DOCS : []).map(function (d) {
+        return 'EG/' + (d.f || '') + '/' + (d.t || d.c) + '.pdf';
+      });
+      if (_en.length) setEditions(_en);
+    }
+  } catch (e) {}
+  if (typeof window.__sfWhenArchiveReady === 'function') {
+    boot();                                               /* أول رسم فورًا: الهيكل + ليستة الإصدارات من docs.json */
+    window.__sfWhenArchiveReady(boot);                    /* ولما الأرشيف يوصل، إقلاع كامل مرة واحدة */
+    setTimeout(function () { try { window.__sfEnsureArchive(); } catch (e) {} }, 300);
+  }
   else if (document.readyState === 'loading') window.addEventListener('load', function () { setTimeout(boot, 40); });
   else setTimeout(boot, 40);
 })();
@@ -2803,11 +2822,17 @@ var warn = $('codeWarn');
       var t0 = Date.now();
       var _rawB64 = ($('archiveB64') && $('archiveB64').textContent || '').replace(/\s+/g, '');
       if (!_rawB64) {
-        var _why = archiveWhy(window.__SF_LANG || 'ar'); archiveDev();
-        window.SF_ARCHIVE_ERROR = window.SF_ARCHIVE_ERROR || { code: 'missing' };
-        var _b = document.querySelector('#boot');
-        if (_b) { var _m = _b.querySelector('.bootmsg, p, div'); if (_m) _m.textContent = _why; }
-        toast(_why);
+        /* الأرشيف لسه ما وصلش: نعرض الهيكل وليستة الإصدارات من docs.json فورًا،
+           ونطلب الأرشيف في الخلفية، وأول ما يوصل نعيد الإقلاع مرة واحدة. */
+        try { window.__sfBooted = false; } catch (e0) {}
+        try {
+          if (typeof __SF_MOUNT_ONE === 'function') __SF_MOUNT_ONE(__SF_MOD || 'safety', window.__SF_LANG || 'ar');
+          var _en = (typeof DOCS !== 'undefined' && DOCS ? DOCS : []).map(function (d) {
+            return 'EG/' + (d.f || '') + '/' + (d.t || d.c) + '.pdf';
+          });
+          if (_en.length) setEditions(_en);
+        } catch (e1) {}
+        try { if (typeof window.__sfEnsureArchive === 'function') window.__sfEnsureArchive(); } catch (e2) {}
         return;
       }
       var bytes = b64ToBytes(_rawB64);
@@ -2848,7 +2873,20 @@ var warn = $('codeWarn');
       setTimeout(function () { if (b && b.parentNode) b.parentNode.removeChild(b); }, 600);
     }
   }
-  if (typeof window.__sfWhenArchiveReady === 'function') window.__sfWhenArchiveReady(boot);
+  /* عرض فوري: ليستة الإصدارات من فهرس docs.json (٦٥ كيلو) — مش من الأرشيف (١٫٩ ميجا) */
+  try {
+    if (!state.editions || !state.editions.length) {
+      var _en = (typeof DOCS !== 'undefined' && DOCS ? DOCS : []).map(function (d) {
+        return 'EG/' + (d.f || '') + '/' + (d.t || d.c) + '.pdf';
+      });
+      if (_en.length) setEditions(_en);
+    }
+  } catch (e) {}
+  if (typeof window.__sfWhenArchiveReady === 'function') {
+    boot();                                               /* أول رسم فورًا: الهيكل + ليستة الإصدارات من docs.json */
+    window.__sfWhenArchiveReady(boot);                    /* ولما الأرشيف يوصل، إقلاع كامل مرة واحدة */
+    setTimeout(function () { try { window.__sfEnsureArchive(); } catch (e) {} }, 300);
+  }
   else if (document.readyState === 'complete') setTimeout(boot, 40);
   else window.addEventListener('load', function () { setTimeout(boot, 40); });
 })();

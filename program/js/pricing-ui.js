@@ -62,7 +62,7 @@
     }
     if (sel && !sel.__sfPriceBound) {
       sel.__sfPriceBound = true;
-      sel.addEventListener('change', function () { paintPrice(); });
+      sel.addEventListener('change', function () { paintPrice(); paintOver(); });
     }
     paintPrice();
   }
@@ -148,6 +148,47 @@
     h += '</div>';
     return h;
   }
+
+  /* ---------- النسب المقفولة: من سياسة قاعدة الأسعار، بتاريخها ومصدرها ---------- */
+  function pct(v) { return (typeof v === 'number' && isFinite(v)) ? (v + '%') : '—'; }
+  function openCats() { return (POL && POL.open_categories) || []; }
+  function isOpen(cat) { return openCats().indexOf(cat) >= 0; }
+  function paintPolicy() {
+    if (!POL) return;
+    var set = function (id, v) { var e = $(id); if (e) e.textContent = v; };
+    set('polOh', pct(POL.overheads_pct));
+    set('polSite', pct(POL.site_prep_pct));
+    set('polRisk', pct(POL.risk_pct));
+    set('polDev', pct(POL.price_deviation_alert_pct));
+    var names = { labour: L('عمالة', 'labour'), aggregate: L('ركام', 'aggregate'), masonry: L('طوب/بلوك', 'masonry'),
+                  steel: L('حديد', 'steel'), cement: L('أسمنت', 'cement'), concrete: L('خرسانة', 'concrete'),
+                  paint: L('دهانات', 'paint'), pipes: L('مواسير', 'pipes'), electrical: L('كهرباء', 'electrical'), fuel: L('وقود', 'fuel') };
+    set('polOpen', openCats().map(function (c) { return names[c] || c; }).join(' · ') || '—');
+    var m = $('polMeta');
+    if (m) {
+      m.textContent = (POL.version ? 'policy v' + POL.version : '') + (POL.updated ? ' · ' + POL.updated : '') +
+        (POL.approved_by ? ' · ' + POL.approved_by : '');
+      m.title = POL.source || '';
+    }
+  }
+  /* ---------- سعر المستخدم للفئات المفتوحة: يتخزن محليًا ويُستخدم في الحساب ---------- */
+  function overKey(id) { return 'sf_price_over_' + ((DB && DB.country) || 'EG') + '_' + id; }
+  function getOver(id) { try { var v = parseFloat(localStorage.getItem(overKey(id))); return isFinite(v) && v > 0 ? v : null; } catch (e) { return null; } }
+  function setOver(id, v) { try { if (v == null) localStorage.removeItem(overKey(id)); else localStorage.setItem(overKey(id), String(v)); } catch (e) {} }
+  function paintOver() {
+    var box = $('prOver'), wrap = $('prOverWrap');
+    if (!box || !DB) return;
+    var id = ($('prItem') || {}).value;
+    var item = root.SF_PRICING && id ? root.SF_PRICING.itemById(DB, id) : null;
+    var open = !!(item && isOpen(item.category));
+    box.disabled = !open;
+    if (!open) { box.value = ''; if (wrap) wrap.title = L('الفئة دي مقفولة — سعرها من القاعدة بس.', 'This category is closed — its price comes from the base only.'); return; }
+    if (wrap) wrap.title = L('سعرك بيستخدم في الحساب ويظهر في المصدر كـ«سعرك».', 'Your price is used in the calculation and shown as “yours”.');
+    var v = getOver(id);
+    box.value = v != null ? v : '';
+    box.oninput = function () { var x = parseFloat(box.value); setOver(id, isFinite(x) && x > 0 ? x : null); };
+  }
+
   function render(res) {
     var out = $('prOut');
     if (!out) return;
@@ -181,6 +222,15 @@
     var rate = parseFloat(($('prRate') || {}).value);
     var waste = parseFloat(($('prWaste') || {}).value);
     var wEl = $('prWaste'); if (wEl) wEl.classList.remove('req');
+    var _ov = (item && isOpen(item.category)) ? getOver(item.id) : null;
+    if (_ov != null) {
+      item = Object.assign({}, item, { benchmark: Object.assign({}, item.benchmark || {}, {
+        value: _ov,
+        source: L('سعرك — إدخال المستخدم', 'Your price — entered by you'),
+        price_date: new Date().toISOString().slice(0, 10),
+        note_ar: L('سعرك الخاص لهذا البند. القاعدة عند ' + fmt((item.benchmark || {}).value) + '.', 'Your own price for this item.')
+      }) });
+    }
     var res = root.SF_PRICING.price(item, {
       qty: parseFloat(($('prQty') || {}).value),
       waste_pct: isFinite(waste) ? waste : null,
@@ -196,6 +246,8 @@
   function init() {
     if (!$('prCard')) return;
     paintChrome();
+    paintPolicy();
+    paintOver();
     var go = $('prGo');
     if (go) go.onclick = calc;
     if (!DB) load().then(function () { fillItems(); });
