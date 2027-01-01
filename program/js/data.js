@@ -11,22 +11,18 @@ window.SF_FILES_OVERRIDE = (window.SF_ARCHIVE_STATS && window.SF_ARCHIVE_STATS.f
   function put(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
   put('fieldsJson', RAW.fields); put('extraDocs', RAW.extraDocs); put('docsJson', RAW.docs);
   put('geoJson', RAW.geo); put('labelmap', RAW.labelmap); put('calcData', RAW.calcData);
-  var queue = [], ready = false, started = false;
-  /* الأرشيف ~١٫٩ ميجا مضغوط — مبيتطلبش عند الإقلاع. أول من يحتاجه (معاينة/تصدير) بينادي __sfEnsureArchive() */
+  var queue = [], ready = false;
   window.__sfWhenArchiveReady = function(cb){ if (ready) return cb(); queue.push(cb); };
   function flush(){ ready = true; var q = queue.slice(); queue.length = 0; q.forEach(function(cb){ try { cb(); } catch(e){ console.error(e); } }); }
-  window.__sfEnsureArchive = function(){
-    if (started) return; started = true;
-    fetch('data/archive.b64').then(function(r){
-      if(!r.ok){ window.SF_ARCHIVE_ERROR = { code: 'http', detail: String(r.status) }; throw new Error('archive '+r.status); }
-      return r.text();
-    }).then(function(t){
-      if(!t || !t.replace(/\s+/g,'').length){ window.SF_ARCHIVE_ERROR = { code: 'empty' }; }
-      put('archiveB64', t.replace(/\s+/g, ''));
-      flush();
-    }).catch(function(e){
-      if(!window.SF_ARCHIVE_ERROR) window.SF_ARCHIVE_ERROR = { code: 'missing' };
-      console.error('archive load failed', e); flush();
-    });
-  };
+  fetch('data/archive.b64').then(function(r){
+    if(!r.ok){ window.SF_ARCHIVE_ERROR = { code: 'http', detail: String(r.status) }; throw new Error('archive '+r.status); }
+    return r.text();
+  }).then(function(t){
+    if(!t || !t.replace(/\s+/g,'').length){ window.SF_ARCHIVE_ERROR = { code: 'empty' }; }
+    put('archiveB64', t.replace(/\s+/g, ''));
+    flush();
+  }).catch(function(e){
+    if(!window.SF_ARCHIVE_ERROR) window.SF_ARCHIVE_ERROR = { code: 'missing' };
+    console.error('archive load failed', e); flush();
+  });
 })();
