@@ -1147,24 +1147,24 @@ var __SF_UI = {
       return cv.toDataURL('image/png');
     } catch (e) { return null; }
   }
-  function runExport(archive, edition, values, labelMap, extraDocs, labelByEk, onProgress) {
+  function runExport(archive, edition, values, labelMap, extraDocs, labelByEk, onProgress, fieldKeys) {
     /* اللوجو بيتجهّز مرة واحدة على الخيط الرئيسي وبعدين يتبعت للـworker جاهز */
     if (window.SF_ENGINE_LOGO === undefined && SFEngine.prepareLogo) {
       return SFEngine.prepareLogo().then(function (l) {
         window.SF_ENGINE_LOGO = l || null;
-        return runExport(archive, edition, values, labelMap, extraDocs, labelByEk, onProgress);
+        return runExport(archive, edition, values, labelMap, extraDocs, labelByEk, onProgress, fieldKeys);
       });
     }
     var canWorker = (typeof Worker !== 'undefined') && (window.SF_USE_WORKER !== false);
     if (!canWorker) {
       return SFEngine.run({ archive: archive, edition: edition, values: values, labelMap: labelMap, footerLang: (window.__SF_LANG === 'en') ? 'en' : 'ar', editionEn: edLabel(edition),
-        extraDocs: extraDocs, fieldLabels: labelByEk, withPreview: true, onProgress: onProgress });
+        extraDocs: extraDocs, fieldLabels: labelByEk, withPreview: true, fieldKeys: fieldKeys || {}, onProgress: onProgress });
     }
     return new Promise(function (resolve, reject) {
       var w;
       try { w = new Worker('js/export-worker.js'); }
       catch (e) { return resolve(SFEngine.run({ archive: archive, edition: edition, values: values, labelMap: labelMap,
-        extraDocs: extraDocs, fieldLabels: labelByEk, withPreview: true, onProgress: onProgress })); }
+        extraDocs: extraDocs, fieldLabels: labelByEk, withPreview: true, fieldKeys: fieldKeys || {}, onProgress: onProgress })); }
       var settled = false;
       w.onmessage = function (ev) {
         var m = ev.data || {};
@@ -1201,6 +1201,7 @@ var __SF_UI = {
         extraDocs: extraDocs, fieldLabels: labelByEk,
         only: (typeof window !== 'undefined' && window.SF_ONLY_CODES) || null,
         archive: archive.map(function (f) { return { path: f.path, data: f.data }; }),
+        fieldKeys: fieldKeys || {},
         withPreview: true
       };
       var logo = (window.SF_ENGINE_LOGO || null);
@@ -1275,7 +1276,10 @@ var __SF_UI = {
           if (done > 0 && done < total) $('etaText').textContent = etaText(elapsed / done * (total - done));
           else if (done >= total) { $('etaText').textContent = 'بنجهّز الملف النهائي…'; setStage(2); }
         };
-        return runExport(archive, state.edition, values, labelMap, extraDocsList, labelByEk, onProg);
+        /* مفاتيح الحقول لكل مستند — تتبني هنا وتتمرر كوسيط (مش متغيّر عام) */
+        var _fk = {};
+        try { (DOCS || []).forEach(function (d) { if (d && d.c) _fk[d.c] = d.k || []; }); } catch (e) {}
+        return runExport(archive, state.edition, values, labelMap, extraDocsList, labelByEk, onProg, _fk);
       }).then(function (res) {
         finish(res, v);
         try { if (window.__sfPaintReady) window.__sfPaintReady(); } catch (e) {}
@@ -2568,6 +2572,11 @@ var warn = $('codeWarn');
           pdfs: pdfsMap,
           pdfOnly: !(window.SF_LICENSE && SF_LICENSE.wordOk && SF_LICENSE.wordOk(state.edition)),
           withPreview: true,
+          fieldKeys: (function () {
+            var m = {};
+            try { (DOCS || []).forEach(function (d) { if (d && d.c) m[d.c] = d.k || []; }); } catch (e) {}
+            return m;
+          })(),
           footerLang: (window.__SF_LANG === 'en') ? 'en' : 'ar',
           editionEn: edLabel(state.edition),
           fieldLabels: (function () {
