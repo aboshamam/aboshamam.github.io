@@ -1318,7 +1318,9 @@ var __SF_UI = {
     $('dashPart').textContent = fmt(part);
     $('dashEmpty').textContent = fmt(empty);
     $('dashNoField').textContent = fmt(noField);
-    $('dashReady').textContent = 'الجاهزية ' + pct + '% — ' + fmt(full) + ' من ' + fmt(withFields) + ' مستند فيه حقول هوية';
+    $('dashReady').textContent = withFields
+      ? ('الجاهزية ' + pct + '% — ' + fmt(full) + ' من ' + fmt(withFields) + ' مستند فيه حقول هوية')
+      : ('مفيش حقول هوية في ' + fmt(noField) + ' مستند — الملفات PDF، والملء بيتطبق على Word');
     $('dashFill').style.width = pct + '%';
     items.sort(function (a, b) { return b.left - a.left; });
     $('dashList').innerHTML = items.slice(0, 40).map(function (it) {
@@ -1334,7 +1336,7 @@ var __SF_UI = {
     /* نروح لشاشة النتيجة فورًا: لو أي خطوة تانية وقعت، المستخدم لازم يلاقي زرار التنزيل */
     try { show('done'); } catch (e) {}
     var s = res.stats;
-    countUp($('stDocs'), s.docx);
+    countUp($('stDocs'), (s.total || s.docx));
     countUp($('stFilled'), s.filled);
     countUp($('stLeft'), s.left);
     $('doneSub').innerHTML = 'إصدار ' + esc(edLabel(state.edition)) + ' · ' + esc(v.company) + ' · <bdi dir="ltr">' + esc(v.code) + '</bdi>';
@@ -2622,7 +2624,9 @@ var warn = $('codeWarn');
     $('dashPart').textContent = fmt(part);
     $('dashEmpty').textContent = fmt(empty);
     $('dashNoField').textContent = fmt(noField);
-    $('dashReady').textContent = 'Readiness ' + pct + '% — ' + fmt(full) + ' of ' + fmt(withFields) + ' documents with identity fields';
+    $('dashReady').textContent = withFields
+      ? ('Readiness ' + pct + '% — ' + fmt(full) + ' of ' + fmt(withFields) + ' documents with identity fields')
+      : ('No identity fields in ' + fmt(noField) + ' documents — these are PDFs; filling applies to Word');
     $('dashFill').style.width = pct + '%';
     items.sort(function (a, b) { return b.left - a.left; });
     $('dashList').innerHTML = items.slice(0, 40).map(function (it) {
@@ -2638,7 +2642,7 @@ var warn = $('codeWarn');
     /* نروح لشاشة النتيجة فورًا: لو أي خطوة تانية وقعت، المستخدم لازم يلاقي زرار التنزيل */
     try { show('done'); } catch (e) {}
     var s = res.stats;
-    countUp($('stDocs'), s.docx);
+    countUp($('stDocs'), (s.total || s.docx));
     countUp($('stFilled'), s.filled);
     countUp($('stLeft'), s.left);
     $('doneSub').innerHTML = 'Edition ' + esc(edLabel(state.edition)) + ' · ' + esc(v.company) + ' · <bdi dir="ltr">' + esc(v.code) + '</bdi>';

@@ -52,6 +52,7 @@ self.onmessage = function (ev) {
         docsCount: res.docsCount,
         stats: res.stats,
         topLeft: res.topLeft,
+        previewHtml: res.previewHtml || '',
         previewSkipped: !!res.previewSkipped
       }, [res.zipBytes.buffer]);
     }).catch(function (e) {
