@@ -4998,7 +4998,7 @@ MCowBQYDK2VwAyEATQwENg5IHCEuui4SaQIWaXckLg66vsAd+iYQ6DMj28Q=
     let previewHtml = '', previewSkipped = !opts.withPreview;
     if (opts.withPreview) {
       try { previewHtml = await buildPreview(docs, idxRows, edition, values.company_ar, isoStamp.slice(0, 10), opts.fieldLabels || {}, opts.lang || 'ar', opts.fieldKeys || {}); }
-      catch (e) { previewHtml = ''; previewSkipped = true; }
+      catch (e) { try { console.error('preview build failed:', e); } catch (e2) {} previewHtml = ''; previewSkipped = true; }
     }
     if (previewHtml) outEntries.push({ name: safeCode + '/معاينة.html', data: enc.encode(previewHtml) });
 
@@ -8173,6 +8173,8 @@ var warn = $('codeWarn');
 
   /* ---------- الإقلاع ---------- */
   function boot() {
+    if (window.__sfBooted) return;   // متتنفذش مرتين (نفس حارس البلوك العربي)
+    window.__sfBooted = true;
     try {
       var t0 = Date.now();
       var _rawB64 = ($('archiveB64') && $('archiveB64').textContent || '').replace(/\s+/g, '');
