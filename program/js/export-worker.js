@@ -39,7 +39,6 @@ self.onmessage = function (ev) {
       labelMap: d.labelMap,
       extraDocs: d.extraDocs || [],
       fieldLabels: d.fieldLabels || {},
-      fieldKeys: d.fieldKeys || {},
       withPreview: !!d.withPreview,
       onProgress: function (done, total, title) {
         self.postMessage({ type: 'progress', done: done, total: total, title: title || '' });
